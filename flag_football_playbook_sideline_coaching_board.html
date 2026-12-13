@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Flag Playmaker Pro — Outdoor Sideline Coaching Board</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-bar: #ffffff;
+      --border-bar: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --btn-bg: #e2e8f0;
+      --btn-text: #0f172a;
+      --btn-active: #0f172a;
+      --btn-active-text: #ffffff;
+      --accent: #0033A0;
+      --danger: #C8102E;
+      --field-bg: #ffffff;
+      --field-ink: #000000;
+    }
+
+    body.lcd-mode {
+      --bg-app: #000000;
+      --bg-bar: #0a0a0a;
+      --border-bar: #262626;
+      --text-main: #ffffff;
+      --text-muted: #a3a3a3;
+      --btn-bg: #171717;
+      --btn-text: #f5f5f5;
+      --btn-active: #FFFF00;
+      --btn-active-text: #000000;
+      --accent: #00FFFF;
+      --danger: #FF3B30;
+      --field-bg: #000000;
+      --field-ink: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Compact Top Bar so Field maintains >= 75vh */
+    #top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 6px;
+      background: var(--bg-bar);
+      border-bottom: 2px solid var(--border-bar);
+      flex-shrink: 0;
+      z-index: 20;
+      min-height: 44px;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .pill-toggle {
+      display: inline-flex;
+      background: var(--btn-bg);
+      border-radius: 8px;
+      padding: 2px;
+      border: 1px solid var(--border-bar);
+    }
+
+    .pill-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--btn-text);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-toggle button.active {
+      background: var(--btn-active);
+      color: var(--btn-active-text);
+    }
+
+    .btn {
+      border: 1.5px solid var(--border-bar);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--btn-active);
+      color: var(--btn-active-text);
+      border-color: var(--btn-active);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    /* Formation & Quick Action Strip */
+    #formation-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      background: var(--bg-bar);
+      border-bottom: 1.5px solid var(--border-bar);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+      min-height: 40px;
+    }
+
+    #formation-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1.5px solid var(--border-bar);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--btn-active);
+      color: var(--btn-active-text);
+      border-color: var(--btn-active);
+    }
+
+    /* Main Field Container (>= 75vh on portrait mobile) */
+    #field-stage {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 75vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--field-bg);
+      overflow: hidden;
+    }
+
+    #play-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      touch-action: none;
+      display: block;
+      background: var(--field-bg);
+    }
+
+    /* Floating Play Title Pill */
+    #play-title-overlay {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      z-index: 10;
+      background: var(--bg-bar);
+      border: 2px solid var(--field-ink);
+      color: var(--text-main);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      pointer-events: none;
+      max-width: 60%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Floating Huddle Exit & Spotlight Hint */
+    #huddle-hud {
+      display: none;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      left: 8px;
+      z-index: 40;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    body.huddle-active #top-bar,
+    body.huddle-active #formation-bar,
+    body.huddle-active #bottom-bar,
+    body.huddle-active #player-inspector {
+      display: none !important;
+    }
+
+    body.huddle-active #field-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 30;
+    }
+
+    body.huddle-active #huddle-hud {
+      display: flex;
+    }
+
+    #huddle-hud > * {
+      pointer-events: auto;
+    }
+
+    /* Bottom Docked Tool & Quick-Route Strip */
+    #bottom-bar {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-bar);
+      border-top: 2px solid var(--border-bar);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    #player-inspector {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      background: var(--bg-bar);
+      border-bottom: 1.5px solid var(--border-bar);
+    }
+
+    #player-inspector.visible {
+      display: flex;
+    }
+
+    .inspector-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .inspector-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .route-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      padding: 4px 8px;
+    }
+
+    .route-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid var(--field-ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .color-swatch.selected {
+      outline: 3px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    #main-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    #main-tools-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      background: var(--bg-bar);
+      color: var(--text-main);
+      border-top: 3px solid var(--field-ink);
+      border-radius: 16px 16px 0 0;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border-bar);
+      padding-bottom: 8px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--border-bar);
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .play-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      border: 2px solid var(--border-bar);
+      border-radius: 10px;
+      background: var(--bg-app);
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: 1px solid var(--border-bar);
+    }
+
+    #toast {
+      position: fixed;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 90;
+      display: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- TOP BAR -->
+    <header id="top-bar">
+      <div class="bar-group">
+        <div class="pill-toggle" aria-label="Format">
+          <button id="fmt-7v7" class="active" onclick="setFormat('7v7')">7v7</button>
+          <button id="fmt-5v5" class="active" onclick="setFormat('5v5')">5v5</button>
+        </div>
+        <div class="pill-toggle" aria-label="Side of Ball">
+          <button id="side-offense" class="active" onclick="setSide('offense')">OFF</button>
+          <button id="side-defense" onclick="setSide('defense')">DEF</button>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <button class="btn" id="btn-top-field" onclick="openModal('field-modal')" title="Field Surface, Hash & Orientation">🏟️ Field</button>
+        <button class="btn" id="btn-top-plays" onclick="openModal('playbook-modal')" title="Playbook & Starter Plays">📖 Plays</button>
+        <div class="pill-toggle" aria-label="Language EN / ES">
+          <button id="lang-en" class="active" onclick="setLanguage('en')">EN</button>
+          <button id="lang-es" onclick="setLanguage('es')">ES</button>
+        </div>
+        <button class="btn btn-primary" id="btn-top-huddle" onclick="enterHuddleView()" title="Full-Screen Huddle Lock">🔒 Huddle</button>
+        <button class="btn" id="btn-top-settings" onclick="openModal('settings-modal')" title="Settings, Theme & Backup">⚙️</button>
+      </div>
+    </header>
+
+    <!-- TIER 1 QUICK FORMATION BAR + TIER 2 VARIATIONS DRAWER TRIGGER -->
+    <div id="formation-bar">
+      <div id="tier1-chips" class="bar-group"></div>
+      <button class="chip" id="btn-variations-drawer" onclick="openModal('formations-modal')">+ Variations / Tags</button>
+      <button class="chip" onclick="openModal('ghost-modal')" id="ghost-btn">👻 Ghost Def</button>
+    </div>
+
+    <!-- MAIN SVG FIELD STAGE (>= 75vh) -->
+    <main id="field-stage">
+      <div id="play-title-overlay">7v7 Doubles Quick Mesh</div>
+
+      <!-- HUDDLE VIEW OVERLAY CONTROLS -->
+      <div id="huddle-hud">
+        <span class="badge" id="huddle-hint-badge" style="font-size:12px;padding:6px 10px;border:2px solid var(--field-ink);">
+          👆 Tap any player to spotlight • Tap Huddle to exit
+        </span>
+        <button class="btn btn-danger" id="btn-exit-huddle" onclick="exitHuddleView()">✕ Huddle</button>
+      </div>
+
+      <!-- STRICT LAYERED SVG ARCHITECTURE -->
+      <svg id="play-svg" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <!-- High-Contrast Arrowheads (Sun-Safe + LCD) -->
+          <marker id="arrow-black" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#000000" />
+          </marker>
+          <marker id="arrow-red" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#C8102E" />
+          </marker>
+          <marker id="arrow-blue" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#0033A0" />
+          </marker>
+          <marker id="arrow-orange" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#D84315" />
+          </marker>
+          <marker id="arrow-purple" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#4A148C" />
+          </marker>
+          <!-- LCD Mode Arrowheads -->
+          <marker id="arrow-lcd-yellow" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#FFFF00" />
+          </marker>
+          <marker id="arrow-lcd-cyan" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#00FFFF" />
+          </marker>
+          <marker id="arrow-lcd-white" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#FFFFFF" />
+          </marker>
+          <marker id="arrow-lcd-red" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#FF3B30" />
+          </marker>
+          <marker id="arrow-lcd-orange" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#FF9500" />
+          </marker>
+        </defs>
+
+        <!-- STRICT Z-ORDER LAYERS -->
+        <g id="layer-surface"></g>
+        <g id="layer-flag-lines"></g>
+        <g id="layer-ghost-defense"></g>
+        <g id="layer-routes"></g>
+        <g id="layer-players"></g>
+        <g id="layer-hud"></g>
+      </svg>
+    </main>
+
+    <!-- BOTTOM DOCKED INSPECTOR + SIDELINE CONTROLS -->
+    <footer id="bottom-bar">
+      <!-- Selected Player Quick-Route & Node Inspector -->
+      <div id="player-inspector">
+        <div class="inspector-row">
+          <strong id="insp-title" style="font-size:12px;white-space:nowrap;">Player: QB</strong>
+          <button class="chip" id="insp-edit-btn" onclick="promptEditPlayer()">✏️ Label/Name</button>
+          <button class="chip" id="insp-primary-btn" onclick="togglePrimaryTarget()">★ Primary</button>
+          <button class="chip" id="insp-read-btn" onclick="cycleReadOrder()">Read: None</button>
+          <div id="color-swatches" style="display:flex;gap:4px;margin-left:auto;"></div>
+          <button class="chip" onclick="deselectPlayer()">✕</button>
+        </div>
+        <!-- 1-Tap Quick Route Stems (Auto-orients relative to x=50, Bilingual Subtitles in ES) -->
+        <div class="inspector-row" id="quick-route-strip"></div>
+      </div>
+
+      <!-- Main Sideline Action Strip -->
+      <div id="main-tools-row">
+        <div class="bar-group">
+          <button id="mode-select-btn" class="btn btn-primary" onclick="setInteractionMode('SELECT')">✋ Move</button>
+          <button id="mode-draw-btn" class="btn" onclick="setInteractionMode('DRAW')">✍️ Draw</button>
+          <button id="draw-style-btn" class="btn" style="display:none;" onclick="cycleDrawStyle()">Style: Solid</button>
+          <button id="draw-cap-btn" class="btn" style="display:none;" onclick="cycleDrawCap()">End: Arrow</button>
+        </div>
+
+        <div class="bar-group">
+          <button class="btn" id="anim-toggle-btn" onclick="toggleAnimation()">▶️ Animate</button>
+          <button class="btn" id="btn-flip" onclick="flipPlayHorizontal()" title="Mirror Left/Right">⇄ Flip</button>
+          <button class="btn" id="btn-undo" onclick="undoLastAction()" title="Undo">↩ Undo</button>
+          <button class="btn" id="btn-clear" onclick="clearAllRoutes()" title="Clear Routes Keep Formation">🧹 Clear</button>
+          <button class="btn btn-primary" id="btn-save" onclick="openSavePlayModal()" title="Save Play">💾 Save</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"></div>
+
+  <!-- MODAL 1: FIELD SURFACE, HASH & ORIENTATION -->
+  <div id="field-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'field-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="lbl-field-modal-title">🏟️ Field Surface, Hash & Landmarks</h2>
+        <button class="btn" id="btn-field-done" onclick="closeModal('field-modal')">Done</button>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-surface-sec">Surface (Painted Ground Markings)</div>
+        <div class="grid-2">
+          <button class="btn" id="surf-standard" onclick="setSurface('standard')">Standard Flag</button>
+          <button class="btn" id="surf-crossfield" onclick="setSurface('crossfield')">Cross-Field Football</button>
+          <button class="btn" id="surf-soccer" onclick="setSurface('soccer')">Soccer Pitch</button>
+          <button class="btn" id="surf-baseball" onclick="setSurface('baseball')">Baseball Outfield</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-hash-sec">Ball Hash (Auto-Adjusts Alignment)</div>
+        <div class="grid-3">
+          <button class="btn" id="hash-left" onclick="setBallHash('left')">Left</button>
+          <button class="btn" id="hash-middle" onclick="setBallHash('middle')">Middle</button>
+          <button class="btn" id="hash-right" onclick="setBallHash('right')">Right</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-dir-sec">Attack Direction & Team Sideline</div>
+        <div class="grid-2">
+          <button class="btn" id="dir-up" onclick="setDirection('up')">↑ Upfield</button>
+          <button class="btn" id="dir-down" onclick="setDirection('down')">↓ Downfield</button>
+        </div>
+        <div class="grid-3" style="margin-top:6px;">
+          <button class="btn" id="bench-left" onclick="setBenchPin('left')">Team Sideline: Left</button>
+          <button class="btn" id="bench-off" onclick="setBenchPin('off')">Team Sideline: Off</button>
+          <button class="btn" id="bench-right" onclick="setBenchPin('right')">Team Sideline: Right</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-rules-sec">Flag Rules & Teaching Overlays</div>
+        <div class="grid-2">
+          <button class="btn" id="toggle-norun" onclick="toggleFlagOption('showNoRun')">No-Run Zones: ON</button>
+          <button class="btn" id="toggle-grid" onclick="toggleFlagOption('showGrid')">5-Yd Grid: ON</button>
+          <button class="btn" id="toggle-rush" onclick="cycleRushLine()">Rush Line: 7 Yds</button>
+          <button class="btn" id="toggle-rec-counts" onclick="toggleFlagOption('showReceiverCounts')">Receiver Count (#1/#2/#3): OFF</button>
+          <button class="btn" id="toggle-clock-cue" onclick="cycleClockCue()">Clock Cue: 7-Sec Pass</button>
+          <button class="btn" id="toggle-ball-icon" onclick="toggleFootballIcon()">🏈 Ball Marker: ON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TIER 2 FORMATIONS, SPOT-SWAPS & SAVE CUSTOM FORMATION -->
+  <div id="formations-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'formations-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="formations-modal-title">Formations & Glazier Spot-Swap Tags</h2>
+        <button class="btn" id="btn-form-close" onclick="closeModal('formations-modal')">Close</button>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-tier1-sec">Tier 1 — Base Alignments</div>
+        <div id="modal-tier1-grid" class="grid-3"></div>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-tier2-sec">Tier 2 — Variations & Spot-Swap Tags</div>
+        <div id="modal-tier2-grid" class="grid-3"></div>
+      </div>
+
+      <div id="custom-formations-section">
+        <div class="section-label" id="lbl-custom-form-sec">Saved Custom Formations</div>
+        <div id="modal-custom-grid" class="grid-2"></div>
+      </div>
+
+      <div style="border-top:1.5px solid var(--border-bar);padding-top:10px;">
+        <div class="section-label" id="lbl-save-align-sec">Save Current Alignment as Formation</div>
+        <div style="display:flex;gap:6px;">
+          <input id="new-formation-name" class="field-input" type="text" placeholder="e.g., Bunch Left Nub" />
+          <button class="btn btn-primary" id="btn-save-alignment" onclick="saveCurrentAsFormation()">Save Alignment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: GHOST DEFENSE OVERLAY SELECTOR -->
+  <div id="ghost-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'ghost-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="lbl-ghost-title">👻 Ghost Defense Overlay</h2>
+        <button class="btn" id="btn-ghost-close" onclick="closeModal('ghost-modal')">Close</button>
+      </div>
+      <p id="lbl-ghost-desc" style="margin:0;font-size:12px;color:var(--text-muted);font-weight:600;">
+        Overlay a Glazier defensive coverage shell over your offense to teach receivers where open grass is located.
+      </p>
+      <button class="btn btn-danger" id="btn-ghost-off" onclick="setGhostOverlay(null);closeModal('ghost-modal')">Turn Off Ghost Defense</button>
+      <div id="ghost-options-grid" class="grid-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PLAYBOOK DRAWER (STARTER PLAYS + SAVED PLAYS) -->
+  <div id="playbook-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'playbook-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="lbl-playbook-title">📖 Flag Football Playbook</h2>
+        <button class="btn" id="btn-playbook-close" onclick="closeModal('playbook-modal')">Close</button>
+      </div>
+
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input id="playbook-search" class="field-input" type="text" placeholder="Search plays..." oninput="renderPlaybookList()" />
+        <select id="playbook-filter" class="field-input" style="width:auto;" onchange="renderPlaybookList()">
+          <option value="ALL" id="opt-filter-all">All</option>
+          <option value="7v7">7v7</option>
+          <option value="5v5">5v5</option>
+          <option value="offense" id="opt-filter-off">Offense</option>
+          <option value="defense" id="opt-filter-def">Defense</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-saved-plays-sec">My Saved Sideline Plays</div>
+        <div id="saved-plays-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-starter-plays-sec">Preloaded Glazier Clinics Starter Concepts (Cloned on Edit)</div>
+        <div id="starter-plays-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SAVE PLAY MODAL -->
+  <div id="save-play-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'save-play-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="lbl-save-play-title">💾 Save Play to Device</h2>
+        <button class="btn" id="btn-save-cancel" onclick="closeModal('save-play-modal')">Cancel</button>
+      </div>
+      <div>
+        <div class="section-label" id="lbl-play-name">Play Call / Name</div>
+        <input id="save-play-name-input" class="field-input" type="text" placeholder="e.g., Right 30 Outs vs Cover 2" />
+      </div>
+      <div>
+        <div class="section-label" id="lbl-play-notes">Quick Coaching Cue (Optional)</div>
+        <input id="save-play-notes-input" class="field-input" type="text" placeholder="e.g., Read flat defender; hit Y on 5-yd out" />
+      </div>
+      <button class="btn btn-primary" id="btn-confirm-save" style="width:100%;padding:12px;font-size:14px;" onclick="confirmSavePlay()">Save Play Locally</button>
+    </div>
+  </div>
+
+  <!-- MODAL 6: SETTINGS, THEME, ANIMATION SPEED & BACKUP -->
+  <div id="settings-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'settings-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="lbl-settings-title">⚙️ Sideline Display & Playbook Backup</h2>
+        <button class="btn" id="btn-settings-done" onclick="closeModal('settings-modal')">Done</button>
+      </div>
+
+      <div>
+        <div class="section-label" id="lbl-theme-sec">Theme (Outdoor Visibility)</div>
+        <div class="grid-2">
+          <button class="btn" id="theme-whiteboard-btn" onclick="setTheme('whiteboard')">☀️ High-Sun Whiteboard</button>
+          <button class="btn" id="theme-lcd-btn" onclick="setTheme('lcd')">🌙 LCD Night Mode</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label"><span id="lbl-anim-speed-title">Huddle Animation Speed</span>: <span id="anim-speed-label">1.0x</span></div>
+        <input type="range" id="anim-speed-slider" min="0.5" max="1.5" step="0.25" value="1.0" style="width:100%;" oninput="setAnimSpeed(this.value)" />
+      </div>
+
+      <div style="border-top:1.5px solid var(--border-bar);padding-top:10px;">
+        <div class="section-label" id="lbl-backup-sec">Safety Backup (Offline JSON File)</div>
+        <p id="lbl-backup-desc" style="margin:0 0 8px 0;font-size:12px;color:var(--text-muted);font-weight:600;">
+          All plays are stored locally under flag_playmaker_v1. Export a backup file so browser cache clears never erase your playbook.
+        </p>
+        <div class="grid-2">
+          <button class="btn" id="btn-export-json" onclick="exportBackupJSON()">⬇️ Export Backup (.json)</button>
+          <button class="btn" id="btn-import-json" onclick="document.getElementById('import-file-input').click()">⬆️ Import Backup (.json)</button>
+        </div>
+        <input type="file" id="import-file-input" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- INLINE PLAYER LABEL / NAME EDITOR MODAL -->
+  <div id="player-edit-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'player-edit-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="lbl-edit-player-title">✏️ Edit Player Icon</h2>
+        <button class="btn" id="btn-edit-player-cancel" onclick="closeModal('player-edit-modal')">Cancel</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="section-label" id="lbl-player-pos">Position</div>
+          <input id="edit-player-pos" class="field-input" type="text" maxlength="4" placeholder="QB / X / Y" />
+        </div>
+        <div>
+          <div class="section-label" id="lbl-player-name">Player Name</div>
+          <input id="edit-player-name" class="field-input" type="text" maxlength="12" placeholder="e.g., Marcus" />
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-update-player" style="width:100%;padding:12px;" onclick="savePlayerEdits()">Update Player</button>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. STORAGE SCHEMA, BILINGUAL DICTIONARY & CONSTANTS (flag_playmaker_v1)
+     *************************************************************************/
+    const STORAGE_KEY = 'flag_playmaker_v1';
+
+    // Bilingual UI, Field Landmarks & Quick Route Subtitles (Formations & Play Names stay fixed in English)
+    const I18N = {
+      en: {
+        fieldBtn: '🏟️ Field',
+        playsBtn: '📖 Plays',
+        huddleBtn: '🔒 Huddle',
+        exitHuddleBtn: '✕ Huddle',
+        huddleHint: '👆 Tap any player to spotlight • Tap Huddle to exit',
+        variationsBtn: '+ Variations / Tags',
+        ghostDefBtn: '👻 Ghost Def',
+        editLabelBtn: '✏️ Position / Player Name',
+        primaryOn: '★ Primary Target',
+        primaryOff: '☆ Primary Target',
+        readPrefix: 'QB Read Order',
+        readOff: 'Off',
+        moveBtn: '✋ Move',
+        drawBtn: '✍️ Draw',
+        linePrefix: 'Line',
+        lineSolid: 'Solid',
+        lineMotion: 'ZigZag',
+        lineDotted: 'Dotted',
+        endPrefix: 'End',
+        endArrow: 'Arrow',
+        endDot: 'Dot',
+        animateBtn: '▶️ Animate',
+        pauseBtn: '⏸ Pause',
+        flipBtn: '⇄ Flip',
+        undoBtn: '↩ Undo',
+        clearBtn: '🧹 Clear',
+        saveBtn: '💾 Save',
+        doneBtn: 'Done',
+        closeBtn: 'Close',
+        cancelBtn: 'Cancel',
+        loadBtn: 'Load',
+        fieldModalTitle: '🏟️ Surface, Ball Hash & Landmarks',
+        surfaceSec: 'Surface (Painted Ground Markings)',
+        surfStandard: 'Standard Flag',
+        surfCrossfield: 'Cross-Field Football',
+        surfSoccer: 'Soccer Pitch',
+        surfBaseball: 'Baseball Outfield',
+        hashSec: 'Ball Hash (Auto-Adjusts Alignment)',
+        hashLeft: 'Left',
+        hashMiddle: 'Middle',
+        hashRight: 'Right',
+        dirSec: 'Attack Direction & Team Sideline',
+        dirUp: '↑ Upfield',
+        dirDown: '↓ Downfield',
+        benchPrefix: 'Team Sideline',
+        benchLeft: 'Left',
+        benchOff: 'Off',
+        benchRight: 'Right',
+        rulesSec: 'Flag Rules & Teaching Overlays',
+        noRunPrefix: 'No-Run Zones',
+        gridPrefix: '5-Yd Grid',
+        rushPrefix: 'Rush Line',
+        recCountPrefix: 'Receiver Count (#1/#2/#3)',
+        clockPrefix: 'Clock Cue',
+        clockOff: 'Off',
+        clockPass: '7-Sec Pass',
+        clockRush: '5-Sec Rush',
+        ballMarkerPrefix: '🏈 Ball Marker',
+        on: 'ON',
+        off: 'OFF',
+        tier1Sec: 'Tier 1 — Base Alignments',
+        tier2Sec: 'Tier 2 — Variations & Spot-Swap Tags',
+        customFormSec: 'Saved Custom Formations',
+        saveAlignSec: 'Save Current Alignment as Formation',
+        saveAlignBtn: 'Save Alignment',
+        noTier2: 'No secondary tags for this set.',
+        noCustomForm: 'No custom formations saved yet.',
+        ghostTitle: '👻 Ghost Defense Overlay',
+        ghostDesc: 'Overlay a Glazier defensive coverage shell over your offense to teach receivers where open grass is located.',
+        ghostOffBtn: 'Turn Off Ghost Defense',
+        playbookTitle: '📖 Flag Football Playbook',
+        searchPlaceholder: 'Search plays...',
+        filterAll: 'All',
+        filterOff: 'Offense',
+        filterDef: 'Defense',
+        savedPlaysSec: 'My Saved Sideline Plays',
+        starterPlaysSec: 'Preloaded Glazier Clinics Starter Concepts (Cloned on Edit)',
+        noSavedPlays: 'No saved plays match filter. Tap 💾 Save on the sideline bar to store a play.',
+        savePlayTitle: '💾 Save Play to Device',
+        playNameLbl: 'Play Call / Name',
+        playNotesLbl: 'Quick Coaching Cue (Optional)',
+        confirmSaveBtn: 'Save Play Locally',
+        settingsTitle: '⚙️ Settings & Playbook Backup',
+        themeSec: 'Theme (Outdoor Visibility)',
+        themeWhiteboard: '☀️ High-Sun Whiteboard',
+        themeLcd: '🌙 LCD Night Mode',
+        animSpeedTitle: 'Huddle Animation Speed',
+        backupSec: 'Safety Backup (Offline JSON File)',
+        backupDesc: 'All plays are stored locally under flag_playmaker_v1. Export a backup file so browser cache clears never erase your playbook.',
+        exportJsonBtn: '⬇️ Export Backup (.json)',
+        importJsonBtn: '⬆️ Import Backup (.json)',
+        editPlayerTitle: '✏️ Edit Player Icon',
+        playerPosLbl: 'Position',
+        playerNameLbl: 'Player Name',
+        updatePlayerBtn: 'Update Player',
+        // On-Field SVG Landmarks
+        svgLos: 'LINE OF SCRIMMAGE',
+        svgNoRun: 'NO-RUN ZONE (5 YDS)',
+        svgRush7: 'RUSH LINE (7 YDS)',
+        svgRush5: 'RUSH LINE (5 YDS)',
+        svgEndZone: 'END ZONE',
+        svgSideline: 'YOUR SIDELINE',
+        svgFirstDown: '1ST DOWN',
+        svgCrossField: 'CROSS-FIELD FOOTBALL (SIDELINE = END ZONE)',
+        svgClockPass: '7-SEC PASS CLOCK',
+        svgClockRush: '5-SEC RUSH',
+        // Toasts
+        toastTapPlayer: 'Tap a player first to draw their route',
+        toastNothingUndo: 'Nothing to undo',
+        toastFlipped: 'Flipped play left ↔ right',
+        toastCleared: 'Routes cleared (formation kept)',
+        toastEnterFormName: 'Enter a formation name first',
+        toastSavedForm: 'Saved formation',
+        toastEnterPlayName: 'Enter a play name',
+        toastSavedPlay: 'Saved play',
+        toastDeletedPlay: 'Play deleted',
+        toastBackupExported: 'Backup file downloaded',
+        toastBackupRestored: 'Playbook backup restored',
+        toastBackupInvalid: 'Invalid backup JSON file',
+        toastDrawFirst: 'Draw or tap a route first to animate'
+      },
+      es: {
+        fieldBtn: '🏟️ Campo',
+        playsBtn: '📖 Jugadas',
+        huddleBtn: '🔒 Reunión',
+        exitHuddleBtn: '✕ Reunión',
+        huddleHint: '👆 Toca un jugador para destacar • Toca Reunión para salir',
+        variationsBtn: '+ Variaciones / Tags',
+        ghostDefBtn: '👻 Def. Fantasma',
+        editLabelBtn: '✏️ Posición / Nombre',
+        primaryOn: '★ Objetivo Principal',
+        primaryOff: '☆ Objetivo Principal',
+        readPrefix: 'Orden de Lectura QB',
+        readOff: 'No',
+        moveBtn: '✋ Mover',
+        drawBtn: '✍️ Dibujar',
+        linePrefix: 'Línea',
+        lineSolid: 'Sólida',
+        lineMotion: 'ZigZag',
+        lineDotted: 'Punteada',
+        endPrefix: 'Final',
+        endArrow: 'Flecha',
+        endDot: 'Punto',
+        animateBtn: '▶️ Animar',
+        pauseBtn: '⏸ Pausa',
+        flipBtn: '⇄ Invertir',
+        undoBtn: '↩ Deshacer',
+        clearBtn: '🧹 Limpiar',
+        saveBtn: '💾 Guardar',
+        doneBtn: 'Listo',
+        closeBtn: 'Cerrar',
+        cancelBtn: 'Cancelar',
+        loadBtn: 'Cargar',
+        fieldModalTitle: '🏟️ Superficie, Posición del Balón y Marcas',
+        surfaceSec: 'Superficie (Marcas Pintadas en el Campo)',
+        surfStandard: 'Campo Flag Estándar',
+        surfCrossfield: 'Fútbol Transversal',
+        surfSoccer: 'Cancha de Fútbol',
+        surfBaseball: 'Campo de Béisbol',
+        hashSec: 'Posición del Balón (Ajusta Alineación)',
+        hashLeft: 'Izquierda',
+        hashMiddle: 'Centro',
+        hashRight: 'Derecha',
+        dirSec: 'Dirección de Ataque y Banda del Equipo',
+        dirUp: '↑ Hacia Arriba',
+        dirDown: '↓ Hacia Abajo',
+        benchPrefix: 'Banda del Equipo',
+        benchLeft: 'Izquierda',
+        benchOff: 'Ocultar',
+        benchRight: 'Derecha',
+        rulesSec: 'Reglas Flag y Guías Visuales',
+        noRunPrefix: 'Zonas de No Correr',
+        gridPrefix: 'Cuadrícula 5 Yds',
+        rushPrefix: 'Línea de Presión',
+        recCountPrefix: 'Conteo Receptores (#1/#2/#3)',
+        clockPrefix: 'Reloj Visual',
+        clockOff: 'Ocultar',
+        clockPass: '7 Seg Pase',
+        clockRush: '5 Seg Presión',
+        ballMarkerPrefix: '🏈 Marcador Balón',
+        on: 'SÍ',
+        off: 'NO',
+        tier1Sec: 'Nivel 1 — Formaciones Base',
+        tier2Sec: 'Nivel 2 — Variaciones y Tags',
+        customFormSec: 'Formaciones Personalizadas Guardadas',
+        saveAlignSec: 'Guardar Alineación Actual como Formación',
+        saveAlignBtn: 'Guardar Formación',
+        noTier2: 'Sin etiquetas secundarias para este grupo.',
+        noCustomForm: 'Aún no hay formaciones personalizadas guardadas.',
+        ghostTitle: '👻 Defensa Fantasma Superpuesta',
+        ghostDesc: 'Superpone una cobertura defensiva Glazier sobre tu ofensiva para enseñar a los receptores dónde está el espacio libre.',
+        ghostOffBtn: 'Apagar Defensa Fantasma',
+        playbookTitle: '📖 Libro de Jugadas Flag',
+        searchPlaceholder: 'Buscar jugadas...',
+        filterAll: 'Todas',
+        filterOff: 'Ofensiva',
+        filterDef: 'Defensiva',
+        savedPlaysSec: 'Mis Jugadas Guardadas en el Dispositivo',
+        starterPlaysSec: 'Conceptos Base Glazier Clinics (Se clonan al editar)',
+        noSavedPlays: 'No hay jugadas guardadas. Toca 💾 Guardar en la barra inferior.',
+        savePlayTitle: '💾 Guardar Jugada en el Dispositivo',
+        playNameLbl: 'Nombre de la Jugada',
+        playNotesLbl: 'Nota Rápida para Jugadores (Opcional)',
+        confirmSaveBtn: 'Guardar Jugada Localmente',
+        settingsTitle: '⚙️ Ajustes y Respaldo del Libro',
+        themeSec: 'Tema (Visibilidad al Aire Libre)',
+        themeWhiteboard: '☀️ Pizarra Sol Alto',
+        themeLcd: '🌙 Modo Nocturno LCD',
+        animSpeedTitle: 'Velocidad de Animación',
+        backupSec: 'Respaldo de Seguridad (Archivo JSON)',
+        backupDesc: 'Las jugadas se guardan localmente en flag_playmaker_v1. Exporta un respaldo para no perder tus jugadas si limpias el navegador.',
+        exportJsonBtn: '⬇️ Exportar Respaldo (.json)',
+        importJsonBtn: '⬆️ Importar Respaldo (.json)',
+        editPlayerTitle: '✏️ Editar Ícono de Jugador',
+        playerPosLbl: 'Posición',
+        playerNameLbl: 'Nombre del Jugador',
+        updatePlayerBtn: 'Actualizar Jugador',
+        // On-Field SVG Landmarks
+        svgLos: 'LÍNEA DE GOLPEO',
+        svgNoRun: 'ZONA DE NO CORRER (5 YDS)',
+        svgRush7: 'LÍNEA DE PRESIÓN (7 YDS)',
+        svgRush5: 'LÍNEA DE PRESIÓN (5 YDS)',
+        svgEndZone: 'ZONA DE ANOTACIÓN',
+        svgSideline: 'TU BANDA',
+        svgFirstDown: '1ER DOWN',
+        svgCrossField: 'FÚTBOL TRANSVERSAL (BANDA = ZONA DE ANOTACIÓN)',
+        svgClockPass: 'RELOJ PASE 7 SEG',
+        svgClockRush: 'PRESIÓN 5 SEG',
+        // Toasts
+        toastTapPlayer: 'Toca un jugador primero para dibujar su ruta',
+        toastNothingUndo: 'Nada que deshacer',
+        toastFlipped: 'Jugada invertida izquierda ↔ derecha',
+        toastCleared: 'Rutas borradas (formación conservada)',
+        toastEnterFormName: 'Escribe un nombre de formación primero',
+        toastSavedForm: 'Formación guardada',
+        toastEnterPlayName: 'Escribe un nombre para la jugada',
+        toastSavedPlay: 'Jugada guardada',
+        toastDeletedPlay: 'Jugada eliminada',
+        toastBackupExported: 'Archivo de respaldo descargado',
+        toastBackupRestored: 'Respaldo de jugadas restaurado',
+        toastBackupInvalid: 'Archivo JSON de respaldo inválido',
+        toastDrawFirst: 'Dibuja o toca una ruta primero para animar'
+      }
+    };
+
+    const QUICK_ROUTES_CATALOG = [
+      { id: 'go',     en: 'Go / Fade',  es: 'Profundo' },
+      { id: 'out',    en: 'Out (5 yd)', es: 'Hacia banda' },
+      { id: 'in',     en: 'In / Dig',   es: 'Corte adentro' },
+      { id: 'slant',  en: 'Slant',      es: 'Diagonal' },
+      { id: 'hitch',  en: 'Hitch / Sit',es: 'Freno' },
+      { id: 'corner', en: 'Corner',     es: 'Esquina' },
+      { id: 'post',   en: 'Post',       es: 'Poste' },
+      { id: 'drag',   en: 'Drag',       es: 'Cruce corto' },
+      { id: 'motion', en: 'Jet Motion', es: 'Movimiento' }
+    ];
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    // Sun-safe primary palette (Whiteboard) & High-luminance LCD palette
+    const SUN_PALETTE = [
+      { id: 'black',  hex: '#000000', lcd: '#FFFFFF', marker: 'arrow-black',  lcdMarker: 'arrow-lcd-white',  name: 'Black/White' },
+      { id: 'red',    hex: '#C8102E', lcd: '#FF3B30', marker: 'arrow-red',    lcdMarker: 'arrow-lcd-red',    name: 'Crimson' },
+      { id: 'blue',   hex: '#0033A0', lcd: '#00FFFF', marker: 'arrow-blue',   lcdMarker: 'arrow-lcd-cyan',   name: 'Royal/Cyan' },
+      { id: 'orange', hex: '#D84315', lcd: '#FFFF00', marker: 'arrow-orange', lcdMarker: 'arrow-lcd-yellow', name: 'Orange/Yellow' },
+      { id: 'purple', hex: '#4A148C', lcd: '#FF9500', marker: 'arrow-purple', lcdMarker: 'arrow-lcd-orange', name: 'Purple/Amber' }
+    ];
+
+    // Normalized coordinate constants (x: 0-100, y: 0-100 where y=0 is Opp Endzone back, y=65 is LOS)
+    const LOS_Y = 65;
+
+    /*************************************************************************
+     * 2. PARAMETRIC FORMATION & SPOT-SWAP ENGINE (5v5 & 7v7 GLAZIER SYSTEM)
+     *************************************************************************/
+    const BASE_FORMATIONS = {
+      '5v5': {
+        offense: {
+          tier1: ['Right', 'Left', 'Tight', 'Trips Right', 'Trips Left'],
+          tier2: ['Tuff', 'Bunch', 'Bundle', 'Yaz', 'Yux', 'Czar', 'Crux', 'Zerox', 'Zelda'],
+          getPlayers(name) {
+            // Core 5v5 base sets relative to center x=50, LOS y=65
+            const baseRight = [
+              { id: 'p1', pos: 'C',  name: '', x: 50, y: 65, color: 'black',  primary: false, read: 0 },
+              { id: 'p2', pos: 'QB', name: '', x: 50, y: 72, color: 'red',    primary: false, read: 0 },
+              { id: 'p3', pos: 'X',  name: '', x: 16, y: 65, color: 'blue',   primary: false, read: 0 },
+              { id: 'p4', pos: 'Y',  name: '', x: 68, y: 66, color: 'orange', primary: false, read: 0 },
+              { id: 'p5', pos: 'Z',  name: '', x: 86, y: 65, color: 'purple', primary: false, read: 0 }
+            ];
+
+            const clone = arr => JSON.parse(JSON.stringify(arr));
+            const swapPos = (arr, a, b) => {
+              const pa = arr.find(p => p.pos === a);
+              const pb = arr.find(p => p.pos === b);
+              if (pa && pb) {
+                const tx = pa.x, ty = pa.y;
+                pa.x = pb.x; pa.y = pb.y;
+                pb.x = tx; pb.y = ty;
+              }
+              return arr;
+            };
+
+            switch (name) {
+              case 'Right': return clone(baseRight);
+              case 'Left':
+                return clone(baseRight).map(p => ({ ...p, x: 100 - p.x }));
+              case 'Tight': {
+                const f = clone(baseRight);
+                f.find(p => p.pos === 'X').x = 34;
+                f.find(p => p.pos === 'Y').x = 60;
+                f.find(p => p.pos === 'Z').x = 70;
+                return f;
+              }
+              case 'Tuff': {
+                const f = clone(baseRight);
+                f.find(p => p.pos === 'X').x = 24;
+                f.find(p => p.pos === 'Y').x = 58;
+                f.find(p => p.pos === 'Y').y = 65;
+                f.find(p => p.pos === 'Z').x = 84;
+                return f;
+              }
+              case 'Trips Right': {
+                const f = clone(baseRight);
+                f.find(p => p.pos === 'X').x = 64;
+                f.find(p => p.pos === 'X').y = 66;
+                f.find(p => p.pos === 'Y').x = 76;
+                f.find(p => p.pos === 'Y').y = 65;
+                f.find(p => p.pos === 'Z').x = 88;
+                return f;
+              }
+              case 'Trips Left': {
+                const f = clone(baseRight);
+                f.find(p => p.pos === 'Z').x = 12;
+                f.find(p => p.pos === 'Y').x = 24;
+                f.find(p => p.pos === 'Y').y = 65;
+                f.find(p => p.pos === 'X').x = 36;
+                f.find(p => p.pos === 'X').y = 66;
+                return f;
+              }
+              case 'Bunch': {
+                const f = clone(baseRight);
+                f.find(p => p.pos === 'X').x = 70;
+                f.find(p => p.pos === 'X').y = 65;
+                f.find(p => p.pos === 'Y').x = 76;
+                f.find(p => p.pos === 'Y').y = 68;
+                f.find(p => p.pos === 'Z').x = 82;
+                f.find(p => p.pos === 'Z').y = 65;
+                return f;
+              }
+              case 'Bundle': {
+                const f = clone(baseRight);
+                f.find(p => p.pos === 'X').x = 64;
+                f.find(p => p.pos === 'X').y = 67;
+                f.find(p => p.pos === 'Y').x = 72;
+                f.find(p => p.pos === 'Y').y = 65;
+                f.find(p => p.pos === 'Z').x = 80;
+                f.find(p => p.pos === 'Z').y = 67;
+                return f;
+              }
+              // Programmatic Spot-Swap Tags from Glazier Clinics L2 5v5
+              case 'Yaz':   return swapPos(clone(baseRight), 'Y', 'Z');
+              case 'Yux':   return swapPos(clone(baseRight), 'Y', 'X');
+              case 'Czar':  return swapPos(clone(baseRight), 'C', 'Z');
+              case 'Crux':  return swapPos(clone(baseRight), 'C', 'X');
+              case 'Zerox': return swapPos(clone(baseRight), 'Z', 'X');
+              case 'Zelda': {
+                const f = clone(baseRight);
+                f.find(p => p.pos === 'Z').x = 30;
+                f.find(p => p.pos === 'Z').y = 66;
+                return f;
+              }
+              default: return clone(baseRight);
+            }
+          }
+        },
+        defense: {
+          tier1: ['Cover 0 (Man)', 'Double Hold (2 DH)', 'Double Cut (2 DC)', '3-1 Zone'],
+          tier2: [
+            'Split-Dependent Shade', 'Stack Alignment', 'Hold/Cut (2 HC)', 'Cut/Hold (2 CH)',
+            'Lifty / Rifty', 'Triangle Coverage', 'Diamond Coverage', 'Hawk Umbrella', 'No Rush Prevent'
+          ],
+          getPlayers(name) {
+            // Defensive players sit above LOS (y < 65), rusher at y = 55 (7 yds off ball)
+            const mk = (id, pos, x, y, color) => ({ id, pos, name: '', x, y, color, primary: false, read: 0 });
+            switch (name) {
+              case 'Cover 0 (Man)':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'CB', 16, 61, 'blue'),
+                  mk('d3', 'LB', 50, 60, 'black'),
+                  mk('d4', 'NK', 68, 61, 'orange'),
+                  mk('d5', 'CB', 86, 61, 'purple')
+                ];
+              case 'Split-Dependent Shade':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'CB', 20, 60, 'blue'),
+                  mk('d3', 'M',  48, 59, 'black'),
+                  mk('d4', 'NK', 65, 60, 'orange'),
+                  mk('d5', 'CB', 82, 60, 'purple')
+                ];
+              case 'Stack Alignment':
+                return [
+                  mk('d1', 'R1', 46, 55, 'red'),
+                  mk('d2', 'R2', 54, 51, 'orange'),
+                  mk('d3', 'CB', 18, 59, 'blue'),
+                  mk('d4', 'FS', 50, 44, 'black'),
+                  mk('d5', 'CB', 82, 59, 'purple')
+                ];
+              case 'Double Hold (2 DH)':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'C1', 20, 58, 'blue'),
+                  mk('d3', 'C2', 80, 58, 'orange'),
+                  mk('d4', 'S1', 32, 44, 'black'),
+                  mk('d5', 'S2', 68, 44, 'purple')
+                ];
+              case 'Double Cut (2 DC)':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'C1', 22, 61, 'blue'),
+                  mk('d3', 'C2', 78, 61, 'orange'),
+                  mk('d4', 'S1', 34, 46, 'black'),
+                  mk('d5', 'S2', 66, 46, 'purple')
+                ];
+              case 'Hold/Cut (2 HC)':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'C1', 20, 57, 'blue'),
+                  mk('d3', 'C2', 80, 62, 'orange'),
+                  mk('d4', 'S1', 32, 44, 'black'),
+                  mk('d5', 'S2', 68, 47, 'purple')
+                ];
+              case 'Cut/Hold (2 CH)':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'C1', 20, 62, 'blue'),
+                  mk('d3', 'C2', 80, 57, 'orange'),
+                  mk('d4', 'S1', 32, 47, 'black'),
+                  mk('d5', 'S2', 68, 44, 'purple')
+                ];
+              case 'Lifty / Rifty':
+                return [
+                  mk('d1', 'R',  56, 55, 'red'),
+                  mk('d2', 'CB', 18, 60, 'blue'),
+                  mk('d3', 'LB', 46, 58, 'black'),
+                  mk('d4', 'S1', 35, 44, 'orange'),
+                  mk('d5', 'S2', 72, 46, 'purple')
+                ];
+              case 'Triangle Coverage':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'CB', 20, 60, 'blue'),
+                  mk('d3', 'AP', 64, 58, 'orange'),
+                  mk('d4', 'OV', 78, 52, 'purple'),
+                  mk('d5', 'FS', 50, 42, 'black')
+                ];
+              case 'Diamond Coverage':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'PT', 66, 61, 'orange'),
+                  mk('d3', 'L',  56, 54, 'blue'),
+                  mk('d4', 'R2', 82, 54, 'purple'),
+                  mk('d5', 'FS', 52, 42, 'black')
+                ];
+              case '3-1 Zone':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'M',  50, 59, 'black'),
+                  mk('d3', 'L3', 20, 45, 'blue'),
+                  mk('d4', 'M3', 50, 42, 'orange'),
+                  mk('d5', 'R3', 80, 45, 'purple')
+                ];
+              case 'Hawk Umbrella':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'C1', 16, 48, 'blue'),
+                  mk('d3', 'S1', 38, 43, 'black'),
+                  mk('d4', 'S2', 62, 43, 'orange'),
+                  mk('d5', 'C2', 84, 48, 'purple')
+                ];
+              case 'No Rush Prevent':
+                return [
+                  mk('d1', 'SP', 50, 58, 'red'),
+                  mk('d2', 'C1', 18, 54, 'blue'),
+                  mk('d3', 'C2', 82, 54, 'orange'),
+                  mk('d4', 'S1', 33, 41, 'black'),
+                  mk('d5', 'S2', 67, 41, 'purple')
+                ];
+              default:
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'C1', 20, 58, 'blue'),
+                  mk('d3', 'C2', 80, 58, 'orange'),
+                  mk('d4', 'S1', 32, 44, 'black'),
+                  mk('d5', 'S2', 68, 44, 'purple')
+                ];
+            }
+          }
+        }
+      },
+
+      '7v7': {
+        offense: {
+          tier1: ['Doubles (2x2)', 'Trips (3x1)', 'Bunch', 'Empty'],
+          tier2: ['Stack', 'Condensed / Tight', 'Quads', 'Three Middle', '2 RBs'],
+          getPlayers(name) {
+            const mk = (id, pos, x, y, color) => ({ id, pos, name: '', x, y, color, primary: false, read: 0 });
+            switch (name) {
+              case 'Doubles (2x2)':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 72, 'red'),
+                  mk('p3', 'F',  42, 72, 'orange'),
+                  mk('p4', 'X',  14, 65, 'blue'),
+                  mk('p5', 'H',  30, 66, 'purple'),
+                  mk('p6', 'Y',  70, 66, 'blue'),
+                  mk('p7', 'Z',  86, 65, 'orange')
+                ];
+              case 'Trips (3x1)':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 72, 'red'),
+                  mk('p3', 'F',  42, 72, 'orange'),
+                  mk('p4', 'X',  14, 65, 'blue'),
+                  mk('p5', 'H',  64, 66, 'purple'),
+                  mk('p6', 'Y',  76, 65, 'blue'),
+                  mk('p7', 'Z',  88, 66, 'orange')
+                ];
+              case 'Bunch':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 72, 'red'),
+                  mk('p3', 'F',  42, 72, 'orange'),
+                  mk('p4', 'X',  14, 65, 'blue'),
+                  mk('p5', 'H',  70, 65, 'purple'),
+                  mk('p6', 'Y',  76, 68, 'blue'),
+                  mk('p7', 'Z',  82, 65, 'orange')
+                ];
+              case 'Empty':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 73, 'red'),
+                  mk('p3', 'X',  12, 65, 'blue'),
+                  mk('p4', 'F',  28, 66, 'orange'),
+                  mk('p5', 'H',  64, 66, 'purple'),
+                  mk('p6', 'Y',  76, 65, 'blue'),
+                  mk('p7', 'Z',  88, 66, 'orange')
+                ];
+              case 'Stack':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 72, 'red'),
+                  mk('p3', 'F',  42, 72, 'orange'),
+                  mk('p4', 'X',  18, 65, 'blue'),
+                  mk('p5', 'H',  18, 68, 'purple'),
+                  mk('p6', 'Y',  82, 65, 'blue'),
+                  mk('p7', 'Z',  82, 68, 'orange')
+                ];
+              case 'Condensed / Tight':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 72, 'red'),
+                  mk('p3', 'F',  43, 72, 'orange'),
+                  mk('p4', 'X',  32, 65, 'blue'),
+                  mk('p5', 'H',  40, 66, 'purple'),
+                  mk('p6', 'Y',  60, 66, 'blue'),
+                  mk('p7', 'Z',  68, 65, 'orange')
+                ];
+              case 'Quads':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 73, 'red'),
+                  mk('p3', 'X',  14, 65, 'blue'),
+                  mk('p4', 'F',  62, 66, 'orange'),
+                  mk('p5', 'H',  72, 65, 'purple'),
+                  mk('p6', 'Y',  81, 66, 'blue'),
+                  mk('p7', 'Z',  90, 65, 'orange')
+                ];
+              case 'Three Middle':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 73, 'red'),
+                  mk('p3', 'X',  12, 65, 'blue'),
+                  mk('p4', 'H',  36, 66, 'purple'),
+                  mk('p5', 'F',  50, 69, 'orange'),
+                  mk('p6', 'Y',  64, 66, 'blue'),
+                  mk('p7', 'Z',  88, 65, 'orange')
+                ];
+              case '2 RBs':
+                return [
+                  mk('p1', 'C',  50, 65, 'black'),
+                  mk('p2', 'QB', 50, 72, 'red'),
+                  mk('p3', 'F1', 42, 72, 'orange'),
+                  mk('p4', 'F2', 58, 72, 'purple'),
+                  mk('p5', 'X',  14, 65, 'blue'),
+                  mk('p6', 'Y',  72, 66, 'blue'),
+                  mk('p7', 'Z',  86, 65, 'orange')
+                ];
+              default:
+                return this.getPlayers('Doubles (2x2)');
+            }
+          }
+        },
+        defense: {
+          tier1: ['Cover 2 (2-4 Hybrid)', 'Cover 3 (1-3 Hybrid)', '1-3-3 Stack', 'Prevent'],
+          tier2: [],
+          getPlayers(name) {
+            const mk = (id, pos, x, y, color) => ({ id, pos, name: '', x, y, color, primary: false, read: 0 });
+            switch (name) {
+              case 'Cover 2 (2-4 Hybrid)':
+                return [
+                  mk('d1', 'C1', 15, 59, 'blue'),
+                  mk('d2', 'S',  32, 57, 'orange'),
+                  mk('d3', 'M',  50, 56, 'black'),
+                  mk('d4', 'W',  68, 57, 'purple'),
+                  mk('d5', 'C2', 85, 59, 'blue'),
+                  mk('d6', 'FS', 33, 42, 'red'),
+                  mk('d7', 'RV', 67, 42, 'red')
+                ];
+              case 'Cover 3 (1-3 Hybrid)':
+                return [
+                  mk('d1', 'C1', 16, 56, 'blue'),
+                  mk('d2', 'OL', 30, 59, 'orange'),
+                  mk('d3', 'M',  44, 57, 'black'),
+                  mk('d4', 'W',  56, 57, 'purple'),
+                  mk('d5', 'OR', 70, 59, 'orange'),
+                  mk('d6', 'C2', 84, 56, 'blue'),
+                  mk('d7', 'FS', 50, 40, 'red')
+                ];
+              case '1-3-3 Stack':
+                return [
+                  mk('d1', 'R',  50, 55, 'red'),
+                  mk('d2', 'C1', 18, 58, 'blue'),
+                  mk('d3', 'LB', 50, 50, 'black'),
+                  mk('d4', 'C2', 82, 58, 'blue'),
+                  mk('d5', 'L3', 22, 42, 'orange'),
+                  mk('d6', 'FS', 50, 40, 'purple'),
+                  mk('d7', 'R3', 78, 42, 'orange')
+                ];
+              case 'Prevent':
+                return [
+                  mk('d1', 'R1', 44, 55, 'red'),
+                  mk('d2', 'R2', 56, 55, 'red'),
+                  mk('d3', 'SP', 50, 50, 'black'),
+                  mk('d4', 'D1', 16, 42, 'blue'),
+                  mk('d5', 'D2', 39, 40, 'orange'),
+                  mk('d6', 'D3', 61, 40, 'purple'),
+                  mk('d7', 'D4', 84, 42, 'blue')
+                ];
+              default:
+                return this.getPlayers('Cover 2 (2-4 Hybrid)');
+            }
+          }
+        }
+      }
+    };
+
+    /*************************************************************************
+     * 3. PRELOADED GLAZIER CLINICS STARTER CONCEPTS (READ-ONLY TEMPLATES)
+     *************************************************************************/
+    const STARTER_PLAYS = [
+      {
+        id: 'starter-7v7-mesh',
+        title: '7v7 Doubles Quick Mesh',
+        format: '7v7',
+        side: 'offense',
+        formation: 'Doubles (2x2)',
+        ghostShell: 'Cover 3 (1-3 Hybrid)',
+        notes: 'Center drags shallow over ball; H & Y sit in hook windows; X & Z run clearouts.',
+        ballPos: { x: 50, y: 65, visible: true },
+        players: [
+          { id: 'p1', pos: 'C',  name: '', x: 50, y: 65, color: 'black',  primary: true,  read: 1 },
+          { id: 'p2', pos: 'QB', name: '', x: 50, y: 72, color: 'red',    primary: false, read: 0 },
+          { id: 'p3', pos: 'F',  name: '', x: 42, y: 72, color: 'orange', primary: false, read: 0 },
+          { id: 'p4', pos: 'X',  name: '', x: 14, y: 65, color: 'blue',   primary: false, read: 0 },
+          { id: 'p5', pos: 'H',  name: '', x: 30, y: 66, color: 'purple', primary: false, read: 2 },
+          { id: 'p6', pos: 'Y',  name: '', x: 70, y: 66, color: 'blue',   primary: false, read: 3 },
+          { id: 'p7', pos: 'Z',  name: '', x: 86, y: 65, color: 'orange', primary: false, read: 0 }
+        ],
+        routes: [
+          { playerId: 'p1', style: 'solid', cap: 'arrow', color: 'black',  points: [{x:50,y:65},{x:50,y:61},{x:72,y:60}] },
+          { playerId: 'p4', style: 'solid', cap: 'arrow', color: 'blue',   points: [{x:14,y:65},{x:14,y:45}] },
+          { playerId: 'p5', style: 'solid', cap: 'dot',   color: 'purple', points: [{x:30,y:66},{x:34,y:58}] },
+          { playerId: 'p6', style: 'solid', cap: 'dot',   color: 'blue',   points: [{x:70,y:66},{x:66,y:58}] },
+          { playerId: 'p7', style: 'solid', cap: 'arrow', color: 'orange', points: [{x:86,y:65},{x:86,y:45}] },
+          { playerId: 'p3', style: 'solid', cap: 'arrow', color: 'orange', points: [{x:42,y:72},{x:24,y:64}] }
+        ]
+      },
+      {
+        id: 'starter-5v5-right30',
+        title: 'Right 30 Outs',
+        format: '5v5',
+        side: 'offense',
+        formation: 'Right',
+        ghostShell: 'Hold/Cut (2 HC)',
+        notes: 'Quick 3-step rhythm concept. Read flat defender to Z/Y speed outs.',
+        ballPos: { x: 50, y: 65, visible: true },
+        players: [
+          { id: 'p1', pos: 'C',  name: '', x: 50, y: 65, color: 'black',  primary: false, read: 3 },
+          { id: 'p2', pos: 'QB', name: '', x: 50, y: 72, color: 'red',    primary: false, read: 0 },
+          { id: 'p3', pos: 'X',  name: '', x: 16, y: 65, color: 'blue',   primary: false, read: 0 },
+          { id: 'p4', pos: 'Y',  name: '', x: 68, y: 66, color: 'orange', primary: true,  read: 1 },
+          { id: 'p5', pos: 'Z',  name: '', x: 86, y: 65, color: 'purple', primary: false, read: 2 }
+        ],
+        routes: [
+          { playerId: 'p3', style: 'solid', cap: 'arrow', color: 'blue',   points: [{x:16,y:65},{x:16,y:58},{x:6,y:58}] },
+          { playerId: 'p4', style: 'solid', cap: 'arrow', color: 'orange', points: [{x:68,y:66},{x:68,y:59},{x:80,y:59}] },
+          { playerId: 'p5', style: 'solid', cap: 'arrow', color: 'purple', points: [{x:86,y:65},{x:86,y:57},{x:96,y:57}] },
+          { playerId: 'p1', style: 'solid', cap: 'dot',   color: 'black',  points: [{x:50,y:65},{x:50,y:58}] }
+        ]
+      },
+      {
+        id: 'starter-5v5-hobo',
+        title: 'Hobo (Horizontal Stretch)',
+        format: '5v5',
+        side: 'offense',
+        formation: 'Trips Right',
+        ghostShell: 'Double Hold (2 DH)',
+        notes: 'High-low horizontal stretch: 12-yd hook, 6-yd hitch, 3-5 yd apple sit.',
+        ballPos: { x: 50, y: 65, visible: true },
+        players: [
+          { id: 'p1', pos: 'C',  name: '', x: 50, y: 65, color: 'black',  primary: false, read: 3 },
+          { id: 'p2', pos: 'QB', name: '', x: 50, y: 72, color: 'red',    primary: false, read: 0 },
+          { id: 'p3', pos: 'X',  name: '', x: 64, y: 66, color: 'blue',   primary: false, read: 2 },
+          { id: 'p4', pos: 'Y',  name: '', x: 76, y: 65, color: 'orange', primary: true,  read: 1 },
+          { id: 'p5', pos: 'Z',  name: '', x: 88, y: 65, color: 'purple', primary: false, read: 0 }
+        ],
+        routes: [
+          { playerId: 'p5', style: 'solid', cap: 'arrow', color: 'purple', points: [{x:88,y:65},{x:88,y:45}] },
+          { playerId: 'p4', style: 'solid', cap: 'dot',   color: 'orange', points: [{x:76,y:65},{x:72,y:51}] },
+          { playerId: 'p3', style: 'solid', cap: 'dot',   color: 'blue',   points: [{x:64,y:66},{x:58,y:57}] },
+          { playerId: 'p1', style: 'solid', cap: 'dot',   color: 'black',  points: [{x:50,y:65},{x:40,y:60}] }
+        ]
+      },
+      {
+        id: 'starter-5v5-vertigo',
+        title: 'Bundle Rt Zip Vertigo',
+        format: '5v5',
+        side: 'offense',
+        formation: 'Bundle',
+        ghostShell: 'Cover 0 (Man)',
+        notes: 'Z zips across in pre-snap motion; vertical flood puts deep safety in a bind.',
+        ballPos: { x: 50, y: 65, visible: true },
+        players: [
+          { id: 'p1', pos: 'C',  name: '', x: 50, y: 65, color: 'black',  primary: false, read: 3 },
+          { id: 'p2', pos: 'QB', name: '', x: 50, y: 72, color: 'red',    primary: false, read: 0 },
+          { id: 'p3', pos: 'X',  name: '', x: 64, y: 67, color: 'blue',   primary: false, read: 2 },
+          { id: 'p4', pos: 'Y',  name: '', x: 72, y: 65, color: 'orange', primary: true,  read: 1 },
+          { id: 'p5', pos: 'Z',  name: '', x: 80, y: 67, color: 'purple', primary: false, read: 0 }
+        ],
+        routes: [
+          { playerId: 'p5', style: 'motion', cap: 'arrow', color: 'purple', points: [{x:80,y:67},{x:24,y:67},{x:24,y:46}] },
+          { playerId: 'p4', style: 'solid',  cap: 'arrow', color: 'orange', points: [{x:72,y:65},{x:72,y:53},{x:86,y:42}] },
+          { playerId: 'p3', style: 'solid',  cap: 'arrow', color: 'blue',   points: [{x:64,y:67},{x:64,y:46}] },
+          { playerId: 'p1', style: 'solid',  cap: 'arrow', color: 'black',  points: [{x:50,y:65},{x:38,y:58}] }
+        ]
+      }
+    ];
+
+    /*************************************************************************
+     * 4. APPLICATION STATE & LOCALSTORAGE PERSISTENCE (flag_playmaker_v1)
+     *************************************************************************/
+    let state = {
+      lang: 'en',              // 'en' | 'es'
+      title: '7v7 Doubles Quick Mesh',
+      format: '7v7',           // '7v7' | '5v5'
+      side: 'offense',         // 'offense' | 'defense'
+      formation: 'Doubles (2x2)',
+      surface: 'standard',     // 'standard' | 'crossfield' | 'soccer' | 'baseball'
+      ballHash: 'middle',      // 'left' | 'middle' | 'right'
+      direction: 'up',         // 'up' | 'down'
+      benchPin: 'off',         // 'left' | 'off' | 'right'
+      theme: 'whiteboard',     // 'whiteboard' | 'lcd'
+      showNoRun: true,
+      showGrid: true,
+      rushYards: 7,            // 7 | 5
+      showReceiverCounts: false,
+      clockCue: '7-Sec Pass',  // '7-Sec Pass' | '5-Sec Rush' | 'Off'
+      ghostShell: 'Cover 3 (1-3 Hybrid)',
+      ballPos: { x: 50, y: 65, visible: true },
+      players: [],
+      routes: [],
+      selectedPlayerId: null,
+      spotlightPlayerId: null,
+      huddleMode: false,
+      interactionMode: 'SELECT', // 'SELECT' | 'DRAW'
+      drawStyle: 'solid',        // 'solid' | 'motion' | 'dotted'
+      drawCap: 'arrow',          // 'arrow' | 'dot'
+      animating: false,
+      animSpeed: 1.0,
+      animProgress: 0,
+      undoStack: [],
+      savedPlays: [],
+      customFormations: []
+    };
+
+    // 3-State SVG Touch Machine
+    const touchMachine = {
+      state: 'IDLE',           // 'IDLE' | 'DRAG_PLAYER' | 'DRAW_ROUTE' | 'DRAG_BALL'
+      pointerId: null,
+      targetId: null,
+      startClientX: 0,
+      startClientY: 0,
+      hasMovedThreshold: false,
+      draftPoints: []
+    };
+
+    let animFrameId = null;
+    let lastAnimTime = 0;
+
+    function loadPersistentData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.lang === 'en' || parsed.lang === 'es') state.lang = parsed.lang;
+          if (Array.isArray(parsed.savedPlays)) state.savedPlays = parsed.savedPlays;
+          if (Array.isArray(parsed.customFormations)) state.customFormations = parsed.customFormations;
+          if (parsed.theme === 'lcd' || parsed.theme === 'whiteboard') state.theme = parsed.theme;
+          if (parsed.rushYards === 5 || parsed.rushYards === 7) state.rushYards = parsed.rushYards;
+        }
+      } catch (e) {
+        console.warn('LocalStorage load skipped:', e);
+      }
+    }
+
+    function savePersistentData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          savedPlays: state.savedPlays,
+          customFormations: state.customFormations,
+          theme: state.theme,
+          rushYards: state.rushYards
+        }));
+      } catch (e) {
+        showToast('Storage warning: could not save to browser');
+      }
+    }
+
+    function setLanguage(lang) {
+      if (state.lang === lang) return;
+      state.lang = lang;
+      savePersistentData();
+      renderAll();
+    }
+
+    /*************************************************************************
+     * 5. COORDINATE TRANSFORM ENGINE (UP/DOWN MATH, NEVER MIRROR TEXT)
+     *************************************************************************/
+    function toSvgX(normX) {
+      return normX * 10;
+    }
+
+    function toSvgY(normY) {
+      const y = state.direction === 'down' ? (100 - normY) : normY;
+      return y * 14;
+    }
+
+    function clientToNorm(clientX, clientY) {
+      const svg = document.getElementById('play-svg');
+      const rect = svg.getBoundingClientRect();
+      // Account for preserveAspectRatio="xMidYMid meet"
+      const aspect = 1000 / 1400;
+      const boxAspect = rect.width / rect.height;
+      let renderW = rect.width;
+      let renderH = rect.height;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (boxAspect > aspect) {
+        renderW = rect.height * aspect;
+        offsetX = (rect.width - renderW) / 2;
+      } else {
+        renderH = rect.width / aspect;
+        offsetY = (rect.height - renderH) / 2;
+      }
+
+      const relX = Math.max(0, Math.min(1, (clientX - rect.left - offsetX) / renderW));
+      const relY = Math.max(0, Math.min(1, (clientY - rect.top - offsetY) / renderH));
+
+      const normX = Math.round(relX * 1000) / 10;
+      const rawNormY = Math.round(relY * 1000) / 10;
+      const normY = state.direction === 'down' ? (100 - rawNormY) : rawNormY;
+      return { x: normX, y: normY };
+    }
+
+    function getPaletteColor(colorId) {
+      const found = SUN_PALETTE.find(c => c.id === colorId) || SUN_PALETTE[0];
+      return state.theme === 'lcd' ? found.lcd : found.hex;
+    }
+
+    function getPaletteMarker(colorId) {
+      const found = SUN_PALETTE.find(c => c.id === colorId) || SUN_PALETTE[0];
+      return state.theme === 'lcd' ? found.lcdMarker : found.marker;
+    }
+
+    /*************************************************************************
+     * 6. SVG RENDERING PIPELINE (6 STRICT Z-ORDER LAYERS)
+     *************************************************************************/
+    function renderAll() {
+      const ink = state.theme === 'lcd' ? '#FFFFFF' : '#000000';
+      const subInk = state.theme === 'lcd' ? '#525252' : '#94a3b8';
+      const bg = state.theme === 'lcd' ? '#000000' : '#FFFFFF';
+
+      renderSurfaceLayer(ink, subInk, bg);
+      renderFlagLinesLayer(ink, subInk);
+      renderGhostDefenseLayer();
+      renderRoutesLayer();
+      renderPlayersLayer();
+      renderHudLayer(ink);
+      updateControlsUI();
+    }
+
+    function renderSurfaceLayer(ink, subInk, bg) {
+      const layer = document.getElementById('layer-surface');
+      let html = `<rect x="0" y="0" width="1000" height="1400" fill="${bg}" />`;
+
+      // Outer Boundary Frame
+      html += `<rect x="20" y="10" width="960" height="1380" fill="none" stroke="${ink}" stroke-width="5" />`;
+
+      if (state.surface === 'crossfield') {
+        // Sideline-to-Sideline Football Field: Painted 10-yd lines run VERTICALLY
+        const vLines = [15, 30, 50, 70, 85];
+        const vNums  = ['10', '20', '30', '20', '10'];
+        vLines.forEach((vx, idx) => {
+          const sx = toSvgX(vx);
+          html += `<line x1="${sx}" y1="10" x2="${sx}" y2="1390" stroke="${subInk}" stroke-width="3" stroke-dasharray="14,10" />`;
+          // Painted field numbers upright
+          html += `<text x="${sx}" y="340" fill="${subInk}" font-size="36" font-weight="900" text-anchor="middle" opacity="0.55">${vNums[idx]}</text>`;
+          html += `<text x="${sx}" y="1120" fill="${subInk}" font-size="36" font-weight="900" text-anchor="middle" opacity="0.55">${vNums[idx]}</text>`;
+        });
+        html += `<text x="500" y="55" fill="${subInk}" font-size="16" font-weight="800" text-anchor="middle">${t('svgCrossField')}</text>`;
+      } else if (state.surface === 'soccer') {
+        // Underlying Soccer Penalty Box (18-yd), Goal Box (6-yd), Center Circle
+        html += `<rect x="180" y="210" width="640" height="260" fill="none" stroke="${subInk}" stroke-width="3.5" stroke-dasharray="12,8" />`;
+        html += `<rect x="340" y="210" width="320" height="100" fill="none" stroke="${subInk}" stroke-width="3" stroke-dasharray="10,8" />`;
+        html += `<circle cx="500" cy="700" r="140" fill="none" stroke="${subInk}" stroke-width="3.5" stroke-dasharray="12,8" />`;
+        html += `<line x1="20" y1="700" x2="980" y2="700" stroke="${subInk}" stroke-width="3" stroke-dasharray="12,8" />`;
+      } else if (state.surface === 'baseball') {
+        // Outfield Grass / Infield Dirt Arc & Foul Lines
+        html += `<path d="M 80 1280 Q 500 520 920 1280" fill="none" stroke="${subInk}" stroke-width="4" stroke-dasharray="16,10" />`;
+        html += `<line x1="500" y1="1360" x2="40" y2="280" stroke="${subInk}" stroke-width="3.5" stroke-dasharray="12,8" />`;
+        html += `<line x1="500" y1="1360" x2="960" y2="280" stroke="${subInk}" stroke-width="3.5" stroke-dasharray="12,8" />`;
+        html += `<polygon points="500,1300 620,1160 500,1020 380,1160" fill="none" stroke="${subInk}" stroke-width="3" stroke-dasharray="8,8" />`;
+      }
+
+      layer.innerHTML = html;
+    }
+
+    function renderFlagLinesLayer(ink, subInk) {
+      const layer = document.getElementById('layer-flag-lines');
+      let html = '';
+
+      // Opponent End Zone (y: 0 to 15) & Own End Zone (y: 85 to 100)
+      const oppGoalY = toSvgY(15);
+      const ownGoalY = toSvgY(85);
+      const oppNoRunY = toSvgY(20);
+      const midfieldY = toSvgY(50);
+      const losY = toSvgY(LOS_Y);
+
+      // No-Run Zone high-contrast hatching/border
+      if (state.showNoRun) {
+        const nrTop = Math.min(oppGoalY, oppNoRunY);
+        const nrH = Math.abs(oppNoRunY - oppGoalY);
+        html += `<rect x="22" y="${nrTop}" width="956" height="${nrH}" fill="${state.theme === 'lcd' ? '#1f1f1f' : '#f1f5f9'}" stroke="${ink}" stroke-width="2.5" stroke-dasharray="10,8" />`;
+        html += `<text x="500" y="${nrTop + nrH / 2 + 6}" fill="${ink}" font-size="16" font-weight="900" text-anchor="middle" letter-spacing="2">${t('svgNoRun')}</text>`;
+      }
+
+      // Goal Lines
+      html += `<line x1="20" y1="${oppGoalY}" x2="980" y2="${oppGoalY}" stroke="${ink}" stroke-width="5" />`;
+      html += `<line x1="20" y1="${ownGoalY}" x2="980" y2="${ownGoalY}" stroke="${ink}" stroke-width="5" />`;
+
+      // End Zone Labels (Always Upright)
+      const oppEzCenter = toSvgY(7.5);
+      html += `<text x="500" y="${oppEzCenter + 8}" fill="${ink}" font-size="24" font-weight="900" text-anchor="middle" letter-spacing="4">${t('svgEndZone')}</text>`;
+
+      // 5-Yard Depth Grid
+      if (state.showGrid) {
+        for (let ny = 25; ny <= 80; ny += 5) {
+          if (ny === LOS_Y || ny === 50) continue;
+          const sy = toSvgY(ny);
+          html += `<line x1="20" y1="${sy}" x2="980" y2="${sy}" stroke="${subInk}" stroke-width="2" />`;
+          // Hash ticks at Left (35) and Right (65)
+          html += `<line x1="340" y1="${sy - 6}" x2="340" y2="${sy + 6}" stroke="${ink}" stroke-width="3" />`;
+          html += `<line x1="660" y1="${sy - 6}" x2="660" y2="${sy + 6}" stroke="${ink}" stroke-width="3" />`;
+        }
+      }
+
+      // Midfield First-Down Line (y = 50)
+      html += `<line x1="20" y1="${midfieldY}" x2="980" y2="${midfieldY}" stroke="${ink}" stroke-width="3.5" stroke-dasharray="16,10" />`;
+      html += `<text x="90" y="${midfieldY - 8}" fill="${ink}" font-size="14" font-weight="900">${t('svgFirstDown')}</text>`;
+
+      // Line of Scrimmage (LOS) - Thickest High-Contrast Line
+      const losColor = state.theme === 'lcd' ? '#00FFFF' : '#0033A0';
+      html += `<line x1="20" y1="${losY}" x2="980" y2="${losY}" stroke="${losColor}" stroke-width="6" />`;
+      html += `<text x="36" y="${losY - 9}" fill="${losColor}" font-size="15" font-weight="900">${t('svgLos')}</text>`;
+
+      // Rush Line (7 yards or 5 yards off LOS toward opponent end zone)
+      const rushNormY = LOS_Y - (state.rushYards === 7 ? 10 : 7);
+      const rushSvgY = toSvgY(rushNormY);
+      const rushColor = state.theme === 'lcd' ? '#FF3B30' : '#C8102E';
+      const rushText = state.rushYards === 7 ? t('svgRush7') : t('svgRush5');
+      html += `<line x1="20" y1="${rushSvgY}" x2="980" y2="${rushSvgY}" stroke="${rushColor}" stroke-width="3.5" stroke-dasharray="12,8" />`;
+      html += `<text x="964" y="${rushSvgY - 9}" fill="${rushColor}" font-size="14" font-weight="900" text-anchor="end">${rushText}</text>`;
+
+      layer.innerHTML = html;
+    }
+
+    function renderGhostDefenseLayer() {
+      const layer = document.getElementById('layer-ghost-defense');
+      if (!state.ghostShell || state.side === 'defense') {
+        layer.innerHTML = '';
+        return;
+      }
+
+      const defSet = BASE_FORMATIONS[state.format]?.defense;
+      if (!defSet) {
+        layer.innerHTML = '';
+        return;
+      }
+
+      const ghosts = defSet.getPlayers(state.ghostShell);
+      const ghostStroke = state.theme === 'lcd' ? '#a3a3a3' : '#64748b';
+      const ghostFill = state.theme === 'lcd' ? '#171717' : '#f1f5f9';
+
+      let html = '';
+      ghosts.forEach(g => {
+        const sx = toSvgX(g.x);
+        const sy = toSvgY(g.y);
+        html += `
+          <g transform="translate(${sx}, ${sy})">
+            <circle r="24" fill="${ghostFill}" stroke="${ghostStroke}" stroke-width="3" stroke-dasharray="6,4" />
+            <text y="6" fill="${ghostStroke}" font-size="16" font-weight="900" text-anchor="middle">${g.pos}</text>
+          </g>
+        `;
+      });
+      layer.innerHTML = html;
+    }
+
+    function buildZigZagPath(points) {
+      if (points.length < 2) return '';
+      let d = `M ${toSvgX(points[0].x)} ${toSvgY(points[0].y)}`;
+      for (let i = 1; i < points.length; i++) {
+        const x1 = toSvgX(points[i - 1].x);
+        const y1 = toSvgY(points[i - 1].y);
+        const x2 = toSvgX(points[i].x);
+        const y2 = toSvgY(points[i].y);
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          d += ` L ${x2} ${y2}`;
+          continue;
+        }
+        const steps = Math.max(4, Math.floor(dist / 16));
+        const nx = -dy / dist;
+        const ny = dx / dist;
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps;
+          const bx = x1 + dx * t;
+          const by = y1 + dy * t;
+          const amp = (s === steps) ? 0 : ((s % 2 === 0 ? 1 : -1) * 9);
+          d += ` L ${(bx + nx * amp).toFixed(1)} ${(by + ny * amp).toFixed(1)}`;
+        }
+      }
+      return d;
+    }
+
+    function renderRoutesLayer() {
+      const layer = document.getElementById('layer-routes');
+      let html = '';
+
+      const allRoutes = [...state.routes];
+      if (touchMachine.state === 'DRAW_ROUTE' && touchMachine.draftPoints.length > 1 && touchMachine.targetId) {
+        const activeP = state.players.find(p => p.id === touchMachine.targetId);
+        allRoutes.push({
+          playerId: touchMachine.targetId,
+          style: state.drawStyle,
+          cap: state.drawCap,
+          color: activeP ? activeP.color : 'black',
+          points: touchMachine.draftPoints
+        });
+      }
+
+      allRoutes.forEach(route => {
+        if (!route.points || route.points.length < 2) return;
+        const isDimmed = state.huddleMode && state.spotlightPlayerId && state.spotlightPlayerId !== route.playerId;
+        const opacity = isDimmed ? '0.12' : '1';
+        const strokeHex = getPaletteColor(route.color);
+        const markerId = getPaletteMarker(route.color);
+
+        let d = '';
+        if (route.style === 'motion') {
+          d = buildZigZagPath(route.points);
+        } else {
+          d = route.points.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${toSvgX(pt.x)} ${toSvgY(pt.y)}`).join(' ');
+        }
+
+        const dashAttr = route.style === 'dotted' ? 'stroke-dasharray="10,10"' : '';
+        const markerAttr = route.cap === 'arrow' ? `marker-end="url(#${markerId})"` : '';
+
+        html += `<path d="${d}" fill="none" stroke="${strokeHex}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" ${dashAttr} ${markerAttr} opacity="${opacity}" />`;
+
+        if (route.cap === 'dot') {
+          const last = route.points[route.points.length - 1];
+          html += `<circle cx="${toSvgX(last.x)}" cy="${toSvgY(last.y)}" r="9" fill="${strokeHex}" opacity="${opacity}" />`;
+        }
+      });
+
+      layer.innerHTML = html;
+    }
+
+    function getAnimatedPlayerPosition(player) {
+      if (!state.animating || state.animProgress <= 0) {
+        return { x: player.x, y: player.y };
+      }
+      const route = state.routes.find(r => r.playerId === player.id);
+      if (!route || route.points.length < 2) {
+        return { x: player.x, y: player.y };
+      }
+
+      // Pre-snap motion runs during 0.0 -> 0.35; all other routes run 0.35 -> 1.0
+      let t = 0;
+      if (route.style === 'motion') {
+        t = Math.min(1, state.animProgress / 0.35);
+      } else {
+        if (state.animProgress < 0.35) return { x: player.x, y: player.y };
+        t = Math.min(1, (state.animProgress - 0.35) / 0.65);
+      }
+
+      // Linear interpolation along route segments
+      let totalLen = 0;
+      const segLens = [];
+      for (let i = 1; i < route.points.length; i++) {
+        const d = Math.hypot(route.points[i].x - route.points[i - 1].x, route.points[i].y - route.points[i - 1].y);
+        segLens.push(d);
+        totalLen += d;
+      }
+      if (totalLen === 0) return { x: player.x, y: player.y };
+
+      let targetDist = t * totalLen;
+      for (let i = 0; i < segLens.length; i++) {
+        if (targetDist <= segLens[i] || i === segLens.length - 1) {
+          const segT = segLens[i] === 0 ? 0 : (targetDist / segLens[i]);
+          const p0 = route.points[i];
+          const p1 = route.points[i + 1];
+          return {
+            x: p0.x + (p1.x - p0.x) * segT,
+            y: p0.y + (p1.y - p0.y) * segT
+          };
+        }
+        targetDist -= segLens[i];
+      }
+      return { x: player.x, y: player.y };
+    }
+
+    function renderPlayersLayer() {
+      const layer = document.getElementById('layer-players');
+      const bgFill = state.theme === 'lcd' ? '#000000' : '#FFFFFF';
+      let html = '';
+
+      state.players.forEach(p => {
+        const pos = getAnimatedPlayerPosition(p);
+        const sx = toSvgX(pos.x);
+        const sy = toSvgY(pos.y);
+        const strokeHex = getPaletteColor(p.color);
+        const isSelected = !state.huddleMode && state.selectedPlayerId === p.id;
+        const isDimmed = state.huddleMode && state.spotlightPlayerId && state.spotlightPlayerId !== p.id;
+        const opacity = isDimmed ? '0.12' : '1';
+
+        html += `<g data-player-id="${p.id}" transform="translate(${sx}, ${sy})" opacity="${opacity}" style="cursor:pointer;">`;
+
+        // Selection Ring or Primary Target Ring
+        if (isSelected) {
+          html += `<circle r="36" fill="none" stroke="${state.theme === 'lcd' ? '#FFFF00' : '#0033A0'}" stroke-width="4" stroke-dasharray="8,5" />`;
+        } else if (p.primary) {
+          html += `<circle r="35" fill="none" stroke="${strokeHex}" stroke-width="3.5" />`;
+        }
+
+        // Main Player Circle (r="28" in 1000x1400 viewBox => ~46px touch target)
+        html += `<circle r="28" fill="${bgFill}" stroke="${strokeHex}" stroke-width="4.5" />`;
+
+        // Upright Position Label
+        html += `<text y="7" fill="${strokeHex}" font-size="20" font-weight="900" text-anchor="middle">${escapeXml(p.pos)}</text>`;
+
+        // Optional Player Name Below Icon
+        if (p.name) {
+          html += `<rect x="-42" y="32" width="84" height="20" rx="5" fill="${bgFill}" stroke="${strokeHex}" stroke-width="2" />`;
+          html += `<text y="46" fill="${strokeHex}" font-size="13" font-weight="900" text-anchor="middle">${escapeXml(p.name)}</text>`;
+        }
+
+        // Optional QB Progression Read Badge (1, 2, 3)
+        if (p.read && p.read > 0) {
+          html += `<circle cx="23" cy="-23" r="13" fill="${strokeHex}" stroke="${bgFill}" stroke-width="2.5" />`;
+          html += `<text x="23" y="-18" fill="${bgFill}" font-size="14" font-weight="900" text-anchor="middle">${p.read}</text>`;
+        }
+
+        html += `</g>`;
+      });
+
+      // Draggable Football Marker
+      if (state.ballPos && state.ballPos.visible) {
+        const bx = toSvgX(state.ballPos.x);
+        const by = toSvgY(state.ballPos.y);
+        const ballFill = state.theme === 'lcd' ? '#FF9500' : '#7c2d12';
+        const ballStroke = state.theme === 'lcd' ? '#FFFFFF' : '#000000';
+        html += `
+          <g data-ball="true" transform="translate(${bx}, ${by})" style="cursor:grab;">
+            <ellipse rx="15" ry="9" transform="rotate(-25)" fill="${ballFill}" stroke="${ballStroke}" stroke-width="2.5" />
+            <line x1="-6" y1="3" x2="6" y2="-3" stroke="#FFFFFF" stroke-width="2" />
+          </g>
+        `;
+      }
+
+      layer.innerHTML = html;
+    }
+
+    function renderHudLayer(ink) {
+      const layer = document.getElementById('layer-hud');
+      const bg = state.theme === 'lcd' ? '#000000' : '#FFFFFF';
+      let html = '';
+
+      // Sideline Bench Pin
+      if (state.benchPin === 'left' || state.benchPin === 'right') {
+        const px = state.benchPin === 'left' ? 38 : 962;
+        html += `
+          <g transform="translate(${px}, 700)">
+            <rect x="-18" y="-110" width="36" height="220" rx="8" fill="${ink}" />
+            <text transform="rotate(-90)" y="5" fill="${bg}" font-size="15" font-weight="900" text-anchor="middle" letter-spacing="2">${t('svgSideline')}</text>
+          </g>
+        `;
+      }
+
+      // Visual 7s Pass Clock / 5s Rush Count Cue
+      if (state.clockCue !== 'Off') {
+        const clockLabel = state.clockCue === '7-Sec Pass' ? t('svgClockPass') : t('svgClockRush');
+        html += `
+          <g transform="translate(845, 38)">
+            <rect x="-125" y="-18" width="250" height="32" rx="8" fill="${bg}" stroke="${ink}" stroke-width="2.5" />
+            <text y="3" fill="${ink}" font-size="14" font-weight="900" text-anchor="middle">⏱ ${clockLabel}</text>
+          </g>
+        `;
+      }
+
+      // Glazier Outside-In #1 / #2 / #3 Receiver Count Badges
+      if (state.showReceiverCounts) {
+        const receivers = state.players.filter(p => p.pos !== 'QB' && p.pos !== 'C');
+        const leftSide = receivers.filter(p => p.x < 50).sort((a, b) => a.x - b.x);
+        const rightSide = receivers.filter(p => p.x >= 50).sort((a, b) => b.x - a.x);
+
+        const drawCount = (p, num) => {
+          const sx = toSvgX(p.x);
+          const sy = toSvgY(p.y) - 42;
+          html += `
+            <g transform="translate(${sx}, ${sy})">
+              <rect x="-18" y="-13" width="36" height="22" rx="6" fill="${ink}" />
+              <text y="3" fill="${bg}" font-size="14" font-weight="900" text-anchor="middle">#${num}</text>
+            </g>
+          `;
+        };
+
+        leftSide.forEach((p, i) => drawCount(p, i + 1));
+        rightSide.forEach((p, i) => drawCount(p, i + 1));
+      }
+
+      layer.innerHTML = html;
+    }
+
+    function escapeXml(str) {
+      return String(str).replace(/[<>&'"]/g, c => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+      }[c]));
+    }
+
+    /*************************************************************************
+     * 7. EXPLICIT 3-STATE SVG POINTER MACHINE (IDLE / DRAG_PLAYER / DRAW_ROUTE)
+     *************************************************************************/
+    function initSvgTouchMachine() {
+      const svg = document.getElementById('play-svg');
+
+      svg.addEventListener('pointerdown', e => {
+        if (state.animating) stopAnimation();
+
+        const playerGroup = e.target.closest('[data-player-id]');
+        const ballGroup = e.target.closest('[data-ball]');
+
+        // Huddle Mode: Lock all dragging; only allow Single-Player Spotlight Tap
+        if (state.huddleMode) {
+          if (playerGroup) {
+            const pid = playerGroup.getAttribute('data-player-id');
+            state.spotlightPlayerId = (state.spotlightPlayerId === pid) ? null : pid;
+          } else {
+            state.spotlightPlayerId = null;
+          }
+          renderAll();
+          return;
+        }
+
+        touchMachine.pointerId = e.pointerId;
+        touchMachine.startClientX = e.clientX;
+        touchMachine.startClientY = e.clientY;
+        touchMachine.hasMovedThreshold = false;
+        svg.setPointerCapture(e.pointerId);
+
+        if (ballGroup) {
+          touchMachine.state = 'DRAG_BALL';
+          pushUndoSnapshot();
+          return;
+        }
+
+        if (state.interactionMode === 'DRAW') {
+          // Determine origin player (either tapped player or currently selected player)
+          const originPlayer = playerGroup
+            ? state.players.find(p => p.id === playerGroup.getAttribute('data-player-id'))
+            : state.players.find(p => p.id === state.selectedPlayerId);
+
+          if (originPlayer) {
+            state.selectedPlayerId = originPlayer.id;
+            touchMachine.state = 'DRAW_ROUTE';
+            touchMachine.targetId = originPlayer.id;
+            touchMachine.draftPoints = [{ x: originPlayer.x, y: originPlayer.y }];
+            renderAll();
+          } else {
+            showToast(t('toastTapPlayer'));
+          }
+          return;
+        }
+
+        // SELECT / MOVE Mode
+        if (playerGroup) {
+          const pid = playerGroup.getAttribute('data-player-id');
+          touchMachine.state = 'DRAG_PLAYER';
+          touchMachine.targetId = pid;
+        } else {
+          touchMachine.state = 'IDLE';
+          if (state.selectedPlayerId) {
+            state.selectedPlayerId = null;
+            renderAll();
+          }
+        }
+      });
+
+      svg.addEventListener('pointermove', e => {
+        if (touchMachine.pointerId !== e.pointerId) return;
+        const distPx = Math.hypot(e.clientX - touchMachine.startClientX, e.clientY - touchMachine.startClientY);
+
+        // Enforce 6px threshold before committing drag so taps stay crisp
+        if (!touchMachine.hasMovedThreshold && distPx < 6) return;
+
+        if (!touchMachine.hasMovedThreshold) {
+          touchMachine.hasMovedThreshold = true;
+          if (touchMachine.state === 'DRAG_PLAYER') {
+            pushUndoSnapshot();
+          }
+        }
+
+        const norm = clientToNorm(e.clientX, e.clientY);
+
+        if (touchMachine.state === 'DRAG_BALL') {
+          state.ballPos.x = Math.max(4, Math.min(96, norm.x));
+          state.ballPos.y = Math.max(4, Math.min(96, norm.y));
+          renderPlayersLayer();
+        } else if (touchMachine.state === 'DRAG_PLAYER' && touchMachine.targetId) {
+          const p = state.players.find(pl => pl.id === touchMachine.targetId);
+          if (p) {
+            const dx = norm.x - p.x;
+            const dy = norm.y - p.y;
+            p.x = Math.max(4, Math.min(96, norm.x));
+            p.y = Math.max(4, Math.min(96, norm.y));
+
+            // Keep attached route origin anchored to moved player
+            const r = state.routes.find(rt => rt.playerId === p.id);
+            if (r && r.points.length > 0) {
+              r.points[0].x = p.x;
+              r.points[0].y = p.y;
+              // Shift first break slightly if entire route was a short stem
+              if (r.points.length === 2) {
+                r.points[1].x = Math.max(2, Math.min(98, r.points[1].x + dx));
+                r.points[1].y = Math.max(2, Math.min(98, r.points[1].y + dy));
+              }
+            }
+            renderRoutesLayer();
+            renderPlayersLayer();
+            if (state.showReceiverCounts) renderHudLayer(state.theme === 'lcd' ? '#FFFFFF' : '#000000');
+          }
+        } else if (touchMachine.state === 'DRAW_ROUTE' && touchMachine.targetId) {
+          const lastPt = touchMachine.draftPoints[touchMachine.draftPoints.length - 1];
+          if (Math.hypot(norm.x - lastPt.x, norm.y - lastPt.y) >= 2.2) {
+            touchMachine.draftPoints.push({ x: norm.x, y: norm.y });
+            renderRoutesLayer();
+          }
+        }
+      });
+
+      const endPointer = e => {
+        if (touchMachine.pointerId !== e.pointerId) return;
+
+        if (touchMachine.state === 'DRAG_PLAYER' && !touchMachine.hasMovedThreshold) {
+          // Movement < 6px => Treat as clean TAP to select player & open Quick-Route bar
+          state.selectedPlayerId = touchMachine.targetId;
+          renderAll();
+        } else if (touchMachine.state === 'DRAW_ROUTE') {
+          if (touchMachine.draftPoints.length >= 2 && touchMachine.targetId) {
+            pushUndoSnapshot();
+            // Simplify points slightly for clean sharp stems
+            const simplified = simplifyPoints(touchMachine.draftPoints, 1.5);
+            const activeP = state.players.find(p => p.id === touchMachine.targetId);
+            // Overwrite existing route cleanly without stacking duplicates
+            state.routes = state.routes.filter(r => r.playerId !== touchMachine.targetId);
+            state.routes.push({
+              playerId: touchMachine.targetId,
+              style: state.drawStyle,
+              cap: state.drawCap,
+              color: activeP ? activeP.color : 'black',
+              points: simplified
+            });
+          }
+          touchMachine.draftPoints = [];
+          renderAll();
+        }
+
+        touchMachine.state = 'IDLE';
+        touchMachine.pointerId = null;
+        touchMachine.targetId = null;
+        touchMachine.hasMovedThreshold = false;
+      };
+
+      svg.addEventListener('pointerup', endPointer);
+      svg.addEventListener('pointercancel', endPointer);
+    }
+
+    function simplifyPoints(pts, tolerance) {
+      if (pts.length <= 2) return pts;
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const prev = out[out.length - 1];
+        const curr = pts[i];
+        const next = pts[i + 1];
+        const a1 = Math.atan2(curr.y - prev.y, curr.x - prev.x);
+        const a2 = Math.atan2(next.y - curr.y, next.x - curr.x);
+        if (Math.abs(a1 - a2) > 0.28 || Math.hypot(curr.x - prev.x, curr.y - prev.y) > 14) {
+          out.push(curr);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+
+    /*************************************************************************
+     * 8. 1-TAP QUICK ROUTES (AUTO-ORIENTED RELATIVE TO x=50)
+     *************************************************************************/
+    function applyQuickRoute(type) {
+      if (!state.selectedPlayerId) return;
+      const p = state.players.find(pl => pl.id === state.selectedPlayerId);
+      if (!p) return;
+
+      pushUndoSnapshot();
+
+      // Determine outside vs inside direction relative to center of field (x = 50)
+      const isLeftHalf = p.x < 50;
+      const outDir = isLeftHalf ? -1 : 1;
+      const inDir = -outDir;
+      const clampX = val => Math.max(4, Math.min(96, val));
+      const clampY = val => Math.max(4, Math.min(96, val));
+
+      let points = [{ x: p.x, y: p.y }];
+      let style = 'solid';
+      let cap = 'arrow';
+
+      switch (type) {
+        case 'go':
+          points.push({ x: p.x, y: clampY(p.y - 22) });
+          break;
+        case 'out':
+          points.push({ x: p.x, y: clampY(p.y - 7) });
+          points.push({ x: clampX(p.x + outDir * 12), y: clampY(p.y - 7) });
+          break;
+        case 'in':
+          points.push({ x: p.x, y: clampY(p.y - 11) });
+          points.push({ x: clampX(p.x + inDir * 16), y: clampY(p.y - 11) });
+          break;
+        case 'slant':
+          points.push({ x: p.x, y: clampY(p.y - 4) });
+          points.push({ x: clampX(p.x + inDir * 13), y: clampY(p.y - 13) });
+          break;
+        case 'hitch':
+          points.push({ x: p.x, y: clampY(p.y - 8) });
+          points.push({ x: clampX(p.x + inDir * 2), y: clampY(p.y - 6.5) });
+          cap = 'dot';
+          break;
+        case 'corner':
+          points.push({ x: p.x, y: clampY(p.y - 11) });
+          points.push({ x: clampX(p.x + outDir * 13), y: clampY(p.y - 21) });
+          break;
+        case 'post':
+          points.push({ x: p.x, y: clampY(p.y - 12) });
+          points.push({ x: clampX(p.x + inDir * 14), y: clampY(p.y - 22) });
+          break;
+        case 'drag':
+          points.push({ x: p.x, y: clampY(p.y - 3) });
+          points.push({ x: clampX(p.x + inDir * 28), y: clampY(p.y - 4) });
+          break;
+        case 'motion':
+          style = 'motion';
+          points.push({ x: clampX(p.x + inDir * 28), y: p.y });
+          points.push({ x: clampX(p.x + inDir * 28), y: clampY(p.y - 14) });
+          break;
+      }
+
+      // Cleanly overwrite existing route for this player
+      state.routes = state.routes.filter(r => r.playerId !== p.id);
+      state.routes.push({
+        playerId: p.id,
+        style,
+        cap,
+        color: p.color,
+        points
+      });
+
+      renderAll();
+    }
+
+    function clearSelectedRoute() {
+      if (!state.selectedPlayerId) return;
+      pushUndoSnapshot();
+      state.routes = state.routes.filter(r => r.playerId !== state.selectedPlayerId);
+      renderAll();
+    }
+
+    /*************************************************************************
+     * 9. SIDELINE ACTIONS, FORMATIONS, HASH SHIFT & ANIMATION
+     *************************************************************************/
+    function pushUndoSnapshot() {
+      state.undoStack.push(JSON.stringify({
+        players: state.players,
+        routes: state.routes,
+        ballPos: state.ballPos,
+        formation: state.formation
+      }));
+      if (state.undoStack.length > 25) state.undoStack.shift();
+    }
+
+    function undoLastAction() {
+      if (state.undoStack.length === 0) {
+        showToast(t('toastNothingUndo'));
+        return;
+      }
+      const prev = JSON.parse(state.undoStack.pop());
+      state.players = prev.players;
+      state.routes = prev.routes;
+      state.ballPos = prev.ballPos;
+      state.formation = prev.formation;
+      renderAll();
+    }
+
+    function flipPlayHorizontal() {
+      pushUndoSnapshot();
+      state.players.forEach(p => { p.x = 100 - p.x; });
+      state.routes.forEach(r => {
+        r.points.forEach(pt => { pt.x = 100 - pt.x; });
+      });
+      if (state.ballPos) state.ballPos.x = 100 - state.ballPos.x;
+      renderAll();
+      showToast(t('toastFlipped'));
+    }
+
+    function clearAllRoutes() {
+      pushUndoSnapshot();
+      state.routes = [];
+      renderAll();
+      showToast(t('toastCleared'));
+    }
+
+    function setFormat(fmt) {
+      if (state.format === fmt) return;
+      state.format = fmt;
+      const defaultForm = BASE_FORMATIONS[fmt][state.side].tier1[0];
+      applyFormation(defaultForm, true);
+    }
+
+    function setSide(side) {
+      if (state.side === side) return;
+      state.side = side;
+      const defaultForm = BASE_FORMATIONS[state.format][side].tier1[0];
+      applyFormation(defaultForm, true);
+    }
+
+    function applyFormation(formName, skipUndo = false) {
+      if (!skipUndo) pushUndoSnapshot();
+      state.formation = formName;
+      state.selectedPlayerId = null;
+      state.routes = [];
+
+      // Check custom formations first
+      const custom = state.customFormations.find(cf => cf.name === formName && cf.format === state.format && cf.side === state.side);
+      if (custom) {
+        state.players = JSON.parse(JSON.stringify(custom.players));
+      } else {
+        const group = BASE_FORMATIONS[state.format]?.[state.side];
+        state.players = group ? group.getPlayers(formName) : [];
+      }
+
+      // Apply current Ball Hash offset
+      applyHashOffsetToPlayers();
+      state.title = `${state.format} ${formName}`;
+      renderAll();
+    }
+
+    function setBallHash(hash) {
+      pushUndoSnapshot();
+      state.ballHash = hash;
+      applyHashOffsetToPlayers();
+      renderAll();
+    }
+
+    function applyHashOffsetToPlayers() {
+      const targetCenterX = state.ballHash === 'left' ? 35 : (state.ballHash === 'right' ? 65 : 50);
+      const centerPlayer = state.players.find(p => p.pos === 'C') || state.players.find(p => p.pos === 'R');
+      const currentAnchorX = centerPlayer ? centerPlayer.x : 50;
+      const shift = targetCenterX - currentAnchorX;
+
+      state.players.forEach(p => {
+        p.x = Math.max(6, Math.min(94, p.x + shift));
+      });
+      state.routes.forEach(r => {
+        r.points.forEach(pt => {
+          pt.x = Math.max(4, Math.min(96, pt.x + shift));
+        });
+      });
+      state.ballPos = { x: targetCenterX, y: LOS_Y, visible: state.ballPos.visible };
+    }
+
+    function saveCurrentAsFormation() {
+      const input = document.getElementById('new-formation-name');
+      const name = input.value.trim();
+      if (!name) {
+        showToast(t('toastEnterFormName'));
+        return;
+      }
+      // Normalize back to middle hash before storing
+      const cPlayer = state.players.find(p => p.pos === 'C');
+      const normShift = cPlayer ? (50 - cPlayer.x) : 0;
+      const normalizedPlayers = JSON.parse(JSON.stringify(state.players)).map(p => ({
+        ...p,
+        x: Math.max(6, Math.min(94, p.x + normShift))
+      }));
+
+      state.customFormations = state.customFormations.filter(
+        cf => !(cf.name.toLowerCase() === name.toLowerCase() && cf.format === state.format && cf.side === state.side)
+      );
+      state.customFormations.push({
+        name,
+        format: state.format,
+        side: state.side,
+        players: normalizedPlayers
+      });
+      savePersistentData();
+      input.value = '';
+      renderFormationsModal();
+      showToast(`${t('toastSavedForm')}: "${name}"`);
+    }
+
+    /*************************************************************************
+     * 10. PLAYBOOK LOAD / SAVE / BACKUP (flag_playmaker_v1)
+     *************************************************************************/
+    function loadPlayObject(playObj) {
+      stopAnimation();
+      state.title = playObj.title;
+      state.format = playObj.format || '7v7';
+      state.side = playObj.side || 'offense';
+      state.formation = playObj.formation || '';
+      state.ghostShell = playObj.ghostShell || null;
+      state.ballPos = playObj.ballPos ? JSON.parse(JSON.stringify(playObj.ballPos)) : { x: 50, y: 65, visible: true };
+      state.players = JSON.parse(JSON.stringify(playObj.players));
+      state.routes = JSON.parse(JSON.stringify(playObj.routes || []));
+      state.selectedPlayerId = null;
+      state.spotlightPlayerId = null;
+      state.undoStack = [];
+      renderAll();
+    }
+
+    function openSavePlayModal() {
+      document.getElementById('save-play-name-input').value = state.title;
+      document.getElementById('save-play-notes-input').value = '';
+      openModal('save-play-modal');
+    }
+
+    function confirmSavePlay() {
+      const name = document.getElementById('save-play-name-input').value.trim();
+      const notes = document.getElementById('save-play-notes-input').value.trim();
+      if (!name) {
+        showToast(t('toastEnterPlayName'));
+        return;
+      }
+      const newPlay = {
+        id: 'user-' + Date.now(),
+        title: name,
+        format: state.format,
+        side: state.side,
+        formation: state.formation,
+        ghostShell: state.ghostShell,
+        notes,
+        ballPos: JSON.parse(JSON.stringify(state.ballPos)),
+        players: JSON.parse(JSON.stringify(state.players)),
+        routes: JSON.parse(JSON.stringify(state.routes))
+      };
+
+      // Update if same title exists in savedPlays, else prepend
+      const existingIdx = state.savedPlays.findIndex(p => p.title.toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) {
+        state.savedPlays[existingIdx] = newPlay;
+      } else {
+        state.savedPlays.unshift(newPlay);
+      }
+
+      state.title = name;
+      savePersistentData();
+      closeModal('save-play-modal');
+      renderAll();
+      showToast(`${t('toastSavedPlay')}: "${name}"`);
+    }
+
+    function deleteSavedPlay(id) {
+      state.savedPlays = state.savedPlays.filter(p => p.id !== id);
+      savePersistentData();
+      renderPlaybookList();
+      showToast(t('toastDeletedPlay'));
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        schema: STORAGE_KEY,
+        exportedAt: new Date().toISOString(),
+        savedPlays: state.savedPlays,
+        customFormations: state.customFormations
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flag_playbook_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t('toastBackupExported'));
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.savedPlays)) {
+            state.savedPlays = data.savedPlays;
+          }
+          if (Array.isArray(data.customFormations)) {
+            state.customFormations = data.customFormations;
+          }
+          savePersistentData();
+          renderPlaybookList();
+          showToast(t('toastBackupRestored'));
+        } catch (err) {
+          showToast(t('toastBackupInvalid'));
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /*************************************************************************
+     * 11. ANIMATION ENGINE
+     *************************************************************************/
+    function toggleAnimation() {
+      if (state.animating) {
+        stopAnimation();
+        return;
+      }
+      if (state.routes.length === 0) {
+        showToast(t('toastDrawFirst'));
+        return;
+      }
+      state.animating = true;
+      state.animProgress = 0;
+      lastAnimTime = performance.now();
+      updateControlsUI();
+
+      const step = now => {
+        if (!state.animating) return;
+        const dt = (now - lastAnimTime) / 1000;
+        lastAnimTime = now;
+        state.animProgress += (dt / 2.6) * state.animSpeed;
+        if (state.animProgress >= 1) {
+          state.animProgress = 1;
+          renderPlayersLayer();
+          setTimeout(() => {
+            if (state.animating) stopAnimation();
+          }, 500);
+          return;
+        }
+        renderPlayersLayer();
+        animFrameId = requestAnimationFrame(step);
+      };
+      animFrameId = requestAnimationFrame(step);
+    }
+
+    function stopAnimation() {
+      state.animating = false;
+      state.animProgress = 0;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      renderPlayersLayer();
+      updateControlsUI();
+    }
+
+    /*************************************************************************
+     * 12. UI STATE SYNCHRONIZATION & MODALS
+     *************************************************************************/
+    function renderQuickRouteStrip() {
+      const strip = document.getElementById('quick-route-strip');
+      if (!strip) return;
+      const isEs = state.lang === 'es';
+      let html = QUICK_ROUTES_CATALOG.map(r => {
+        if (isEs) {
+          return `<button class="chip route-chip" onclick="applyQuickRoute('${r.id}')"><span>${r.en}</span><span class="route-sub">${r.es}</span></button>`;
+        }
+        return `<button class="chip" onclick="applyQuickRoute('${r.id}')">${r.en}</button>`;
+      }).join('');
+
+      const clearMain = 'Clear Route';
+      const clearSub = isEs ? '<span class="route-sub">Borrar ruta</span>' : '';
+      html += `<button class="chip ${isEs ? 'route-chip' : ''}" style="color:var(--danger);" onclick="clearSelectedRoute()"><span>${clearMain}</span>${clearSub}</button>`;
+      strip.innerHTML = html;
+    }
+
+    function applyLanguageTranslations() {
+      // Top Bar
+      document.getElementById('btn-top-field').textContent = t('fieldBtn');
+      document.getElementById('btn-top-plays').textContent = t('playsBtn');
+      document.getElementById('btn-top-huddle').textContent = t('huddleBtn');
+      document.getElementById('btn-exit-huddle').textContent = t('exitHuddleBtn');
+      document.getElementById('huddle-hint-badge').textContent = t('huddleHint');
+      document.getElementById('lang-en').classList.toggle('active', state.lang === 'en');
+      document.getElementById('lang-es').classList.toggle('active', state.lang === 'es');
+
+      // Formation & Inspector Bars
+      document.getElementById('btn-variations-drawer').textContent = t('variationsBtn');
+      document.getElementById('insp-edit-btn').textContent = t('editLabelBtn');
+
+      // Bottom Main Toolbar
+      document.getElementById('mode-select-btn').textContent = t('moveBtn');
+      document.getElementById('mode-draw-btn').textContent = t('drawBtn');
+      document.getElementById('btn-flip').textContent = t('flipBtn');
+      document.getElementById('btn-undo').textContent = t('undoBtn');
+      document.getElementById('btn-clear').textContent = t('clearBtn');
+      document.getElementById('btn-save').textContent = t('saveBtn');
+
+      // Field Modal
+      document.getElementById('lbl-field-modal-title').textContent = t('fieldModalTitle');
+      document.getElementById('btn-field-done').textContent = t('doneBtn');
+      document.getElementById('lbl-surface-sec').textContent = t('surfaceSec');
+      document.getElementById('surf-standard').textContent = t('surfStandard');
+      document.getElementById('surf-crossfield').textContent = t('surfCrossfield');
+      document.getElementById('surf-soccer').textContent = t('surfSoccer');
+      document.getElementById('surf-baseball').textContent = t('surfBaseball');
+      document.getElementById('lbl-hash-sec').textContent = t('hashSec');
+      document.getElementById('hash-left').textContent = t('hashLeft');
+      document.getElementById('hash-middle').textContent = t('hashMiddle');
+      document.getElementById('hash-right').textContent = t('hashRight');
+      document.getElementById('lbl-dir-sec').textContent = t('dirSec');
+      document.getElementById('dir-up').textContent = t('dirUp');
+      document.getElementById('dir-down').textContent = t('dirDown');
+      document.getElementById('bench-left').textContent = `${t('benchPrefix')}: ${t('benchLeft')}`;
+      document.getElementById('bench-off').textContent = `${t('benchPrefix')}: ${t('benchOff')}`;
+      document.getElementById('bench-right').textContent = `${t('benchPrefix')}: ${t('benchRight')}`;
+      document.getElementById('lbl-rules-sec').textContent = t('rulesSec');
+
+      // Formations Modal
+      document.getElementById('btn-form-close').textContent = t('closeBtn');
+      document.getElementById('lbl-tier1-sec').textContent = t('tier1Sec');
+      document.getElementById('lbl-tier2-sec').textContent = t('tier2Sec');
+      document.getElementById('lbl-custom-form-sec').textContent = t('customFormSec');
+      document.getElementById('lbl-save-align-sec').textContent = t('saveAlignSec');
+      document.getElementById('btn-save-alignment').textContent = t('saveAlignBtn');
+
+      // Ghost Modal
+      document.getElementById('lbl-ghost-title').textContent = t('ghostTitle');
+      document.getElementById('btn-ghost-close').textContent = t('closeBtn');
+      document.getElementById('lbl-ghost-desc').textContent = t('ghostDesc');
+      document.getElementById('btn-ghost-off').textContent = t('ghostOffBtn');
+
+      // Playbook Modal
+      document.getElementById('lbl-playbook-title').textContent = t('playbookTitle');
+      document.getElementById('btn-playbook-close').textContent = t('closeBtn');
+      document.getElementById('playbook-search').placeholder = t('searchPlaceholder');
+      document.getElementById('opt-filter-all').textContent = t('filterAll');
+      document.getElementById('opt-filter-off').textContent = t('filterOff');
+      document.getElementById('opt-filter-def').textContent = t('filterDef');
+      document.getElementById('lbl-saved-plays-sec').textContent = t('savedPlaysSec');
+      document.getElementById('lbl-starter-plays-sec').textContent = t('starterPlaysSec');
+
+      // Save Play Modal
+      document.getElementById('lbl-save-play-title').textContent = t('savePlayTitle');
+      document.getElementById('btn-save-cancel').textContent = t('cancelBtn');
+      document.getElementById('lbl-play-name').textContent = t('playNameLbl');
+      document.getElementById('lbl-play-notes').textContent = t('playNotesLbl');
+      document.getElementById('btn-confirm-save').textContent = t('confirmSaveBtn');
+
+      // Settings Modal
+      document.getElementById('lbl-settings-title').textContent = t('settingsTitle');
+      document.getElementById('btn-settings-done').textContent = t('doneBtn');
+      document.getElementById('lbl-theme-sec').textContent = t('themeSec');
+      document.getElementById('theme-whiteboard-btn').textContent = t('themeWhiteboard');
+      document.getElementById('theme-lcd-btn').textContent = t('themeLcd');
+      document.getElementById('lbl-anim-speed-title').textContent = t('animSpeedTitle');
+      document.getElementById('lbl-backup-sec').textContent = t('backupSec');
+      document.getElementById('lbl-backup-desc').textContent = t('backupDesc');
+      document.getElementById('btn-export-json').textContent = t('exportJsonBtn');
+      document.getElementById('btn-import-json').textContent = t('importJsonBtn');
+
+      // Player Edit Modal
+      document.getElementById('lbl-edit-player-title').textContent = t('editPlayerTitle');
+      document.getElementById('btn-edit-player-cancel').textContent = t('cancelBtn');
+      document.getElementById('lbl-player-pos').textContent = t('playerPosLbl');
+      document.getElementById('lbl-player-name').textContent = t('playerNameLbl');
+      document.getElementById('btn-update-player').textContent = t('updatePlayerBtn');
+    }
+
+    function updateControlsUI() {
+      applyLanguageTranslations();
+      renderQuickRouteStrip();
+
+      // Theme body class
+      document.body.classList.toggle('lcd-mode', state.theme === 'lcd');
+
+      // Format & Side pills
+      document.getElementById('fmt-7v7').classList.toggle('active', state.format === '7v7');
+      document.getElementById('fmt-5v5').classList.toggle('active', state.format === '5v5');
+      document.getElementById('side-offense').classList.toggle('active', state.side === 'offense');
+      document.getElementById('side-defense').classList.toggle('active', state.side === 'defense');
+
+      // Play title badge (Preserves English Clinic Play/Formation Names)
+      const ghostSuffix = (state.ghostShell && state.side === 'offense') ? ` vs ${state.ghostShell}` : '';
+      document.getElementById('play-title-overlay').textContent = `${state.title}${ghostSuffix}`;
+
+      // Tier 1 Formation Chips (Preserves English Clinic Names)
+      const tier1Container = document.getElementById('tier1-chips');
+      const t1List = BASE_FORMATIONS[state.format]?.[state.side]?.tier1 || [];
+      tier1Container.innerHTML = t1List.map(f =>
+        `<button class="chip ${state.formation === f ? 'active' : ''}" onclick="applyFormation('${f.replace(/'/g, "\\'")}')">${f}</button>`
+      ).join('');
+
+      // Ghost button state
+      const ghostBtn = document.getElementById('ghost-btn');
+      ghostBtn.style.display = state.side === 'offense' ? 'inline-flex' : 'none';
+      ghostBtn.classList.toggle('active', Boolean(state.ghostShell));
+      ghostBtn.textContent = state.ghostShell ? `👻 ${state.ghostShell}` : t('ghostDefBtn');
+
+      // Player Inspector Bar
+      const inspector = document.getElementById('player-inspector');
+      const selPlayer = state.players.find(p => p.id === state.selectedPlayerId);
+      if (selPlayer && !state.huddleMode) {
+        inspector.classList.add('visible');
+        document.getElementById('insp-title').textContent = `${selPlayer.pos}${selPlayer.name ? ' (' + selPlayer.name + ')' : ''}`;
+        document.getElementById('insp-primary-btn').classList.toggle('active', Boolean(selPlayer.primary));
+        document.getElementById('insp-primary-btn').textContent = selPlayer.primary ? t('primaryOn') : t('primaryOff');
+        document.getElementById('insp-read-btn').textContent = selPlayer.read > 0
+          ? `${t('readPrefix')}: #${selPlayer.read}`
+          : `${t('readPrefix')}: ${t('readOff')}`;
+
+        const swatchHost = document.getElementById('color-swatches');
+        swatchHost.innerHTML = SUN_PALETTE.map(c => {
+          const hex = state.theme === 'lcd' ? c.lcd : c.hex;
+          return `<div class="color-swatch ${selPlayer.color === c.id ? 'selected' : ''}" style="background:${hex};" onclick="setPlayerColor('${c.id}')"></div>`;
+        }).join('');
+      } else {
+        inspector.classList.remove('visible');
+      }
+
+      // Draw Mode vs Move Mode buttons
+      document.getElementById('mode-select-btn').classList.toggle('btn-primary', state.interactionMode === 'SELECT');
+      document.getElementById('mode-draw-btn').classList.toggle('btn-primary', state.interactionMode === 'DRAW');
+      const isDraw = state.interactionMode === 'DRAW';
+      document.getElementById('draw-style-btn').style.display = isDraw ? 'inline-flex' : 'none';
+      document.getElementById('draw-cap-btn').style.display = isDraw ? 'inline-flex' : 'none';
+      const lineLabel = state.drawStyle === 'motion' ? t('lineMotion') : (state.drawStyle === 'dotted' ? t('lineDotted') : t('lineSolid'));
+      const endLabel = state.drawCap === 'dot' ? t('endDot') : t('endArrow');
+      document.getElementById('draw-style-btn').textContent = `${t('linePrefix')}: ${lineLabel}`;
+      document.getElementById('draw-cap-btn').textContent = `${t('endPrefix')}: ${endLabel}`;
+
+      // Animate Button
+      document.getElementById('anim-toggle-btn').textContent = state.animating ? t('pauseBtn') : t('animateBtn');
+
+      // Field Modal Button Highlights
+      ['standard', 'crossfield', 'soccer', 'baseball'].forEach(s => {
+        document.getElementById(`surf-${s}`).classList.toggle('btn-primary', state.surface === s);
+      });
+      ['left', 'middle', 'right'].forEach(h => {
+        document.getElementById(`hash-${h}`).classList.toggle('btn-primary', state.ballHash === h);
+      });
+      document.getElementById('dir-up').classList.toggle('btn-primary', state.direction === 'up');
+      document.getElementById('dir-down').classList.toggle('btn-primary', state.direction === 'down');
+      ['left', 'off', 'right'].forEach(b => {
+        document.getElementById(`bench-${b}`).classList.toggle('btn-primary', state.benchPin === b);
+      });
+
+      const clockText = state.clockCue === 'Off'
+        ? t('clockOff')
+        : (state.clockCue === '7-Sec Pass' ? t('clockPass') : t('clockRush'));
+
+      document.getElementById('toggle-norun').textContent = `${t('noRunPrefix')}: ${state.showNoRun ? t('on') : t('off')}`;
+      document.getElementById('toggle-grid').textContent = `${t('gridPrefix')}: ${state.showGrid ? t('on') : t('off')}`;
+      document.getElementById('toggle-rush').textContent = `${t('rushPrefix')}: ${state.rushYards} Yds`;
+      document.getElementById('toggle-rec-counts').textContent = `${t('recCountPrefix')}: ${state.showReceiverCounts ? t('on') : t('off')}`;
+      document.getElementById('toggle-clock-cue').textContent = `${t('clockPrefix')}: ${clockText}`;
+      document.getElementById('toggle-ball-icon').textContent = `${t('ballMarkerPrefix')}: ${state.ballPos.visible ? t('on') : t('off')}`;
+
+      // Settings Theme Buttons
+      document.getElementById('theme-whiteboard-btn').classList.toggle('btn-primary', state.theme === 'whiteboard');
+      document.getElementById('theme-lcd-btn').classList.toggle('btn-primary', state.theme === 'lcd');
+    }
+
+    function setInteractionMode(mode) {
+      state.interactionMode = mode;
+      if (mode === 'DRAW' && !state.selectedPlayerId && state.players.length > 0) {
+        // Auto-select first receiver so coach can draw immediately
+        const defaultRec = state.players.find(p => p.pos !== 'QB') || state.players[0];
+        state.selectedPlayerId = defaultRec.id;
+      }
+      renderAll();
+    }
+
+    function cycleDrawStyle() {
+      const order = ['solid', 'motion', 'dotted'];
+      state.drawStyle = order[(order.indexOf(state.drawStyle) + 1) % order.length];
+      updateControlsUI();
+    }
+
+    function cycleDrawCap() {
+      state.drawCap = state.drawCap === 'arrow' ? 'dot' : 'arrow';
+      updateControlsUI();
+    }
+
+    function setPlayerColor(colorId) {
+      const p = state.players.find(pl => pl.id === state.selectedPlayerId);
+      if (!p) return;
+      pushUndoSnapshot();
+      p.color = colorId;
+      const r = state.routes.find(rt => rt.playerId === p.id);
+      if (r) r.color = colorId;
+      renderAll();
+    }
+
+    function togglePrimaryTarget() {
+      const p = state.players.find(pl => pl.id === state.selectedPlayerId);
+      if (!p) return;
+      pushUndoSnapshot();
+      p.primary = !p.primary;
+      renderAll();
+    }
+
+    function cycleReadOrder() {
+      const p = state.players.find(pl => pl.id === state.selectedPlayerId);
+      if (!p) return;
+      pushUndoSnapshot();
+      p.read = ((p.read || 0) + 1) % 4; // 0 -> 1 -> 2 -> 3 -> 0
+      renderAll();
+    }
+
+    function deselectPlayer() {
+      state.selectedPlayerId = null;
+      renderAll();
+    }
+
+    function promptEditPlayer() {
+      const p = state.players.find(pl => pl.id === state.selectedPlayerId);
+      if (!p) return;
+      document.getElementById('edit-player-pos').value = p.pos;
+      document.getElementById('edit-player-name').value = p.name || '';
+      openModal('player-edit-modal');
+    }
+
+    function savePlayerEdits() {
+      const p = state.players.find(pl => pl.id === state.selectedPlayerId);
+      if (!p) return;
+      pushUndoSnapshot();
+      const newPos = document.getElementById('edit-player-pos').value.trim().toUpperCase();
+      const newName = document.getElementById('edit-player-name').value.trim();
+      if (newPos) p.pos = newPos;
+      p.name = newName;
+      closeModal('player-edit-modal');
+      renderAll();
+    }
+
+    function enterHuddleView() {
+      state.huddleMode = true;
+      state.selectedPlayerId = null;
+      state.spotlightPlayerId = null;
+      document.body.classList.add('huddle-active');
+      renderAll();
+    }
+
+    function exitHuddleView() {
+      state.huddleMode = false;
+      state.spotlightPlayerId = null;
+      document.body.classList.remove('huddle-active');
+      renderAll();
+    }
+
+    function setSurface(surf) {
+      state.surface = surf;
+      renderAll();
+    }
+
+    function setDirection(dir) {
+      state.direction = dir;
+      renderAll();
+    }
+
+    function setBenchPin(pin) {
+      state.benchPin = pin;
+      renderAll();
+    }
+
+    function toggleFlagOption(key) {
+      state[key] = !state[key];
+      renderAll();
+    }
+
+    function cycleRushLine() {
+      state.rushYards = state.rushYards === 7 ? 5 : 7;
+      savePersistentData();
+      renderAll();
+    }
+
+    function cycleClockCue() {
+      const cues = ['7-Sec Pass', '5-Sec Rush', 'Off'];
+      state.clockCue = cues[(cues.indexOf(state.clockCue) + 1) % cues.length];
+      renderAll();
+    }
+
+    function toggleFootballIcon() {
+      state.ballPos.visible = !state.ballPos.visible;
+      renderAll();
+    }
+
+    function setGhostOverlay(shell) {
+      state.ghostShell = shell;
+      renderAll();
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      savePersistentData();
+      renderAll();
+    }
+
+    function setAnimSpeed(val) {
+      state.animSpeed = parseFloat(val);
+      document.getElementById('anim-speed-label').textContent = `${state.animSpeed.toFixed(2).replace(/\.00$/, '.0')}x`;
+    }
+
+    /* Modal Open/Close & Content Builders */
+    function openModal(id) {
+      if (id === 'formations-modal') renderFormationsModal();
+      if (id === 'ghost-modal') renderGhostModal();
+      if (id === 'playbook-modal') renderPlaybookList();
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function renderFormationsModal() {
+      const group = BASE_FORMATIONS[state.format]?.[state.side];
+      if (!group) return;
+
+      document.getElementById('formations-modal-title').textContent = `${state.format} ${state.side.toUpperCase()} Formations`;
+
+      document.getElementById('modal-tier1-grid').innerHTML = group.tier1.map(f =>
+        `<button class="btn ${state.formation === f ? 'btn-primary' : ''}" onclick="applyFormation('${f.replace(/'/g, "\\'")}');closeModal('formations-modal')">${f}</button>`
+      ).join('');
+
+      document.getElementById('modal-tier2-grid').innerHTML = group.tier2.length
+        ? group.tier2.map(f =>
+            `<button class="btn ${state.formation === f ? 'btn-primary' : ''}" onclick="applyFormation('${f.replace(/'/g, "\\'")}');closeModal('formations-modal')">${f}</button>`
+          ).join('')
+        : `<span style="font-size:12px;color:var(--text-muted);">${t('noTier2')}</span>`;
+
+      const customs = state.customFormations.filter(cf => cf.format === state.format && cf.side === state.side);
+      document.getElementById('modal-custom-grid').innerHTML = customs.length
+        ? customs.map(cf =>
+            `<button class="btn ${state.formation === cf.name ? 'btn-primary' : ''}" onclick="applyFormation('${cf.name.replace(/'/g, "\\'")}');closeModal('formations-modal')">${cf.name}</button>`
+          ).join('')
+        : `<span style="font-size:12px;color:var(--text-muted);">${t('noCustomForm')}</span>`;
+    }
+
+    function renderGhostModal() {
+      const defGroup = BASE_FORMATIONS[state.format]?.defense;
+      if (!defGroup) return;
+      const allShells = [...defGroup.tier1, ...defGroup.tier2];
+      document.getElementById('ghost-options-grid').innerHTML = allShells.map(sh =>
+        `<button class="btn ${state.ghostShell === sh ? 'btn-primary' : ''}" onclick="setGhostOverlay('${sh.replace(/'/g, "\\'")}');closeModal('ghost-modal')">${sh}</button>`
+      ).join('');
+    }
+
+    function renderPlaybookList() {
+      const query = document.getElementById('playbook-search').value.trim().toLowerCase();
+      const filter = document.getElementById('playbook-filter').value;
+
+      const matchesFilter = p => {
+        if (query && !p.title.toLowerCase().includes(query) && !(p.formation || '').toLowerCase().includes(query)) return false;
+        if (filter === '7v7' || filter === '5v5') return p.format === filter;
+        if (filter === 'offense' || filter === 'defense') return p.side === filter;
+        return true;
+      };
+
+      const savedHost = document.getElementById('saved-plays-list');
+      const filteredSaved = state.savedPlays.filter(matchesFilter);
+      savedHost.innerHTML = filteredSaved.length
+        ? filteredSaved.map(p => `
+            <div class="play-card">
+              <div style="min-width:0;flex:1;cursor:pointer;" onclick='loadPlayObject(${JSON.stringify(p).replace(/'/g, "&#39;")});closeModal("playbook-modal")'>
+                <div style="font-weight:900;font-size:14px;">${escapeXml(p.title)}</div>
+                <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;">
+                  <span class="badge">${p.format}</span>
+                  <span class="badge">${p.side}</span>
+                  ${p.formation ? `<span class="badge">${escapeXml(p.formation)}</span>` : ''}
+                </div>
+                ${p.notes ? `<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${escapeXml(p.notes)}</div>` : ''}
+              </div>
+              <button class="btn btn-danger" onclick="deleteSavedPlay('${p.id}')">🗑️</button>
+            </div>
+          `).join('')
+        : `<div style="font-size:12px;color:var(--text-muted);font-weight:600;">${t('noSavedPlays')}</div>`;
+
+      const starterHost = document.getElementById('starter-plays-list');
+      const filteredStarters = STARTER_PLAYS.filter(matchesFilter);
+      starterHost.innerHTML = filteredStarters.map(p => `
+        <div class="play-card" style="cursor:pointer;" onclick='loadPlayObject(${JSON.stringify(p).replace(/'/g, "&#39;")});closeModal("playbook-modal")'>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:900;font-size:14px;">${escapeXml(p.title)}</div>
+            <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;">
+              <span class="badge">${p.format}</span>
+              <span class="badge">${p.formation}</span>
+              ${p.ghostShell ? `<span class="badge">vs ${escapeXml(p.ghostShell)}</span>` : ''}
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${escapeXml(p.notes)}</div>
+          </div>
+          <span class="btn btn-primary">${t('loadBtn')}</span>
+        </div>
+      `).join('');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
+    }
+
+    /*************************************************************************
+     * 13. INITIAL BOOT
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistentData();
+      initSvgTouchMachine();
+      // Boot directly into default 7v7 Doubles Quick Mesh in High-Sun Whiteboard Mode
+      loadPlayObject(STARTER_PLAYS[0]);
+    });
+  </script>
+</body>
+</html>
