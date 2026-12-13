@@ -483,6 +483,13 @@
           <button id="lang-es" onclick="setLanguage('es')">ES</button>
         </div>
         <button class="btn btn-primary" id="btn-top-huddle" onclick="enterHuddleView()" title="Full-Screen Huddle Lock">🔒 Huddle</button>
+        <div class="bar-group">
+      <div class="pill-toggle" aria-label="Zoom">
+        <button id="btn-zoom-out" onclick="adjustZoom(-0.1)" title="Zoom Out">-</button>
+        <button id="btn-zoom-reset" onclick="resetZoom()" title="Reset Zoom">100%</button>
+        <button id="btn-zoom-in" onclick="adjustZoom(0.1)" title="Zoom In">+</button>
+      </div>
+    </div>
         <button class="btn" id="btn-top-settings" onclick="openModal('settings-modal')" title="Settings, Theme & Backup">⚙️</button>
       </div>
     </header>
@@ -3087,6 +3094,18 @@
       initSvgTouchMachine();
       // Boot directly into default 7v7 Doubles Quick Mesh in High-Sun Whiteboard Mode
       loadPlayObject(STARTER_PLAYS[0]);
+      let currentZoom = 1;
+function adjustZoom(delta) {
+  currentZoom = Math.min(Math.max(0.5, currentZoom + delta), 2.5);
+  document.body.style.transform = `scale(${currentZoom})`;
+  document.body.style.transformOrigin = '0 0';
+  document.body.style.width = `${100 / currentZoom}%`;
+}
+function resetZoom() {
+  currentZoom = 1;
+  document.body.style.transform = 'scale(1)';
+  document.body.style.width = '100%';
+}
     });
   </script>
 </body>
