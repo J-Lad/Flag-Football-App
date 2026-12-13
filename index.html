@@ -3095,6 +3095,12 @@
       // Boot directly into default 7v7 Doubles Quick Mesh in High-Sun Whiteboard Mode
       loadPlayObject(STARTER_PLAYS[0]);
       let currentZoom = 1;
+      document.getElementById('btn-zoom-out').addEventListener('click', () => adjustZoom(-0.1));
+      let currentZoom = 1;
+document.getElementById('btn-zoom-out').addEventListener('click', () => adjustZoom(-0.1));
+document.getElementById('btn-zoom-reset').addEventListener('click', resetZoom);
+document.getElementById('btn-zoom-in').addEventListener('click', () => adjustZoom(0.1));
+function adjustZoom(delta) {
 function adjustZoom(delta) {
   currentZoom = Math.min(Math.max(0.5, currentZoom + delta), 2.5);
   document.body.style.transform = `scale(${currentZoom})`;
