@@ -2,12 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-  <title>Flag Playmaker Pro - Outdoor Sideline Coaching Board</title>
-  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+  <title>Flag Sideline HUD - Coaching Board & Playbook</title>
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & THEME VARIABLES (High-Sun Whiteboard Default & Dark Mode)
+1. DESIGN TOKENS & THEME VARIABLES (High-Sun Whiteboard Default & Dark Mode)
        ========================================================================== */
     :root {
       --bg-app: #f1f5f9;
@@ -79,7 +78,7 @@
     }
 
     /* ==========================================================================
-       2. APP SHELL, MODE VISIBILITY & MANEUVERABLE TOOLBARS
+2. APP SHELL, MODE VISIBILITY & MANEUVERABLE TOOLBARS
        ========================================================================== */
     #app-container {
       display: flex;
@@ -87,6 +86,10 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
     }
 
     #app-container.dock-sides {
@@ -125,8 +128,8 @@
       flex-direction: column;
       justify-content: flex-start;
       align-items: stretch;
-      width: 136px;
-      max-width: 34vw;
+      width: 142px;
+      max-width: 35vw;
       height: 100%;
       overflow-y: auto;
       padding: 8px 6px;
@@ -182,18 +185,19 @@
     /* Full-screen mode when bars are hidden */
     #app-container.bars-hidden .toolbar,
     #app-container.bars-hidden #game-callsheet-strip,
+    #app-container.bars-hidden #position-filter-bar,
     #app-container.bars-hidden #route-tree-bar {
       display: none !important;
     }
 
     #btn-restore-bars {
       position: fixed;
-      top: 10px;
+      top: calc(10px + env(safe-area-inset-top, 0px));
       right: 10px;
       z-index: 45;
       display: none;
       box-shadow: var(--shadow-md);
-      opacity: 0.92;
+      opacity: 0.94;
     }
 
     #app-container.bars-hidden #btn-restore-bars {
@@ -219,8 +223,8 @@
 
     .segmented-group .btn {
       border: none;
-      min-height: 31px;
-      padding: 4px 9px;
+      min-height: 34px;
+      padding: 5px 10px;
       border-radius: 7px;
       background-color: transparent;
     }
@@ -235,7 +239,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 6px 9px;
+      padding: 7px 10px;
       font-size: 12.5px;
       font-weight: 700;
       border: 1px solid var(--border-bar);
@@ -244,11 +248,11 @@
       color: var(--btn-text);
       cursor: pointer;
       transition: transform 0.08s ease, background-color 0.15s ease;
-      min-height: 34px;
+      min-height: 38px;
     }
 
     .select-field {
-      padding: 5px 8px;
+      padding: 6px 8px;
       outline: none;
     }
 
@@ -290,17 +294,18 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 9px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 800;
       border-radius: 8px;
       background-color: var(--bg-app);
       border: 1px solid var(--border-bar);
       color: var(--text-main);
-      max-width: 245px;
+      max-width: 250px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-height: 38px;
     }
 
     .sit-chip {
@@ -317,10 +322,10 @@
     #btn-quick-star {
       border: none;
       background: transparent;
-      font-size: 17px;
+      font-size: 19px;
       line-height: 1;
       cursor: pointer;
-      padding: 0 2px;
+      padding: 0 3px;
       color: var(--text-muted);
       flex-shrink: 0;
     }
@@ -345,8 +350,8 @@
       color: var(--btn-text);
       font-weight: 800;
       font-size: 14px;
-      padding: 5px 9px;
-      min-height: 32px;
+      padding: 6px 10px;
+      min-height: 36px;
       cursor: pointer;
     }
 
@@ -360,7 +365,7 @@
     }
 
     /* ==========================================================================
-       3. CENTER STAGE, GAME CALL SHEET STRIP, ROUTE TREE BAR & BROADCAST SCOREBUG
+3. CENTER STAGE, CALL SHEET STRIP, POSITION ISOLATION & BROADCAST SCOREBUG
        ========================================================================== */
     #center-column {
       flex: 1;
@@ -370,6 +375,38 @@
       min-height: 0;
       position: relative;
       overflow: hidden;
+    }
+
+    /* Practice Mode "My Job" Position Filter Strip */
+    #position-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background-color: var(--bg-bar);
+      border-bottom: 1px solid var(--border-bar);
+      overflow-x: auto;
+      white-space: nowrap;
+      z-index: 18;
+    }
+
+    .pos-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-bar);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      min-height: 28px;
+    }
+
+    .pos-pill.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
     }
 
     /* Game Mode On-Screen Call Sheet Strip */
@@ -395,6 +432,7 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+      min-height: 32px;
     }
 
     .cs-play-btn.active {
@@ -407,7 +445,7 @@
     #route-tree-bar {
       display: none;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       padding: 6px 10px;
       background-color: var(--bg-bar);
       border-top: 1px solid var(--border-bar);
@@ -421,7 +459,7 @@
     }
 
     .route-chip {
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 7px;
       border: 1px solid var(--border-bar);
       background-color: var(--bg-app);
@@ -430,6 +468,7 @@
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+      min-height: 32px;
     }
 
     .route-chip:active {
@@ -487,7 +526,7 @@
       gap: 6px;
       padding: 6px 10px;
       border-radius: 12px;
-      background-color: rgba(15, 23, 42, 0.84);
+      background-color: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -505,7 +544,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 7px;
       background-color: rgba(255, 255, 255, 0.09);
       cursor: pointer;
@@ -530,7 +569,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 7px;
       background-color: rgba(255, 255, 255, 0.1);
       color: #f8fafc;
@@ -586,7 +625,7 @@
       gap: 5px;
       padding: 7px 10px;
       border-radius: 10px;
-      background-color: rgba(15, 23, 42, 0.92);
+      background-color: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #ffffff;
@@ -598,7 +637,7 @@
     }
 
     .sb-mini-btn {
-      padding: 5px 8px;
+      padding: 6px 9px;
       font-size: 11.5px;
       font-weight: 800;
       border-radius: 6px;
@@ -614,8 +653,8 @@
 
     /* Route & Draw Color Swatches */
     .swatch {
-      width: 23px;
-      height: 23px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 2px solid var(--border-bar);
       cursor: pointer;
@@ -623,12 +662,12 @@
     }
 
     .swatch.active {
-      transform: scale(1.18);
+      transform: scale(1.15);
       border: 3px solid var(--text-main);
     }
 
     /* ==========================================================================
-       4. MODALS & TOAST NOTIFICATION
+4. MODALS & TOAST NOTIFICATION
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -695,7 +734,7 @@
     }
 
     .filter-pill {
-      padding: 4px 9px;
+      padding: 5px 10px;
       font-size: 11.5px;
       font-weight: 700;
       border-radius: 999px;
@@ -746,7 +785,7 @@
     .fav-btn {
       border: none;
       background: transparent;
-      font-size: 18px;
+      font-size: 19px;
       cursor: pointer;
       padding: 2px 4px;
       color: var(--text-muted);
@@ -791,13 +830,14 @@
         gap: 4px;
       }
       .btn, .select-field {
-        padding: 5px 7px;
+        padding: 6px 8px;
         font-size: 11.5px;
-        min-height: 30px;
+        min-height: 36px;
       }
       .play-title-badge {
-        max-width: 165px;
+        max-width: 175px;
         font-size: 11px;
+        min-height: 36px;
       }
       .scorebug-bar {
         padding: 5px 7px;
@@ -805,7 +845,7 @@
       }
       .sb-team, .sb-pill {
         font-size: 11px;
-        padding: 3px 6px;
+        padding: 4px 6px;
       }
       .sb-clock-num {
         font-size: 15px;
@@ -881,8 +921,14 @@
       </div>
     </header>
 
-    <!-- CENTER COLUMN (Call Sheet Strip + Field + Broadcast Scorebug + Route Tree) -->
+    <!-- CENTER COLUMN (Position Filter + Call Sheet Strip + Field + Broadcast Scorebug + Route Tree) -->
     <div id="center-column">
+      <!-- PRACTICE MODE "MY JOB" POSITION ISOLATION FILTER -->
+      <div id="position-filter-bar" class="practice-only">
+        <span id="pos-filter-label" style="font-size:11.5px; font-weight:900; color:var(--text-muted); flex-shrink:0;">👤 My Job:</span>
+        <div id="position-filter-pills" style="display:flex; gap:5px; align-items:center;"></div>
+      </div>
+
       <!-- GAME MODE ON-SCREEN CALL SHEET STRIP -->
       <div id="game-callsheet-strip" class="game-only">
         <div id="game-sit-filters" class="filter-bar" style="flex-wrap:nowrap;">
@@ -1003,6 +1049,7 @@
 
       <div class="toolbar-group">
         <button id="btn-animate" class="btn btn-primary" type="button">▶ Animate</button>
+        <button id="btn-share-card" class="btn btn-warning" type="button" title="Export or WhatsApp Share Play Card PNG">📤 Share Card</button>
         <button id="btn-flip" class="btn" type="button">⇄ Flip</button>
         <button id="btn-undo" class="btn" type="button">↩ Undo</button>
         <button id="btn-clear" class="btn" type="button">✕ Clear</button>
@@ -1159,8 +1206,8 @@
           </div>
 
           <div style="display:flex; gap:6px;">
-            <button id="btn-export-json" class="btn" style="min-height:30px; padding:4px 8px; font-size:12px;" type="button">⬇ Export JSON</button>
-            <button id="btn-import-json" class="btn" style="min-height:30px; padding:4px 8px; font-size:12px;" type="button">⬆ Import JSON</button>
+            <button id="btn-export-json" class="btn" style="min-height:32px; padding:4px 8px; font-size:12px;" type="button">⬇ Export JSON</button>
+            <button id="btn-import-json" class="btn" style="min-height:32px; padding:4px 8px; font-size:12px;" type="button">⬆ Import JSON</button>
             <input id="import-json-input" type="file" accept=".json,application/json" style="display:none;" />
           </div>
         </div>
@@ -1231,12 +1278,11 @@
 
   <!-- TOAST -->
   <div id="toast"></div>
-
   <script>
     /* ==========================================================================
-       1. APPLICATION STATE, TERMINOLOGY & TRANSLATIONS
+1. APPLICATION STATE, TERMINOLOGY & TRANSLATIONS
        ========================================================================== */
-    const STORAGE_KEY = 'flag_playmaker_pro_v6';
+    const STORAGE_KEY = 'flag_sideline_hud_v1';
 
     const I18N = {
       en: {
@@ -1249,6 +1295,9 @@
         playbook: 'Playbook',
         terms: '📖 Terms',
         advisor: '💡 Advisor',
+        myJobLabel: '👤 My Job:',
+        allPositions: 'ALL',
+        shareCard: '📤 Share Card',
         fieldFootballE2E: 'Football (End-to-End)',
         fieldFootballS2S: 'Football (Sideline-to-Sideline)',
         fieldSoccerE2E: 'Soccer (End-to-End)',
@@ -1286,6 +1335,7 @@
         toastExported: 'Playbook & Terms JSON backup downloaded!',
         toastImported: 'Playbook & Terms imported successfully!',
         toastImportErr: 'Invalid JSON backup file',
+        toastCardExported: 'Play Card PNG ready to share in WhatsApp!',
         toastGameMode: 'Game Mode: Stripped-down Call Sheet & Broadcast HUD active',
         toastPracticeMode: 'Practice Mode: Full design, Route Tree & Terms active',
         hintDrag: 'Tap player in Route mode for Route Tree • Drag from player to freehand draw'
@@ -1300,6 +1350,9 @@
         playbook: 'Jugadas',
         terms: '📖 Glosario',
         advisor: '💡 Asistente',
+        myJobLabel: '👤 Mi Posición:',
+        allPositions: 'TODOS',
+        shareCard: '📤 Compartir',
         fieldFootballE2E: 'Fútbol Amer. (Zona a Zona)',
         fieldFootballS2S: 'Fútbol Amer. (Lateral a Lateral)',
         fieldSoccerE2E: 'Cancha Soccer (Fondo a Fondo)',
@@ -1337,6 +1390,7 @@
         toastExported: '¡Respaldo JSON descargado!',
         toastImported: '¡Jugadas y términos importados!',
         toastImportErr: 'Archivo JSON inválido',
+        toastCardExported: '¡Tarjeta PNG lista para enviar por WhatsApp!',
         toastGameMode: 'Modo Juego: Call Sheet y Marcador activos',
         toastPracticeMode: 'Modo Práctica: Diseño completo y Glosario',
         hintDrag: 'Toca un jugador en Ruta para ver el Árbol de Rutas • Arrastra para dibujar'
@@ -1949,6 +2003,7 @@
       fieldType: 'football-e2e',
       mode: 'route', // 'move' | 'motion' | 'route' | 'draw'
       selectedPlayerId: null,
+      focusedPositionId: 'ALL', // 'ALL' or specific player.id for "My Job" isolation
       activeColor: '#0284c7',
       playName: '7v7 Doubles Quick Mesh',
       playSituation: 'Base',
@@ -1969,7 +2024,7 @@
     };
 
     /* ==========================================================================
-       2. GAME MODE SCOREBUG, 25s CLOCK (RED AT <=7s) & PENALTY ENGINE
+2. GAME MODE SCOREBUG, 25s CLOCK (RED AT <=7s) & PENALTY ENGINE
        ========================================================================== */
     const gameState = {
       ruleSet: '5v5-ifaf', // '5v5-ifaf' | '7v7-league'
@@ -2088,8 +2143,6 @@
       } else {
         const yds = parseInt(action, 10);
         if (!isNaN(yds)) {
-          // Negative yds = offensive penalty (move ball back -> LOS moves down/higher Y, more yards to go)
-          // Positive yds = defensive penalty (move ball forward -> LOS moves up/lower Y, fewer yards to go)
           gameState.yardsToGo = Math.max(1, gameState.yardsToGo - yds);
           state.losYUnit = Math.max(26, Math.min(98, state.losYUnit - yds * unitPerYd));
         }
@@ -2121,11 +2174,11 @@
       gameState.possession = startPoss;
       state.side = startPoss === 'us' ? 'offense' : 'defense';
       state.losYUnit = 82;
-      state.mode = 'draw'; // Game mode defaults to quick Annotate
+      state.mode = 'draw';
+      state.focusedPositionId = 'ALL';
       resetClock();
       closeModal('game-setup-modal');
 
-      // Load first starred Call Sheet play matching format & side if available
       const matching = state.savedPlays.find((p) => p.favorite && p.format === state.format && p.side === state.side);
       if (matching) loadPlayObject(matching);
       else applyFormation(0);
@@ -2138,7 +2191,7 @@
     }
 
     /* ==========================================================================
-       3. ZOOM & PAN ENGINE (True Focal-Point Pinch-to-Zoom + 2-Finger Pan)
+3. ZOOM & PAN ENGINE (True Focal-Point Pinch-to-Zoom + 2-Finger Pan)
        ========================================================================== */
     const viewport = document.getElementById('field-viewport');
     const stage = document.getElementById('field-stage');
@@ -2201,7 +2254,7 @@
     }
 
     /* ==========================================================================
-       4. CANVAS SIZING & COORDINATE CONVERSION
+4. CANVAS SIZING & COORDINATE CONVERSION
        ========================================================================== */
     function isSidelineOrientation() {
       return state.fieldType === 'football-s2s' || state.fieldType === 'soccer-s2s';
@@ -2254,7 +2307,7 @@
     }
 
     /* ==========================================================================
-       5. FIELD, RULE MARKINGS, MOTION & ROUTE RENDERING
+5. FIELD, RULE MARKINGS, MOTION, ROUTE & POSITION-ISOLATED RENDERING
        ========================================================================== */
     function getCssVar(name) {
       return getComputedStyle(document.body).getPropertyValue(name).trim();
@@ -2284,6 +2337,11 @@
         ctx.strokeRect(w - penW * 0.38, (h - penH * 0.45) / 2, penW * 0.38, penH * 0.45);
       }
       ctx.restore();
+    }
+
+    function isPlayerFocused(player) {
+      if (state.sessionMode !== 'practice' || state.focusedPositionId === 'ALL') return true;
+      return player.id === state.focusedPositionId;
     }
 
     function renderField() {
@@ -2325,7 +2383,7 @@
         drawSoccerUnderlay(w, h, subLine, isCrossField);
       } else if (!isCrossField) {
         ctx.lineWidth = 1.2;
-for (let fy = 16; fy <= 104; fy += 8.8) {
+        for (let fy = 16; fy <= 104; fy += 8.8) {
           const py = (fy / 120) * h;
           ctx.strokeStyle = subLine;
           ctx.beginPath();
@@ -2434,6 +2492,8 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
       // Render Freehand Annotations
       state.annotations.forEach((stroke) => {
         if (!stroke.points || stroke.points.length < 2) return;
+        ctx.save();
+        if (state.sessionMode === 'practice' && state.focusedPositionId !== 'ALL') ctx.globalAlpha = 0.25;
         ctx.strokeStyle = stroke.color;
         ctx.lineWidth = 3;
         ctx.lineCap = 'round';
@@ -2445,18 +2505,23 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
           else ctx.lineTo(p.x, p.y);
         });
         ctx.stroke();
+        ctx.restore();
       });
 
       // Render Pre-Snap Motion (Dashed) & Post-Snap Routes (Solid)
       state.players.forEach((player) => {
+        const focused = isPlayerFocused(player);
         const pColor = player.color || state.activeColor;
         let routeStartCoord = { x: player.x, y: player.y };
+
+        ctx.save();
+        ctx.globalAlpha = focused ? 1 : 0.16;
 
         if (player.motion && player.motion.length > 0) {
           const mStart = toCanvasPx(player.x, player.y);
           ctx.save();
           ctx.strokeStyle = pColor;
-          ctx.lineWidth = 2.6;
+          ctx.lineWidth = focused && state.focusedPositionId !== 'ALL' ? 3.6 : 2.6;
           ctx.setLineDash([6, 5]);
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -2486,7 +2551,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
         if (player.route && player.route.length > 0) {
           const start = toCanvasPx(routeStartCoord.x, routeStartCoord.y);
           ctx.strokeStyle = pColor;
-          ctx.lineWidth = 3.2;
+          ctx.lineWidth = focused && state.focusedPositionId !== 'ALL' ? 4.4 : 3.2;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
           ctx.beginPath();
@@ -2503,15 +2568,21 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
           const prevPx = toCanvasPx(prevPt.x, prevPt.y);
           drawArrowHead(prevPx.x, prevPx.y, endPx.x, endPx.y, pColor);
         }
+
+        ctx.restore();
       });
 
       // Render Players
       const radius = Math.max(13, Math.min(18, Math.min(w, h) * 0.036));
       state.players.forEach((player) => {
+        const focused = isPlayerFocused(player);
         const pos = getAnimatedPlayerPos(player, state.animating ? state.animProgress : 0);
         const px = toCanvasPx(pos.x, pos.y);
 
-        if (state.sessionMode === 'practice' && state.selectedPlayerId === player.id) {
+        ctx.save();
+        ctx.globalAlpha = focused ? 1 : 0.22;
+
+        if (state.sessionMode === 'practice' && (state.selectedPlayerId === player.id || (state.focusedPositionId !== 'ALL' && focused))) {
           ctx.beginPath();
           ctx.arc(px.x, px.y, radius + 5, 0, Math.PI * 2);
           ctx.strokeStyle = '#eab308';
@@ -2538,6 +2609,8 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(player.label, px.x, px.y + 0.5);
+
+        ctx.restore();
       });
     }
 
@@ -2554,7 +2627,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
     }
 
     /* ==========================================================================
-       6. INTERACTION HANDLING (Move / Motion / Route / Annotate + Route Tree)
+6. INTERACTION HANDLING (Move / Motion / Route / Annotate + Route Tree)
        ========================================================================== */
     let activePlayer = null;
     let dragMode = null;
@@ -2741,7 +2814,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
     });
 
     /* ==========================================================================
-       7. ANIMATION ENGINE
+7. ANIMATION ENGINE
        ========================================================================== */
     function getAnimatedPlayerPos(player, progress) {
       const pts = [{ x: player.x, y: player.y }, ...(player.motion || []), ...(player.route || [])];
@@ -2797,15 +2870,14 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
       updateUI();
       renderField();
     }
-
     /* ==========================================================================
-       8. ROUTE TREE GENERATOR & TERMINOLOGY PLAY COMPOSER
+8. ROUTE TREE GENERATOR & TERMINOLOGY PLAY COMPOSER
        ========================================================================== */
     function buildRoutePoints(startX, startY, routeType) {
       const clampX = (v) => Math.max(5, Math.min(95, v));
       const clampY = (v) => Math.max(18, Math.min(112, v));
-      const inDir = startX < 50 ? 1 : -1;  // Break toward middle of field
-      const outDir = -inDir;               // Break toward nearest sideline
+      const inDir = startX < 50 ? 1 : -1;
+      const outDir = -inDir;
 
       switch (routeType) {
         case 'hitch': return [{ x: startX, y: clampY(startY - 11) }, { x: clampX(startX + inDir * 3), y: clampY(startY - 9) }];
@@ -2868,17 +2940,16 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
 
       stopAnimation();
       state.side = 'offense';
+      state.focusedPositionId = 'ALL';
       const chosen = BASE_FORMATIONS[state.format].offense[formIdx] || BASE_FORMATIONS[state.format].offense[0];
       const players = JSON.parse(JSON.stringify(chosen.players)).map((p) => ({ ...p, motion: [], route: [] }));
 
-      // Apply optional pre-snap motion
       const byId = (id) => players.find((p) => p.id === id);
       if (mot === 'Yaz' && byId('Y')) byId('Y').motion = [{ x: Math.max(20, byId('Y').x - 28), y: byId('Y').y + 1 }];
       if (mot === 'Yux' && byId('Y')) byId('Y').motion = [{ x: Math.min(80, byId('Y').x + 28), y: byId('Y').y + 1 }];
       if (mot === 'Czar' && byId('Z')) byId('Z').motion = [{ x: 52, y: 88 }];
       if (mot === 'Krux' && byId('X')) byId('X').motion = [{ x: 48, y: 88 }];
 
-      // Apply concept route tree assignments
       const conceptMap = {
         'Quick Mesh': { X: 'mesh', Y: 'mesh', Z: 'corner', H: 'corner', C: 'curl', RB: 'flat', A: 'go' },
         'Eagles Flood': { X: 'dig', H: 'corner', Y: 'out', Z: 'go', C: 'flat', RB: 'flat', A: 'go' },
@@ -2909,11 +2980,21 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
     }
 
     /* ==========================================================================
-       9. PLAYBOOK, CALL SHEET, QUICK STAR, TERMS, ADVISOR & JSON BACKUP
+9. PLAYBOOK, CALL SHEET, QUICK STAR, TERMS, ADVISOR & JSON BACKUP
        ========================================================================== */
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function loadPlayObject(playObj) {
       stopAnimation();
       closeRouteTree();
+      state.focusedPositionId = 'ALL';
       state.playName = playObj.name;
       state.playSituation = playObj.situation || 'Base';
       state.format = playObj.format || state.format;
@@ -2934,6 +3015,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
       if (!chosen) return;
       pushUndoSnapshot();
       closeRouteTree();
+      state.focusedPositionId = 'ALL';
       state.playName = chosen.name;
       state.playSituation = 'Base';
       state.players = JSON.parse(JSON.stringify(chosen.players)).map((p) => ({
@@ -2978,6 +3060,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
     function createNewCustomPlay(name, format, side, situation) {
       stopAnimation();
       closeRouteTree();
+      state.focusedPositionId = 'ALL';
       state.format = format;
       state.side = side;
       state.playSituation = situation || 'Base';
@@ -3029,7 +3112,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
       let existing = [];
       let existingTerms = [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('flag_playmaker_pro_v5');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('flag_playmaker_pro_v6') || localStorage.getItem('flag_playmaker_pro_v5');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.savedPlays)) existing = parsed.savedPlays;
@@ -3087,7 +3170,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
     }
 
     function exportPlaybookJSON() {
-      const payload = { app: 'Flag Playmaker Pro', exportedAt: new Date().toISOString(), savedPlays: state.savedPlays, terms: state.terms };
+      const payload = { app: 'Flag Sideline HUD', exportedAt: new Date().toISOString(), savedPlays: state.savedPlays, terms: state.terms };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3110,15 +3193,31 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
           if (Array.isArray(incoming) && incoming.length > 0) {
             const byName = new Map(state.savedPlays.map((p) => [p.name.toLowerCase(), p]));
             incoming.forEach((item) => {
-              if (item && item.name && Array.isArray(item.players)) {
-                byName.set(item.name.toLowerCase(), { ...item, id: item.id || ('play-' + Date.now() + Math.random()), situation: item.situation || 'Base', favorite: Boolean(item.favorite) });
+              if (item && typeof item.name === 'string' && Array.isArray(item.players)) {
+                byName.set(item.name.toLowerCase(), {
+                  ...item,
+                  name: String(item.name).slice(0, 80),
+                  id: item.id || ('play-' + Date.now() + Math.random()),
+                  situation: String(item.situation || 'Base').slice(0, 40),
+                  favorite: Boolean(item.favorite)
+                });
               }
             });
             state.savedPlays = Array.from(byName.values());
           }
           if (Array.isArray(parsed.terms) && parsed.terms.length > 0) {
             const tMap = new Map(state.terms.map((t) => [t.term.toLowerCase(), t]));
-            parsed.terms.forEach((t) => { if (t && t.term) tMap.set(t.term.toLowerCase(), t); });
+            parsed.terms.forEach((t) => {
+              if (t && typeof t.term === 'string' && typeof t.def === 'string') {
+                tMap.set(t.term.toLowerCase(), {
+                  id: t.id || ('t-' + Date.now() + Math.random()),
+                  term: String(t.term).slice(0, 60),
+                  side: t.side === 'defense' ? 'defense' : 'offense',
+                  def: String(t.def).slice(0, 240),
+                  intent: String(t.intent || '').slice(0, 240)
+                });
+              }
+            });
             state.terms = Array.from(tMap.values());
           }
           persistSavedPlays();
@@ -3131,10 +3230,212 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
     }
 
     /* ==========================================================================
-       10. MODALS, GAME CALL SHEET, TERMS, ADVISOR & UI UPDATES
+10. 1-TAP PLAY CARD PNG EXPORTER & WHATSAPP SHARE (Diagram + Role Breakdown)
+       ========================================================================== */
+    function describePlayerAssignment(player) {
+      const es = state.lang === 'es';
+      const parts = [];
+
+      if (player.motion && player.motion.length > 0) {
+        const endM = player.motion[player.motion.length - 1];
+        const dxM = endM.x - player.x;
+        const dirM = dxM < -6 ? (es ? 'Izq' : 'Left') : (dxM > 6 ? (es ? 'Der' : 'Right') : '');
+        parts.push(es ? `Moción ${dirM}`.trim() : `Motion ${dirM}`.trim());
+      }
+
+      if (!player.route || player.route.length === 0) {
+        if (parts.length === 0) {
+          if (player.id === 'QB') return es ? 'Lectura / Entrega' : 'Read / Distribute';
+          if (player.id === 'R') return es ? 'Presión al QB' : 'Rush QB';
+          return es ? 'Mantener posición' : 'Hold Alignment';
+        }
+        return parts.join(' → ');
+      }
+
+      const startPt = (player.motion && player.motion.length > 0)
+        ? player.motion[player.motion.length - 1]
+        : { x: player.x, y: player.y };
+      const firstPt = player.route[0];
+      const endPt = player.route[player.route.length - 1];
+
+      const dyTotal = endPt.y - startPt.y; // Negative = upfield
+      const dxTotal = endPt.x - startPt.x;
+      const inSign = startPt.x < 50 ? 1 : -1;
+      const brokeInside = (dxTotal * inSign) > 8;
+      const brokeOutside = (dxTotal * inSign) < -8;
+
+      if (player.id === 'QB') {
+        parts.push(dxTotal < -3 ? (es ? 'Roll Izq' : 'Roll Left') : (dxTotal > 3 ? (es ? 'Roll Der' : 'Roll Right') : (es ? 'Dropback / Lectura' : 'Dropback / Read')));
+      } else if (player.id === 'R') {
+        parts.push(es ? 'Rush al QB' : 'Blitz / Rush QB');
+      } else if (dyTotal < -28 && Math.abs(dxTotal) < 8) {
+        parts.push(es ? 'Vertical / Go' : 'Vertical / Go');
+      } else if (dyTotal < -22 && brokeInside) {
+        parts.push(es ? 'Post Profundo' : 'Deep Post');
+      } else if (dyTotal < -22 && brokeOutside) {
+        parts.push(es ? 'Corner Profundo' : 'Deep Corner');
+      } else if (Math.abs(dxTotal) > 25 && dyTotal >= -12) {
+        parts.push(es ? 'Cruce / Mesh' : 'Shallow Mesh / Drag');
+      } else if (dyTotal < -12 && brokeInside) {
+        parts.push(es ? 'Dig / Slant' : 'Dig / In-Cut');
+      } else if (dyTotal < -10 && brokeOutside) {
+        parts.push(es ? 'Out / Banda' : 'Speed Out');
+      } else if (dyTotal < -4 && brokeOutside) {
+        parts.push(es ? 'Flat / Pantalla' : 'Flat / Swing');
+      } else if (dyTotal < -5) {
+        parts.push(es ? 'Hitch / Curl' : 'Hitch / Curl');
+      } else {
+        parts.push(es ? 'Cobertura / Pantalla' : 'Zone Drop / Screen');
+      }
+
+      return parts.join(' → ');
+    }
+
+    async function sharePlayCardPNG() {
+      const prevFocus = state.focusedPositionId;
+      state.focusedPositionId = 'ALL';
+      renderField();
+
+      const cardW = 900;
+      const headerH = 92;
+      const fieldAspect = canvas.height / Math.max(1, canvas.width);
+      const fieldDrawW = 840;
+      const fieldDrawH = Math.round(fieldDrawW * fieldAspect);
+      const rows = Math.ceil(state.players.length / 2);
+      const footerH = 54 + rows * 36;
+      const cardH = headerH + fieldDrawH + footerH + 24;
+
+      const out = document.createElement('canvas');
+      out.width = cardW;
+      out.height = cardH;
+      const octx = out.getContext('2d');
+
+      // Background
+      octx.fillStyle = '#0f172a';
+      octx.fillRect(0, 0, cardW, cardH);
+
+      // Header Banner
+      octx.fillStyle = '#0284c7';
+      octx.fillRect(0, 0, cardW, 10);
+
+      octx.fillStyle = '#ffffff';
+      octx.font = '800 30px sans-serif';
+      octx.textAlign = 'left';
+      octx.fillText(state.playName || 'Play Card', 30, 52);
+
+      octx.fillStyle = '#94a3b8';
+      octx.font = '700 17px sans-serif';
+      const subMeta = `${state.format.toUpperCase()}  •  ${state.side.toUpperCase()}  •  ${(state.playSituation || 'BASE').toUpperCase()}`;
+      octx.fillText(subMeta, 30, 78);
+
+      // Field Canvas Snapshot
+      const fieldX = (cardW - fieldDrawW) / 2;
+      const fieldY = headerH + 6;
+      octx.drawImage(canvas, fieldX, fieldY, fieldDrawW, fieldDrawH);
+
+      // Role Breakdown Section
+      const boxY = fieldY + fieldDrawH + 14;
+      octx.fillStyle = '#1e293b';
+      octx.fillRect(30, boxY, cardW - 60, footerH - 12);
+
+      octx.fillStyle = '#38bdf8';
+      octx.font = '800 16px sans-serif';
+      octx.fillText(state.lang === 'es' ? 'ASIGNACIONES POR POSICIÓN:' : 'PLAYER ASSIGNMENTS:', 46, boxY + 28);
+
+      state.players.forEach((p, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const rx = 46 + col * 410;
+        const ry = boxY + 60 + row * 34;
+
+        // Color badge
+        octx.beginPath();
+        octx.arc(rx + 10, ry - 5, 11, 0, Math.PI * 2);
+        octx.fillStyle = p.color || '#0284c7';
+        octx.fill();
+
+        octx.fillStyle = '#ffffff';
+        octx.font = '800 11px sans-serif';
+        octx.textAlign = 'center';
+        octx.fillText(p.label, rx + 10, ry - 1);
+
+        octx.textAlign = 'left';
+        octx.fillStyle = '#f8fafc';
+        octx.font = '700 15px sans-serif';
+        octx.fillText(`${p.label}: ${describePlayerAssignment(p)}`, rx + 28, ry);
+      });
+
+      // Restore previous focus state
+      state.focusedPositionId = prevFocus;
+      renderField();
+
+      const safeFilename = (state.playName || 'play-card').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+
+      out.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], safeFilename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: state.playName,
+              text: `${state.playName} (${state.format} ${state.side.toUpperCase()})`
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeFilename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(I18N[state.lang].toastCardExported);
+      }, 'image/png');
+    }
+
+    /* ==========================================================================
+11. MODALS, POSITION FILTER, GAME CALL SHEET, TERMS, ADVISOR & UI UPDATES
        ========================================================================== */
     function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add('open'); }
     function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); }
+
+    function renderPositionFilterBar() {
+      const container = document.getElementById('position-filter-pills');
+      const labelEl = document.getElementById('pos-filter-label');
+      if (!container) return;
+      const t = I18N[state.lang];
+      if (labelEl) labelEl.textContent = t.myJobLabel;
+      container.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `pos-pill ${state.focusedPositionId === 'ALL' ? 'active' : ''}`;
+      allBtn.textContent = t.allPositions;
+      allBtn.addEventListener('click', () => {
+        state.focusedPositionId = 'ALL';
+        renderPositionFilterBar();
+        renderField();
+      });
+      container.appendChild(allBtn);
+
+      state.players.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `pos-pill ${state.focusedPositionId === p.id ? 'active' : ''}`;
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          state.focusedPositionId = (state.focusedPositionId === p.id) ? 'ALL' : p.id;
+          renderPositionFilterBar();
+          renderField();
+        });
+        container.appendChild(btn);
+      });
+    }
 
     function renderGameCallSheet() {
       const container = document.getElementById('game-callsheet-plays');
@@ -3233,7 +3534,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
         });
 
         const info = document.createElement('div');
-        info.innerHTML = `<strong>${play.name}</strong><div style="font-size:11px;color:var(--text-muted);">${play.format} • ${play.side.toUpperCase()} • <span style="font-weight:800;color:var(--accent);">${play.situation || 'Base'}</span></div>`;
+        info.innerHTML = `<strong>${escapeHTML(play.name)}</strong><div style="font-size:11px;color:var(--text-muted);">${escapeHTML(play.format)} • ${escapeHTML(play.side.toUpperCase())} • <span style="font-weight:800;color:var(--accent);">${escapeHTML(play.situation || 'Base')}</span></div>`;
         leftWrap.appendChild(starBtn);
         leftWrap.appendChild(info);
 
@@ -3277,11 +3578,11 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
         row.className = 'term-item-row';
         row.innerHTML = `
           <div style="display:flex;width:100%;justify-content:space-between;align-items:center;">
-            <strong style="font-size:14px;color:var(--accent);">${item.term}</strong>
-            <span class="sit-chip" style="background:${item.side === 'offense' ? 'var(--accent)' : 'var(--danger)'};">${item.side.toUpperCase()}</span>
+            <strong style="font-size:14px;color:var(--accent);">${escapeHTML(item.term)}</strong>
+            <span class="sit-chip" style="background:${item.side === 'offense' ? 'var(--accent)' : 'var(--danger)'};">${escapeHTML(item.side.toUpperCase())}</span>
           </div>
-          <div style="font-size:12.5px;"><strong>Meaning:</strong> ${item.def}</div>
-          <div style="font-size:12px;color:var(--text-muted);"><strong>Intent:</strong> ${item.intent}</div>
+          <div style="font-size:12.5px;"><strong>Meaning:</strong> ${escapeHTML(item.def)}</div>
+          <div style="font-size:12px;color:var(--text-muted);"><strong>Intent:</strong> ${escapeHTML(item.intent)}</div>
         `;
         list.appendChild(row);
       });
@@ -3307,7 +3608,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
       });
 
       const entry = sideKb[state.advisorLook];
-      document.getElementById('advisor-cue-output').innerHTML = `<strong>Coaching Cue (${state.advisorLook}):</strong><br>${entry.cue}`;
+      document.getElementById('advisor-cue-output').innerHTML = `<strong>Coaching Cue (${escapeHTML(state.advisorLook)}):</strong><br>${escapeHTML(entry.cue)}`;
 
       const recsEl = document.getElementById('advisor-recs-list');
       recsEl.innerHTML = '';
@@ -3321,7 +3622,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
       listToShow.forEach((p) => {
         const row = document.createElement('div');
         row.className = 'play-item-row';
-        row.innerHTML = `<div><strong>${p.favorite ? '★ ' : ''}${p.name}</strong><div style="font-size:11px;color:var(--text-muted);">${p.situation || 'Base'}</div></div>`;
+        row.innerHTML = `<div><strong>${p.favorite ? '★ ' : ''}${escapeHTML(p.name)}</strong><div style="font-size:11px;color:var(--text-muted);">${escapeHTML(p.situation || 'Base')}</div></div>`;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-primary';
@@ -3372,7 +3673,6 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
         fieldSel.value = state.fieldType;
       }
 
-      // Quick Star button state
       const savedMatch = state.savedPlays.find((p) => p.name.toLowerCase() === (state.playName || '').toLowerCase());
       const starEl = document.getElementById('btn-quick-star');
       const isFav = Boolean(savedMatch && savedMatch.favorite);
@@ -3393,10 +3693,13 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
       document.getElementById('btn-mode-draw').classList.toggle('active', state.mode === 'draw');
 
       document.getElementById('btn-animate').textContent = state.animating ? t.stop : t.animate;
+      document.getElementById('btn-share-card').textContent = t.shareCard;
       document.getElementById('btn-flip').textContent = t.flip;
       document.getElementById('btn-undo').textContent = t.undo;
       document.getElementById('btn-clear').textContent = t.clear;
       document.getElementById('btn-save').textContent = t.save;
+
+      renderPositionFilterBar();
     }
 
     let toastTimer = null;
@@ -3409,13 +3712,9 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
     }
 
     /* ==========================================================================
-       11. INITIAL BOOT & EVENT LISTENER REGISTRATION
+12. INITIAL BOOT & EVENT LISTENER REGISTRATION
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});
-      }
-
       loadPersistentData();
       loadPlayObject(STARTER_PLAYS[0]);
       renderScorebugUI();
@@ -3436,6 +3735,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
       document.getElementById('btn-session-game').addEventListener('click', () => {
         if (state.sessionMode === 'game') return;
         state.sessionMode = 'game';
+        state.focusedPositionId = 'ALL';
         closeRouteTree();
         if (!state.gameConfigured) {
           document.getElementById('setup-ruleset').value = state.format === '5v5' ? '5v5-ifaf' : '7v7-league';
@@ -3692,6 +3992,7 @@ for (let fy = 16; fy <= 104; fy += 8.8) {
 
       // Bottom-bar Action Controls
       document.getElementById('btn-animate').addEventListener('click', () => { if (state.animating) stopAnimation(); else startAnimation(); });
+      document.getElementById('btn-share-card').addEventListener('click', sharePlayCardPNG);
       document.getElementById('btn-flip').addEventListener('click', flipPlayHorizontally);
       document.getElementById('btn-undo').addEventListener('click', undoLastAction);
       document.getElementById('btn-clear').addEventListener('click', clearRoutesAndDrawings);
