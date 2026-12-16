@@ -32,7 +32,7 @@
       --norun-fill: rgba(239, 68, 68, 0.08);
       --modal-bg: #ffffff;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
-      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.14);
     }
 
     body.dark-mode {
@@ -79,7 +79,7 @@
     }
 
     /* ==========================================================================
-       2. APP SHELL & MANEUVERABLE TOOLBARS (Top/Bottom OR Left/Right + Hideable)
+       2. APP SHELL, MODE VISIBILITY & MANEUVERABLE TOOLBARS
        ========================================================================== */
     #app-container {
       display: flex;
@@ -93,13 +93,22 @@
       flex-direction: row;
     }
 
+    /* Practice vs Game Mode Visibility Rules */
+    #app-container.mode-game .practice-only {
+      display: none !important;
+    }
+
+    #app-container.mode-practice .game-only {
+      display: none !important;
+    }
+
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 8px 12px;
+      padding: 7px 10px;
       background-color: var(--bg-bar);
       border-bottom: 1px solid var(--border-bar);
       z-index: 20;
@@ -148,8 +157,7 @@
     }
 
     #app-container.dock-sides .play-title-badge,
-    #app-container.dock-sides .select-field,
-    #app-container.dock-sides .clock-pill {
+    #app-container.dock-sides .select-field {
       max-width: 100%;
       width: 100%;
       font-size: 11px;
@@ -172,7 +180,9 @@
     }
 
     /* Full-screen mode when bars are hidden */
-    #app-container.bars-hidden .toolbar {
+    #app-container.bars-hidden .toolbar,
+    #app-container.bars-hidden #game-callsheet-strip,
+    #app-container.bars-hidden #route-tree-bar {
       display: none !important;
     }
 
@@ -209,8 +219,8 @@
 
     .segmented-group .btn {
       border: none;
-      min-height: 32px;
-      padding: 5px 9px;
+      min-height: 31px;
+      padding: 4px 9px;
       border-radius: 7px;
       background-color: transparent;
     }
@@ -224,9 +234,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 7px 10px;
-      font-size: 13px;
+      gap: 4px;
+      padding: 6px 9px;
+      font-size: 12.5px;
       font-weight: 700;
       border: 1px solid var(--border-bar);
       border-radius: 8px;
@@ -234,11 +244,11 @@
       color: var(--btn-text);
       cursor: pointer;
       transition: transform 0.08s ease, background-color 0.15s ease;
-      min-height: 36px;
+      min-height: 34px;
     }
 
     .select-field {
-      padding: 6px 8px;
+      padding: 5px 8px;
       outline: none;
     }
 
@@ -270,25 +280,31 @@
       border-color: var(--danger);
     }
 
+    .btn-warning {
+      background-color: var(--warning);
+      color: #ffffff;
+      border-color: var(--warning);
+    }
+
     .play-title-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 5px;
+      padding: 4px 9px;
       font-size: 12px;
       font-weight: 800;
       border-radius: 8px;
       background-color: var(--bg-app);
       border: 1px solid var(--border-bar);
       color: var(--text-main);
-      max-width: 240px;
+      max-width: 245px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .sit-chip {
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 5px;
       font-size: 10px;
       font-weight: 800;
@@ -298,53 +314,19 @@
       flex-shrink: 0;
     }
 
-    /* 25s Game Play Clock Pill */
-    .clock-pill {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      background-color: var(--bg-app);
-      border: 1px solid var(--border-bar);
-      border-radius: 8px;
-      padding: 2px 6px;
-      min-height: 36px;
-    }
-
-    .clock-pill.visible {
-      display: inline-flex;
-    }
-
-    .clock-display {
-      font-variant-numeric: tabular-nums;
-      font-size: 14px;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background-color: var(--btn-bg);
-      color: var(--text-main);
-      cursor: pointer;
-      min-width: 48px;
-      text-align: center;
-    }
-
-    .clock-display.warn {
-      background-color: var(--warning);
-      color: #ffffff;
-    }
-
-    .clock-display.crit {
-      background-color: var(--danger);
-      color: #ffffff;
-    }
-
-    .clock-reset-btn {
+    #btn-quick-star {
       border: none;
       background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 17px;
+      line-height: 1;
       cursor: pointer;
-      padding: 4px 6px;
+      padding: 0 2px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    #btn-quick-star.starred {
+      color: #eab308;
     }
 
     /* Zoom Control Pill */
@@ -363,27 +345,97 @@
       color: var(--btn-text);
       font-weight: 800;
       font-size: 14px;
-      padding: 6px 10px;
-      min-height: 34px;
+      padding: 5px 9px;
+      min-height: 32px;
       cursor: pointer;
     }
 
-    .zoom-controls button:active {
-      background-color: rgba(0, 0, 0, 0.1);
-    }
-
     .zoom-label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 0 6px;
-      min-width: 44px;
+      padding: 0 5px;
+      min-width: 42px;
       text-align: center;
       color: var(--text-main);
     }
 
     /* ==========================================================================
-       3. FIELD VIEWPORT & ZOOM/PAN STAGE
+       3. CENTER STAGE, GAME CALL SHEET STRIP, ROUTE TREE BAR & BROADCAST SCOREBUG
        ========================================================================== */
+    #center-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Game Mode On-Screen Call Sheet Strip */
+    #game-callsheet-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background-color: var(--bg-bar);
+      border-bottom: 1px solid var(--border-bar);
+      overflow-x: auto;
+      white-space: nowrap;
+      z-index: 18;
+    }
+
+    .cs-play-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-bar);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .cs-play-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Practice Mode Route Tree Bar (Shown when a player is selected in Route mode) */
+    #route-tree-bar {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      background-color: var(--bg-bar);
+      border-top: 1px solid var(--border-bar);
+      overflow-x: auto;
+      white-space: nowrap;
+      z-index: 18;
+    }
+
+    #route-tree-bar.visible {
+      display: flex;
+    }
+
+    .route-chip {
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-bar);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .route-chip:active {
+      transform: scale(0.95);
+    }
+
     #field-viewport {
       position: relative;
       flex: 1;
@@ -414,10 +466,156 @@
       box-shadow: var(--shadow-md);
     }
 
+    /* Semi-Transparent Broadcast Scorebug (Game Mode Bottom Overlay) */
+    #broadcast-scorebug-wrap {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      max-width: 98%;
+      pointer-events: auto;
+    }
+
+    .scorebug-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background-color: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .scorebug-bar.collapsed .sb-hide-when-collapsed {
+      display: none !important;
+    }
+
+    .sb-team {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background-color: rgba(255, 255, 255, 0.09);
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .sb-team.has-ball {
+      border: 1.5px solid #38bdf8;
+      background-color: rgba(56, 189, 248, 0.22);
+    }
+
+    .sb-score {
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .sb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+    }
+
+    .sb-clock-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .sb-clock-num {
+      font-size: 18px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 38px;
+      text-align: center;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 5px;
+    }
+
+    .sb-clock-num.warn {
+      background-color: #d97706;
+      color: #ffffff;
+    }
+
+    .sb-clock-num.crit {
+      background-color: #dc2626;
+      color: #ffffff;
+      animation: pulseCrit 0.8s infinite alternate;
+    }
+
+    @keyframes pulseCrit {
+      from { opacity: 1; }
+      to { opacity: 0.65; }
+    }
+
+    /* Inline Popover Drawers above Scorebug (Score Adjuster & Penalty Drawer) */
+    .sb-drawer {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background-color: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sb-drawer.open {
+      display: flex;
+    }
+
+    .sb-mini-btn {
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .sb-mini-btn:active {
+      transform: scale(0.95);
+    }
+
     /* Route & Draw Color Swatches */
     .swatch {
-      width: 24px;
-      height: 24px;
+      width: 23px;
+      height: 23px;
       border-radius: 50%;
       border: 2px solid var(--border-bar);
       cursor: pointer;
@@ -465,14 +663,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--border-bar);
       font-weight: 800;
       font-size: 16px;
     }
 
     .modal-body {
-      padding: 16px;
+      padding: 14px 16px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -480,7 +678,7 @@
     }
 
     .new-play-box {
-      padding: 12px;
+      padding: 11px;
       border: 1px solid var(--border-bar);
       border-radius: 10px;
       background-color: var(--bg-app);
@@ -492,13 +690,13 @@
     .filter-bar {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
     .filter-pill {
-      padding: 5px 10px;
-      font-size: 12px;
+      padding: 4px 9px;
+      font-size: 11.5px;
       font-weight: 700;
       border-radius: 999px;
       border: 1px solid var(--border-bar);
@@ -519,7 +717,7 @@
       gap: 10px;
     }
 
-    .play-item-row {
+    .play-item-row, .term-item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -528,6 +726,21 @@
       border: 1px solid var(--border-bar);
       border-radius: 10px;
       background-color: var(--bg-app);
+    }
+
+    .term-item-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .advisor-cue-box {
+      padding: 12px;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background-color: var(--bg-app);
+      font-size: 13px;
+      line-height: 1.45;
     }
 
     .fav-btn {
@@ -545,7 +758,7 @@
 
     .input-field {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border-bar);
       background-color: var(--bg-bar);
@@ -556,40 +769,52 @@
 
     #toast {
       position: fixed;
-      bottom: 68px;
+      top: 64px;
       left: 50%;
       transform: translateX(-50%);
       background-color: #0f172a;
       color: #ffffff;
-      padding: 9px 16px;
+      padding: 8px 15px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       box-shadow: var(--shadow-md);
-      z-index: 60;
+      z-index: 65;
       display: none;
       pointer-events: none;
+      white-space: nowrap;
     }
 
     @media (max-width: 640px) {
       .toolbar {
-        padding: 6px 8px;
+        padding: 5px 7px;
         gap: 4px;
       }
       .btn, .select-field {
-        padding: 6px 8px;
-        font-size: 12px;
-        min-height: 32px;
+        padding: 5px 7px;
+        font-size: 11.5px;
+        min-height: 30px;
       }
       .play-title-badge {
-        max-width: 155px;
+        max-width: 165px;
         font-size: 11px;
+      }
+      .scorebug-bar {
+        padding: 5px 7px;
+        gap: 4px;
+      }
+      .sb-team, .sb-pill {
+        font-size: 11px;
+        padding: 3px 6px;
+      }
+      .sb-clock-num {
+        font-size: 15px;
       }
     }
   </style>
 </head>
 <body>
-  <div id="app-container">
+  <div id="app-container" class="mode-practice">
     <!-- Floating Restore Bars Button (Shown when bars are hidden) -->
     <button id="btn-restore-bars" class="btn btn-primary" type="button">👁 Show Bars</button>
 
@@ -600,12 +825,6 @@
         <div class="segmented-group" role="group" aria-label="Session Mode">
           <button id="btn-session-practice" class="btn active" type="button">Practice</button>
           <button id="btn-session-game" class="btn" type="button">Game</button>
-        </div>
-
-        <!-- 25-Second Play Clock (Visible in Game Mode) -->
-        <div id="game-clock-pill" class="clock-pill" aria-label="25 Second Play Clock">
-          <span id="clock-display" class="clock-display" title="Tap to Start/Pause 25s Clock">25s</span>
-          <button id="btn-clock-reset" class="clock-reset-btn" type="button" title="Reset 25s Clock">↺</button>
         </div>
 
         <!-- Separate Format Buttons -->
@@ -620,8 +839,14 @@
           <button id="btn-side-def" class="btn" type="button">DEF</button>
         </div>
 
-        <button id="btn-formations" class="btn" type="button">Formations</button>
-        <button id="btn-playbook" class="btn" type="button">Playbook</button>
+        <!-- Practice-Only Design & Study Tools -->
+        <button id="btn-formations" class="btn practice-only" type="button">Formations</button>
+        <button id="btn-composer" class="btn practice-only" type="button">🧩 Composer</button>
+        <button id="btn-playbook" class="btn practice-only" type="button">Playbook</button>
+        <button id="btn-terms" class="btn practice-only" type="button">📖 Terms</button>
+
+        <!-- Offline Sideline Assistant (Practice & Game) -->
+        <button id="btn-advisor" class="btn btn-primary" type="button">💡 Advisor</button>
 
         <!-- Field Surface & Orientation Selector -->
         <select id="select-field-type" class="select-field" aria-label="Field Type">
@@ -631,7 +856,9 @@
           <option value="soccer-s2s">Soccer (Sideline-to-Sideline)</option>
         </select>
 
+        <!-- Active Play Badge + One-Tap Practice Star to Call Sheet -->
         <div id="current-play-badge" class="play-title-badge">
+          <button id="btn-quick-star" class="practice-only" type="button" title="Star to add/remove from Game Call Sheet">☆</button>
           <span id="current-play-sit" class="sit-chip">BASE</span>
           <span id="current-play-name">7v7 Doubles Quick Mesh</span>
         </div>
@@ -649,27 +876,119 @@
         <!-- Bar Position & Visibility Controls -->
         <button id="btn-dock-toggle" class="btn" type="button" title="Move Toolbars to Sides or Top/Bottom">◫ Sides</button>
         <button id="btn-hide-bars" class="btn" type="button" title="Hide Toolbars">👁 Hide</button>
-
-        <button id="btn-theme" class="btn" type="button" title="Toggle High-Sun / Dark Mode">☀️ / 🌙</button>
+        <button id="btn-theme" class="btn" type="button" title="Toggle High-Sun / Dark Mode">☀️/🌙</button>
         <button id="btn-lang" class="btn" type="button">EN</button>
       </div>
     </header>
 
-    <!-- MAIN FIELD VIEWPORT (Supports 1-finger play/draw & 2-finger focal pinch/pan) -->
-    <main id="field-viewport">
-      <div id="field-stage">
-        <canvas id="play-canvas"></canvas>
+    <!-- CENTER COLUMN (Call Sheet Strip + Field + Broadcast Scorebug + Route Tree) -->
+    <div id="center-column">
+      <!-- GAME MODE ON-SCREEN CALL SHEET STRIP -->
+      <div id="game-callsheet-strip" class="game-only">
+        <div id="game-sit-filters" class="filter-bar" style="flex-wrap:nowrap;">
+          <button class="filter-pill active" data-gsit="ALL" type="button">★ All</button>
+          <button class="filter-pill" data-gsit="Base" type="button">Base</button>
+          <button class="filter-pill" data-gsit="4th & Long" type="button">4th & Long</button>
+          <button class="filter-pill" data-gsit="No-Run / Red Zone" type="button">No-Run</button>
+          <button class="filter-pill" data-gsit="2-Pt" type="button">2-Pt</button>
+        </div>
+        <div style="width:1px; height:22px; background:var(--border-bar); flex-shrink:0;"></div>
+        <div id="game-callsheet-plays" style="display:flex; gap:6px; align-items:center;"></div>
       </div>
-    </main>
+
+      <!-- MAIN FIELD VIEWPORT -->
+      <main id="field-viewport">
+        <div id="field-stage">
+          <canvas id="play-canvas"></canvas>
+        </div>
+
+        <!-- SEMI-TRANSPARENT BOTTOM BROADCAST SCOREBUG (Game Mode Only) -->
+        <div id="broadcast-scorebug-wrap" class="game-only">
+          <!-- Inline Score Adjuster Drawer -->
+          <div id="sb-score-drawer" class="sb-drawer">
+            <span id="sb-score-target-label" style="font-size:12px; font-weight:900; color:#38bdf8;">US:</span>
+            <button class="sb-mini-btn" data-pts="6" type="button">+6 TD</button>
+            <button class="sb-mini-btn" data-pts="2" type="button">+2 XP/SAF</button>
+            <button class="sb-mini-btn" data-pts="1" type="button">+1 XP</button>
+            <button class="sb-mini-btn" data-pts="-1" type="button">-1</button>
+            <button id="btn-close-score-drawer" class="sb-mini-btn" type="button">✕</button>
+          </div>
+
+          <!-- Inline 2-Tap Penalty Adjuster Drawer -->
+          <div id="sb-penalty-drawer" class="sb-drawer">
+            <span style="font-size:12px; font-weight:900; color:#f87171;">🚩 PENALTY:</span>
+            <button class="sb-mini-btn" data-pen="-5" type="button">-5 yds</button>
+            <button class="sb-mini-btn" data-pen="-10" type="button">-10 yds</button>
+            <button class="sb-mini-btn" data-pen="5" type="button">+5 yds</button>
+            <button class="sb-mini-btn" data-pen="10" type="button">+10 yds</button>
+            <button class="sb-mini-btn" data-pen="half" type="button">Half Dist</button>
+            <button class="sb-mini-btn" data-pen="replay" type="button">Replay Down</button>
+            <button class="sb-mini-btn" data-pen="lod" type="button">Loss of Down</button>
+            <button class="sb-mini-btn" data-pen="auto1st" type="button">Auto 1st</button>
+            <button class="sb-mini-btn" data-pen="reset" type="button">Reset LOS</button>
+            <button id="btn-close-pen-drawer" class="sb-mini-btn" type="button">✕</button>
+          </div>
+
+          <!-- Main Broadcast Bar -->
+          <div id="broadcast-scorebug" class="scorebug-bar">
+            <div id="sb-team-us" class="sb-team has-ball" title="Tap to adjust US score">
+              <span id="sb-ball-us">🏈</span>
+              <span>US</span>
+              <span id="sb-score-us" class="sb-score">0</span>
+            </div>
+
+            <div id="sb-team-opp" class="sb-team" title="Tap to adjust OPP score">
+              <span id="sb-ball-opp" style="display:none;">🏈</span>
+              <span>OPP</span>
+              <span id="sb-score-opp" class="sb-score">0</span>
+            </div>
+
+            <button id="sb-btn-poss" class="sb-pill sb-hide-when-collapsed" type="button" title="Flip Possession & OFF/DEF">⇄ Poss</button>
+            <button id="sb-btn-period" class="sb-pill sb-hide-when-collapsed" type="button" title="Tap to advance Half/Quarter">1H</button>
+            <button id="sb-btn-to" class="sb-pill sb-hide-when-collapsed" type="button" title="Tap to use/reset Timeouts">TO: ●●</button>
+            <button id="sb-btn-down" class="sb-pill sb-hide-when-collapsed" type="button" title="Tap to advance Down">1st & 20</button>
+            <button id="sb-btn-pen" class="sb-pill sb-hide-when-collapsed" style="color:#fca5a5;" type="button" title="Penalty Yardage & Down Adjuster">🚩 Pen</button>
+
+            <!-- Prominent 25-Second Play Clock (Red at <= 7s) -->
+            <div class="sb-clock-box">
+              <span id="sb-clock-display" class="sb-clock-num" title="Tap to Start/Pause 25s Clock">25s</span>
+              <button id="sb-clock-reset" class="sb-mini-btn" style="padding:2px 6px;" type="button" title="Reset 25s Clock">↺</button>
+            </div>
+
+            <button id="sb-btn-setup" class="sb-pill sb-hide-when-collapsed" type="button" title="Game Setup">⚙</button>
+            <button id="sb-btn-collapse" class="sb-pill" type="button" title="Collapse/Expand Scorebug">▾</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- PRACTICE MODE TAP-TO-ASSIGN ROUTE TREE BAR -->
+      <div id="route-tree-bar" class="practice-only">
+        <span id="route-tree-player-label" style="font-size:12px; font-weight:900; color:var(--accent); flex-shrink:0;">Route Tree (X):</span>
+        <button class="route-chip" data-route="hitch" type="button">0 Hitch</button>
+        <button class="route-chip" data-route="flat" type="button">1 Flat</button>
+        <button class="route-chip" data-route="slant" type="button">2 Slant</button>
+        <button class="route-chip" data-route="out" type="button">3 Out</button>
+        <button class="route-chip" data-route="dig" type="button">4 Dig/In</button>
+        <button class="route-chip" data-route="comeback" type="button">5 Comeback</button>
+        <button class="route-chip" data-route="curl" type="button">6 Curl</button>
+        <button class="route-chip" data-route="corner" type="button">7 Corner</button>
+        <button class="route-chip" data-route="post" type="button">8 Post</button>
+        <button class="route-chip" data-route="go" type="button">9 Go/Seam</button>
+        <button class="route-chip" data-route="mesh" type="button">Mesh/Drag</button>
+        <button class="route-chip" data-route="wheel" type="button">Wheel</button>
+        <button class="route-chip" data-route="clear" style="color:var(--danger);" type="button">✕ Clear</button>
+        <button id="btn-close-route-tree" class="route-chip" type="button">Done</button>
+      </div>
+    </div>
 
     <!-- SECONDARY TOOLBAR -->
     <footer class="toolbar toolbar-bottom">
       <div class="toolbar-group">
         <!-- Explicit Move, Motion (Dashed), Route (Solid), and Annotate Mode Buttons -->
         <div class="segmented-group" role="group" aria-label="Interaction Mode">
-          <button id="btn-mode-move" class="btn" type="button">Move</button>
-          <button id="btn-mode-motion" class="btn" type="button">Motion</button>
-          <button id="btn-mode-route" class="btn active" type="button">Route</button>
+          <button id="btn-mode-move" class="btn practice-only" type="button">Move</button>
+          <button id="btn-mode-motion" class="btn practice-only" type="button">Motion</button>
+          <button id="btn-mode-route" class="btn active practice-only" type="button">Route</button>
           <button id="btn-mode-draw" class="btn" type="button">Annotate</button>
         </div>
 
@@ -687,12 +1006,39 @@
         <button id="btn-flip" class="btn" type="button">⇄ Flip</button>
         <button id="btn-undo" class="btn" type="button">↩ Undo</button>
         <button id="btn-clear" class="btn" type="button">✕ Clear</button>
-        <button id="btn-save" class="btn btn-success" type="button">💾 Save</button>
+        <button id="btn-save" class="btn btn-success practice-only" type="button">💾 Save</button>
       </div>
     </footer>
   </div>
 
-  <!-- FORMATIONS MODAL -->
+  <!-- QUICK GAME SETUP MODAL (3-Tap Entry into Game Mode) -->
+  <div id="game-setup-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <span>🏈 Quick Game Setup</span>
+        <button id="btn-close-game-setup" class="btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <strong style="font-size:12.5px; display:block; margin-bottom:5px;">1. Game Format & Rule Set</strong>
+          <select id="setup-ruleset" class="input-field">
+            <option value="5v5-ifaf">5v5 Standard (IFAF / USA Flag — 2 Halves, 7-Yd Rush, 2 TO)</option>
+            <option value="7v7-league">7v7 League (4 Quarters, 5-Yd Rush, 3 TO)</option>
+          </select>
+        </div>
+        <div>
+          <strong style="font-size:12.5px; display:block; margin-bottom:5px;">2. Starting Possession</strong>
+          <select id="setup-possession" class="input-field">
+            <option value="us">US Start on Offense</option>
+            <option value="opp">OPP Start on Offense (We start on Defense)</option>
+          </select>
+        </div>
+        <button id="btn-start-game-confirm" class="btn btn-success" style="width:100%; padding:11px; font-size:14px;" type="button">Start Game Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMATIONS MODAL (Practice Only) -->
   <div id="formations-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
@@ -705,7 +1051,60 @@
     </div>
   </div>
 
-  <!-- PLAYBOOK, CALL SHEET & CREATE NEW PLAY MODAL -->
+  <!-- TERMINOLOGY PLAY COMPOSER MODAL (Practice Only) -->
+  <div id="composer-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>🧩 Terminology Play Composer</span>
+        <button id="btn-close-composer" class="btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="new-play-box">
+          <div style="font-size:12px; color:var(--text-muted); font-weight:700;">Build a play directly from your huddle terminology:</div>
+          <div>
+            <strong style="font-size:12px;">1. Formation</strong>
+            <select id="comp-formation" class="input-field" style="margin-top:4px;"></select>
+          </div>
+          <div>
+            <strong style="font-size:12px;">2. Pre-Snap Motion (Optional)</strong>
+            <select id="comp-motion" class="input-field" style="margin-top:4px;">
+              <option value="none">None (Static Alignment)</option>
+              <option value="Yaz">Yaz (Y Motion Left)</option>
+              <option value="Yux">Yux (Y Motion Right)</option>
+              <option value="Czar">Czar (Z Jet Motion Left)</option>
+              <option value="Krux">Krux (X Jet Motion Right)</option>
+            </select>
+          </div>
+          <div>
+            <strong style="font-size:12px;">3. Passing / RPO Concept</strong>
+            <select id="comp-concept" class="input-field" style="margin-top:4px;">
+              <option value="Quick Mesh">Quick Mesh (Shallow Crossers + Corner/Go)</option>
+              <option value="Eagles Flood">Eagles Flood (3-Level Sideline Stretch)</option>
+              <option value="Smash">Smash (Hitch + Corner High-Low)</option>
+              <option value="Slant-Flat">Slant-Flat (Quick Blitz Beater)</option>
+              <option value="Four Verts">Four Verts / Seams (4th & Long)</option>
+              <option value="All Hitches">All Hitches (Quick Rhythm)</option>
+            </select>
+          </div>
+          <div>
+            <strong style="font-size:12px;">4. Situation Tag</strong>
+            <select id="comp-situation" class="input-field" style="margin-top:4px;">
+              <option value="Base">Base</option>
+              <option value="4th & Long">3rd/4th & Long</option>
+              <option value="No-Run / Red Zone">No-Run / Goal Line</option>
+              <option value="2-Pt">2-Pt Conversion</option>
+            </select>
+          </div>
+          <div style="padding:8px 10px; border-radius:8px; background:var(--bg-bar); border:1px dashed var(--accent); font-size:13px; font-weight:800;">
+            Call Preview: <span id="comp-preview-name" style="color:var(--accent);"></span>
+          </div>
+          <button id="btn-build-composed-play" class="btn btn-primary" style="padding:10px;" type="button">Build Play on Board</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYBOOK, CALL SHEET & JSON BACKUP MODAL (Practice Only) -->
   <div id="playbook-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
@@ -772,14 +1171,72 @@
     </div>
   </div>
 
+  <!-- PRACTICE TERMINOLOGY GLOSSARY MODAL (Practice Only) -->
+  <div id="terms-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>📖 Terminology Glossary</span>
+        <button id="btn-close-terms" class="btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="terms-filters" class="filter-bar">
+          <button class="filter-pill active" data-tfilter="ALL" type="button">All Terms</button>
+          <button class="filter-pill" data-tfilter="offense" type="button">Offense</button>
+          <button class="filter-pill" data-tfilter="defense" type="button">Defense</button>
+        </div>
+
+        <!-- Optional Add Custom Term -->
+        <div class="new-play-box">
+          <strong style="font-size:12.5px;">+ Add Custom Term (Optional)</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input id="term-name-input" class="input-field" style="flex:1; min-width:120px;" type="text" placeholder="Term (e.g. Lion, Stack)..." />
+            <select id="term-side-input" class="select-field">
+              <option value="offense">OFF</option>
+              <option value="defense">DEF</option>
+            </select>
+          </div>
+          <input id="term-def-input" class="input-field" type="text" placeholder="Plain definition (1 sentence)..." />
+          <div style="display:flex; gap:6px;">
+            <input id="term-intent-input" class="input-field" type="text" placeholder="Coaching intent (Why we call it)..." />
+            <button id="btn-add-term" class="btn btn-primary" type="button">+ Add</button>
+          </div>
+        </div>
+
+        <div id="terms-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFLINE BUILT-IN SIDELINE ASSISTANT MODAL (Practice & Game) -->
+  <div id="advisor-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>💡 Offline Sideline Assistant</span>
+        <button id="btn-close-advisor" class="btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="advisor-context-line" style="font-size:12px; font-weight:800; color:var(--text-muted);"></div>
+        <div>
+          <strong style="font-size:12.5px; display:block; margin-bottom:6px;">What look are you facing?</strong>
+          <div id="advisor-look-pills" class="filter-bar"></div>
+        </div>
+        <div id="advisor-cue-output" class="advisor-cue-box"></div>
+        <div>
+          <strong style="font-size:12.5px; display:block; margin-bottom:6px;">Matching Plays on Your Call Sheet / Playbook:</strong>
+          <div id="advisor-recs-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast"></div>
 
   <script>
     /* ==========================================================================
-       1. APPLICATION STATE & TRANSLATIONS
+       1. APPLICATION STATE, TERMINOLOGY & TRANSLATIONS
        ========================================================================== */
-    const STORAGE_KEY = 'flag_playmaker_pro_v5';
+    const STORAGE_KEY = 'flag_playmaker_pro_v6';
 
     const I18N = {
       en: {
@@ -788,7 +1245,10 @@
         offense: 'OFF',
         defense: 'DEF',
         formations: 'Formations',
+        composer: '🧩 Composer',
         playbook: 'Playbook',
+        terms: '📖 Terms',
+        advisor: '💡 Advisor',
         fieldFootballE2E: 'Football (End-to-End)',
         fieldFootballS2S: 'Football (Sideline-to-Sideline)',
         fieldSoccerE2E: 'Soccer (End-to-End)',
@@ -815,17 +1275,20 @@
         enterPlayName: 'Current play name...',
         load: 'Load',
         toastSaved: 'Play saved to playbook!',
-        toastCreated: 'New play created! Draw motion/routes & tap Save.',
+        toastStarred: '★ Added to Game Call Sheet!',
+        toastUnstarred: 'Removed from Game Call Sheet',
+        toastCreated: 'New play created! Draw motion/routes & tap ★ or Save.',
+        toastComposed: 'Play built from terminology! Tap ★ to add to Call Sheet.',
         toastCleared: 'Motion, routes & annotations cleared',
         toastFlipped: 'Play flipped horizontally',
         toastNoRoutes: 'Draw a motion or route first to animate!',
         toastZoomReset: 'Zoom & position reset',
-        toastExported: 'Playbook JSON backup downloaded!',
-        toastImported: 'Playbook imported successfully!',
-        toastImportErr: 'Invalid playbook JSON file',
-        toastGameMode: 'Game Mode: 25s Play Clock & Call Sheet active',
-        toastPracticeMode: 'Practice Mode: Untimed walk-through board',
-        hintDrag: 'Move: drag player • Motion: dashed pre-snap shift • Route: solid route • Pinch to zoom'
+        toastExported: 'Playbook & Terms JSON backup downloaded!',
+        toastImported: 'Playbook & Terms imported successfully!',
+        toastImportErr: 'Invalid JSON backup file',
+        toastGameMode: 'Game Mode: Stripped-down Call Sheet & Broadcast HUD active',
+        toastPracticeMode: 'Practice Mode: Full design, Route Tree & Terms active',
+        hintDrag: 'Tap player in Route mode for Route Tree • Drag from player to freehand draw'
       },
       es: {
         practice: 'Práctica',
@@ -833,7 +1296,10 @@
         offense: 'ATAQ',
         defense: 'DEF',
         formations: 'Formaciones',
+        composer: '🧩 Armar',
         playbook: 'Jugadas',
+        terms: '📖 Glosario',
+        advisor: '💡 Asistente',
         fieldFootballE2E: 'Fútbol Amer. (Zona a Zona)',
         fieldFootballS2S: 'Fútbol Amer. (Lateral a Lateral)',
         fieldSoccerE2E: 'Cancha Soccer (Fondo a Fondo)',
@@ -860,21 +1326,86 @@
         enterPlayName: 'Nombre de la jugada...',
         load: 'Cargar',
         toastSaved: '¡Jugada guardada!',
-        toastCreated: '¡Nueva jugada lista! Dibuja moción/rutas y guarda.',
+        toastStarred: '★ ¡Agregada al Call Sheet de Juego!',
+        toastUnstarred: 'Removida del Call Sheet',
+        toastCreated: '¡Nueva jugada lista! Dibuja y presiona ★ o Guardar.',
+        toastComposed: '¡Jugada armada desde terminología!',
         toastCleared: 'Mociones, rutas y anotaciones borradas',
         toastFlipped: 'Jugada volteada',
         toastNoRoutes: '¡Dibuja una moción o ruta primero para animar!',
         toastZoomReset: 'Zoom y posición restablecidos',
         toastExported: '¡Respaldo JSON descargado!',
-        toastImported: '¡Jugadas importadas con éxito!',
+        toastImported: '¡Jugadas y términos importados!',
         toastImportErr: 'Archivo JSON inválido',
-        toastGameMode: 'Modo Juego: Reloj de 25s y Call Sheet activos',
-        toastPracticeMode: 'Modo Práctica: Pizarra sin reloj',
-        hintDrag: 'Mover: arrastra jugador • Moción: línea punteada • Ruta: línea sólida • Pellizca para zoom'
+        toastGameMode: 'Modo Juego: Call Sheet y Marcador activos',
+        toastPracticeMode: 'Modo Práctica: Diseño completo y Glosario',
+        hintDrag: 'Toca un jugador en Ruta para ver el Árbol de Rutas • Arrastra para dibujar'
       }
     };
 
-    /* Normalized field coordinates: x in [0..100], y in [0..120], LOS at y = 82 */
+    const DEFAULT_TERMS = [
+      { id: 't1', term: 'Yaz', side: 'offense', def: 'Pre-snap motion sending the Y receiver from right to left across the formation.', intent: 'Identifies Man vs. Zone coverage and creates jet-fake leverage.' },
+      { id: 't2', term: 'Yux', side: 'offense', def: 'Pre-snap motion sending the Y receiver from left to right across the formation.', intent: 'Overloads the strong side and forces linebackers to widen.' },
+      { id: 't3', term: 'Czar', side: 'offense', def: 'Fast pre-snap jet motion by the Z receiver moving left across the QB.', intent: 'Threatens the perimeter run/screen to freeze the rusher and flat defender.' },
+      { id: 't4', term: 'Krux', side: 'offense', def: 'Fast pre-snap jet motion by the X receiver moving right across the QB.', intent: 'Creates quick horizontal speed and opens opposite-side glance routes.' },
+      { id: 't5', term: 'Eagles (Flood)', side: 'offense', def: 'Three-level sideline stretch combining a Go, Out/Corner, and Flat route.', intent: 'Puts the flat/deep defenders in a vertical bind against Cover 2 or Cover 3.' },
+      { id: 't6', term: 'Quick Mesh', side: 'offense', def: 'Two receivers crossing shallow underneath at 4–5 yards in opposite directions.', intent: 'Beats Man blitzes with natural rub spacing and gives QB an instant answer.' },
+      { id: 't7', term: 'RPO Jet Fake', side: 'offense', def: 'Run-Pass Option faking a jet sweep handoff before hitting a screen or seam.', intent: 'Punishes aggressive rushers and linebackers who bite on horizontal motion.' },
+      { id: 't8', term: 'Cover 0 (Man Blitz)', side: 'defense', def: 'Pure man-to-man coverage across all receivers with no deep safety help.', intent: 'Brings immediate pressure on the QB to force rushed, off-platform throws.' },
+      { id: 't9', term: '2 Double Hold', side: 'defense', def: 'Two-high safety shell where both corners hold outside leverage in the flats.', intent: 'Prevents quick outs and flat completions while protecting deep halves.' },
+      { id: 't10', term: '2 Hold / Cut', side: 'defense', def: 'Asymmetric Cover 2 where one corner holds the flat and the other cuts underneath.', intent: 'Disguises coverage leverage against Trips or boundary isolation.' },
+      { id: 't11', term: '31 (Cover 3 Shell)', side: 'defense', def: 'Three deep defenders (CB, FS, CB) with one underneath LB and one rusher.', intent: 'Eliminates explosive deep passes on 3rd/4th & Long while rallying to short throws.' },
+      { id: 't12', term: 'Solo / Poach', side: 'defense', def: 'Backside safety poaches #3 vertical from Trips while backside CB locks #1.', intent: 'Stops Trips seam attacks without losing numbers to the weak side.' }
+    ];
+
+    const ADVISOR_KB = {
+      offense: {
+        'Cover 0 Blitz': {
+          cue: 'No deep help and fast pressure. Get the ball out in under 2 seconds using Quick Mesh, Slant-Flat, or a Center checkdown behind the rusher.',
+          keywords: ['mesh', 'slant', 'rpo', 'screen', 'hitch']
+        },
+        'Cover 2 Zone': {
+          cue: 'Attack the deep middle hole between the two safeties (Post / Center Seam) or high-low the flat corner with Smash and Eagles Flood.',
+          keywords: ['eagles', 'flood', 'smash', 'hitch', 'seam']
+        },
+        'Cover 3 Shell': {
+          cue: 'Corners bail deep—take the underneath Flats, Hitches, and Mesh crossers, or stretch the single high safety with Four Verts / Seams.',
+          keywords: ['mesh', 'hitch', 'eagles', 'rpo', 'screen']
+        },
+        'Man Press': {
+          cue: 'Use pre-snap motion (Yaz/Yux/Czar) to force defenders to declare leverage, then hit rub crossers (Quick Mesh) or Bunch releases.',
+          keywords: ['mesh', 'bunch', 'yaz', 'jet']
+        },
+        'No-Run / Goal Line': {
+          cue: 'Mandatory pass zone (5 yds). Compress space with Bunch Smash, quick picks/Mesh, or Jet Fake screens to create easy 1-on-1 red-zone throws.',
+          keywords: ['no-run', 'red zone', 'bunch', 'rpo', 'jet', '2-pt']
+        }
+      },
+      defense: {
+        'Trips': {
+          cue: 'Check to Solo/Poach or Cover 3 Match so the backside safety eyes #3 vertical and the underneath defender walls off shallow crossers.',
+          keywords: ['trips', 'cover 3', '31', 'hold']
+        },
+        'Bunch': {
+          cue: 'Avoid pure tight Man where picks trap defenders—play 2 Double Hold or Banjo/Zone match to pass off crossing stems cleanly.',
+          keywords: ['cover 2', 'hold', 'cut', 'cover 3']
+        },
+        'Empty / Quads': {
+          cue: 'No backfield run threat—widen your underneath drops, keep eyes on the QB, and protect the seams with Empty/Quads Check or Cover 3.',
+          keywords: ['empty', 'quads', 'cover 3', '31']
+        },
+        'Jet / Motion': {
+          cue: 'Communicate motion bump early! Hold the edge with your flat corner (2 Hold) so the rusher stays disciplined on the QB.',
+          keywords: ['hold', 'cover 2', 'hybrid', 'stack']
+        },
+        '4th & Long': {
+          cue: 'Keep everything in front of the orange gain line. Call 31 (Cover 3 Shell) or Cover 2 Zone with deep cushion and rally to pull flags short of the sticks.',
+          keywords: ['cover 3', '31', 'cover 2']
+        }
+      }
+    };
+
+    /* Normalized field coordinates: x in [0..100], y in [0..120], default LOS at y = 82 */
     const STARTER_PLAYS = [
       {
         id: 'starter-7v7-mesh',
@@ -968,7 +1499,7 @@
         format: '5v5',
         side: 'offense',
         situation: '4th & Long',
-        favorite: false,
+        favorite: true,
         players: [
           { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [{ x: 50, y: 72 }, { x: 32, y: 72 }] },
           { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [{ x: 54, y: 95 }] },
@@ -991,6 +1522,75 @@
           { id: 'X', label: 'X', x: 22, y: 82, color: '#0284c7', motion: [], route: [{ x: 22, y: 74 }, { x: 14, y: 76 }] },
           { id: 'Y', label: 'Y', x: 28, y: 86, color: '#16a34a', motion: [], route: [{ x: 28, y: 64 }, { x: 14, y: 50 }] },
           { id: 'Z', label: 'Z', x: 34, y: 82, color: '#ea580c', motion: [], route: [{ x: 34, y: 68 }, { x: 54, y: 68 }] }
+        ],
+        annotations: []
+      },
+      /* Pre-starred Defensive Call Sheet Starters */
+      {
+        id: 'starter-5v5-def-2hold',
+        name: '5v5 2 Double Hold',
+        format: '5v5',
+        side: 'defense',
+        situation: 'Base',
+        favorite: true,
+        players: [
+          { id: 'R', label: 'R', x: 50, y: 68, color: '#dc2626', motion: [], route: [{ x: 50, y: 88 }] },
+          { id: 'CB1', label: 'CB', x: 20, y: 74, color: '#0284c7', motion: [], route: [{ x: 16, y: 70 }] },
+          { id: 'CB2', label: 'CB', x: 80, y: 74, color: '#0284c7', motion: [], route: [{ x: 84, y: 70 }] },
+          { id: 'S1', label: 'S', x: 32, y: 54, color: '#16a34a', motion: [], route: [{ x: 28, y: 44 }] },
+          { id: 'S2', label: 'S', x: 68, y: 54, color: '#16a34a', motion: [], route: [{ x: 72, y: 44 }] }
+        ],
+        annotations: []
+      },
+      {
+        id: 'starter-5v5-def-31',
+        name: '5v5 31 (Cover 3 Shell)',
+        format: '5v5',
+        side: 'defense',
+        situation: '4th & Long',
+        favorite: true,
+        players: [
+          { id: 'R', label: 'R', x: 50, y: 68, color: '#dc2626', motion: [], route: [{ x: 50, y: 88 }] },
+          { id: 'LB', label: 'LB', x: 50, y: 74, color: '#9333ea', motion: [], route: [{ x: 50, y: 66 }] },
+          { id: 'CB1', label: 'CB', x: 18, y: 62, color: '#0284c7', motion: [], route: [{ x: 16, y: 48 }] },
+          { id: 'FS', label: 'FS', x: 50, y: 48, color: '#16a34a', motion: [], route: [{ x: 50, y: 38 }] },
+          { id: 'CB2', label: 'CB', x: 82, y: 62, color: '#0284c7', motion: [], route: [{ x: 84, y: 48 }] }
+        ],
+        annotations: []
+      },
+      {
+        id: 'starter-7v7-def-cov2',
+        name: '7v7 Cover 2 Zone',
+        format: '7v7',
+        side: 'defense',
+        situation: 'Base',
+        favorite: true,
+        players: [
+          { id: 'R', label: 'R', x: 50, y: 70, color: '#dc2626', motion: [], route: [{ x: 50, y: 88 }] },
+          { id: 'MLB', label: 'M', x: 50, y: 72, color: '#9333ea', motion: [], route: [{ x: 50, y: 62 }] },
+          { id: 'WLB', label: 'W', x: 34, y: 74, color: '#9333ea', motion: [], route: [{ x: 28, y: 68 }] },
+          { id: 'SLB', label: 'S', x: 66, y: 74, color: '#9333ea', motion: [], route: [{ x: 72, y: 68 }] },
+          { id: 'CB1', label: 'CB', x: 16, y: 76, color: '#0284c7', motion: [], route: [{ x: 14, y: 70 }] },
+          { id: 'SS', label: 'SS', x: 30, y: 50, color: '#16a34a', motion: [], route: [{ x: 26, y: 42 }] },
+          { id: 'FS', label: 'FS', x: 70, y: 50, color: '#16a34a', motion: [], route: [{ x: 74, y: 42 }] }
+        ],
+        annotations: []
+      },
+      {
+        id: 'starter-7v7-def-cov3',
+        name: '7v7 Cover 3 Match',
+        format: '7v7',
+        side: 'defense',
+        situation: '4th & Long',
+        favorite: true,
+        players: [
+          { id: 'R', label: 'R', x: 50, y: 70, color: '#dc2626', motion: [], route: [{ x: 50, y: 88 }] },
+          { id: 'MLB', label: 'M', x: 50, y: 74, color: '#9333ea', motion: [], route: [{ x: 50, y: 66 }] },
+          { id: 'WLB', label: 'W', x: 32, y: 74, color: '#9333ea', motion: [], route: [{ x: 26, y: 68 }] },
+          { id: 'SLB', label: 'S', x: 68, y: 74, color: '#9333ea', motion: [], route: [{ x: 74, y: 68 }] },
+          { id: 'CB1', label: 'CB', x: 16, y: 62, color: '#0284c7', motion: [], route: [{ x: 14, y: 48 }] },
+          { id: 'FS', label: 'FS', x: 50, y: 46, color: '#16a34a', motion: [], route: [{ x: 50, y: 36 }] },
+          { id: 'CB2', label: 'CB', x: 84, y: 62, color: '#0284c7', motion: [], route: [{ x: 86, y: 48 }] }
         ],
         annotations: []
       }
@@ -1341,20 +1941,27 @@
       lang: 'en',
       darkMode: false,
       sessionMode: 'practice', // 'practice' | 'game'
+      gameConfigured: false,
       dockSides: false,
       barsHidden: false,
       format: '7v7',
       side: 'offense',
       fieldType: 'football-e2e',
       mode: 'route', // 'move' | 'motion' | 'route' | 'draw'
+      selectedPlayerId: null,
       activeColor: '#0284c7',
       playName: '7v7 Doubles Quick Mesh',
       playSituation: 'Base',
       playbookFilter: 'ALL',
+      gameCallSheetFilter: 'ALL',
+      termsFilter: 'ALL',
+      advisorLook: null,
+      losYUnit: 82, // Dynamic LOS (shifts on penalty adjustment)
       players: [],
       annotations: [],
       undoStack: [],
       savedPlays: [],
+      terms: [],
       animating: false,
       animProgress: 0,
       lastAnimTime: 0,
@@ -1362,8 +1969,25 @@
     };
 
     /* ==========================================================================
-       2. 25-SECOND GAME PLAY CLOCK ENGINE
+       2. GAME MODE SCOREBUG, 25s CLOCK (RED AT <=7s) & PENALTY ENGINE
        ========================================================================== */
+    const gameState = {
+      ruleSet: '5v5-ifaf', // '5v5-ifaf' | '7v7-league'
+      rushYards: 7,
+      usScore: 0,
+      oppScore: 0,
+      possession: 'us', // 'us' | 'opp'
+      periodIdx: 0,
+      periods: ['1H', '2H'],
+      maxTimeouts: 2,
+      usTO: 2,
+      oppTO: 2,
+      down: 1,
+      yardsToGo: 20,
+      scoreTarget: 'us',
+      collapsed: false
+    };
+
     const clockState = {
       seconds: 25,
       running: false,
@@ -1371,11 +1995,11 @@
     };
 
     function renderClockUI() {
-      const disp = document.getElementById('clock-display');
+      const disp = document.getElementById('sb-clock-display');
       if (!disp) return;
       disp.textContent = `${clockState.seconds}s`;
-      disp.classList.toggle('warn', clockState.seconds <= 10 && clockState.seconds > 5);
-      disp.classList.toggle('crit', clockState.seconds <= 5);
+      disp.classList.toggle('warn', clockState.seconds <= 12 && clockState.seconds > 7);
+      disp.classList.toggle('crit', clockState.seconds <= 7);
     }
 
     function stopClock() {
@@ -1410,6 +2034,109 @@
       renderClockUI();
     }
 
+    function ordinalDown(n) {
+      if (n === 1) return '1st';
+      if (n === 2) return '2nd';
+      if (n === 3) return '3rd';
+      return '4th';
+    }
+
+    function renderScorebugUI() {
+      document.getElementById('sb-score-us').textContent = gameState.usScore;
+      document.getElementById('sb-score-opp').textContent = gameState.oppScore;
+
+      const usEl = document.getElementById('sb-team-us');
+      const oppEl = document.getElementById('sb-team-opp');
+      usEl.classList.toggle('has-ball', gameState.possession === 'us');
+      oppEl.classList.toggle('has-ball', gameState.possession === 'opp');
+      document.getElementById('sb-ball-us').style.display = gameState.possession === 'us' ? 'inline' : 'none';
+      document.getElementById('sb-ball-opp').style.display = gameState.possession === 'opp' ? 'inline' : 'none';
+
+      document.getElementById('sb-btn-period').textContent = gameState.periods[gameState.periodIdx] || '1H';
+      const activeTO = gameState.possession === 'us' ? gameState.usTO : gameState.oppTO;
+      const dots = '●'.repeat(activeTO) + '○'.repeat(Math.max(0, gameState.maxTimeouts - activeTO));
+      document.getElementById('sb-btn-to').textContent = `TO: ${dots}`;
+
+      const ytgLabel = gameState.yardsToGo <= 0 ? 'Goal' : gameState.yardsToGo;
+      document.getElementById('sb-btn-down').textContent = `${ordinalDown(gameState.down)} & ${ytgLabel}`;
+
+      const bar = document.getElementById('broadcast-scorebug');
+      bar.classList.toggle('collapsed', gameState.collapsed);
+      document.getElementById('sb-btn-collapse').textContent = gameState.collapsed ? '▴' : '▾';
+      renderClockUI();
+    }
+
+    function applyPenaltyAction(action) {
+      const unitPerYd = 1.6;
+      if (action === 'reset') {
+        state.losYUnit = 82;
+        gameState.yardsToGo = gameState.ruleSet === '5v5-ifaf' ? 20 : 15;
+        gameState.down = 1;
+      } else if (action === 'replay') {
+        resetClock();
+        showToast('Down replayed • 25s clock reset');
+      } else if (action === 'lod') {
+        gameState.down = gameState.down >= 4 ? 1 : gameState.down + 1;
+      } else if (action === 'auto1st') {
+        gameState.down = 1;
+        gameState.yardsToGo = gameState.ruleSet === '5v5-ifaf' ? 20 : 15;
+        state.losYUnit = Math.max(58, state.losYUnit - 8);
+      } else if (action === 'half') {
+        const halfYds = Math.max(1, Math.round(gameState.yardsToGo / 2));
+        gameState.yardsToGo = Math.max(1, gameState.yardsToGo - halfYds);
+        state.losYUnit = Math.max(24, state.losYUnit - halfYds * unitPerYd);
+      } else {
+        const yds = parseInt(action, 10);
+        if (!isNaN(yds)) {
+          // Negative yds = offensive penalty (move ball back -> LOS moves down/higher Y, more yards to go)
+          // Positive yds = defensive penalty (move ball forward -> LOS moves up/lower Y, fewer yards to go)
+          gameState.yardsToGo = Math.max(1, gameState.yardsToGo - yds);
+          state.losYUnit = Math.max(26, Math.min(98, state.losYUnit - yds * unitPerYd));
+        }
+      }
+      renderScorebugUI();
+      renderField();
+    }
+
+    function applyGameSetup(ruleSet, startPoss) {
+      gameState.ruleSet = ruleSet;
+      state.gameConfigured = true;
+      if (ruleSet === '5v5-ifaf') {
+        state.format = '5v5';
+        gameState.rushYards = 7;
+        gameState.periods = ['1H', '2H'];
+        gameState.maxTimeouts = 2;
+        gameState.yardsToGo = 20;
+      } else {
+        state.format = '7v7';
+        gameState.rushYards = 5;
+        gameState.periods = ['Q1', 'Q2', 'Q3', 'Q4'];
+        gameState.maxTimeouts = 3;
+        gameState.yardsToGo = 15;
+      }
+      gameState.periodIdx = 0;
+      gameState.usTO = gameState.maxTimeouts;
+      gameState.oppTO = gameState.maxTimeouts;
+      gameState.down = 1;
+      gameState.possession = startPoss;
+      state.side = startPoss === 'us' ? 'offense' : 'defense';
+      state.losYUnit = 82;
+      state.mode = 'draw'; // Game mode defaults to quick Annotate
+      resetClock();
+      closeModal('game-setup-modal');
+
+      // Load first starred Call Sheet play matching format & side if available
+      const matching = state.savedPlays.find((p) => p.favorite && p.format === state.format && p.side === state.side);
+      if (matching) loadPlayObject(matching);
+      else applyFormation(0);
+
+      renderScorebugUI();
+      renderGameCallSheet();
+      updateUI();
+      resizeCanvas();
+      showToast(I18N[state.lang].toastGameMode);
+    }
+
     /* ==========================================================================
        3. ZOOM & PAN ENGINE (True Focal-Point Pinch-to-Zoom + 2-Finger Pan)
        ========================================================================== */
@@ -1436,9 +2163,7 @@
     function applyZoomTransform() {
       stage.style.transform = `translate(${zoomState.translateX}px, ${zoomState.translateY}px) scale(${zoomState.scale})`;
       const label = document.getElementById('zoom-level-text');
-      if (label) {
-        label.textContent = `${Math.round(zoomState.scale * 100)}%`;
-      }
+      if (label) label.textContent = `${Math.round(zoomState.scale * 100)}%`;
     }
 
     function adjustZoom(delta, focalClientX = null, focalClientY = null) {
@@ -1468,20 +2193,15 @@
     }
 
     function getTouchDistance(t1, t2) {
-      const dx = t2.clientX - t1.clientX;
-      const dy = t2.clientY - t1.clientY;
-      return Math.hypot(dx, dy);
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
     }
 
     function getTouchMidpoint(t1, t2) {
-      return {
-        x: (t1.clientX + t2.clientX) / 2,
-        y: (t1.clientY + t2.clientY) / 2
-      };
+      return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
     }
 
     /* ==========================================================================
-       4. CANVAS SIZING (Landscape Fit-Width + Portrait Fit) & COORDINATES
+       4. CANVAS SIZING & COORDINATE CONVERSION
        ========================================================================== */
     function isSidelineOrientation() {
       return state.fieldType === 'football-s2s' || state.fieldType === 'soccer-s2s';
@@ -1491,7 +2211,7 @@
       const rect = viewport.getBoundingClientRect();
       const pad = 12;
       const availW = Math.max(240, rect.width - pad);
-      const availH = Math.max(240, rect.height - pad);
+      const availH = Math.max(220, rect.height - pad);
       const isLandscape = availW > availH;
 
       const aspect = isSidelineOrientation() ? (116 / 100) : (100 / 120);
@@ -1502,7 +2222,7 @@
         width = availW;
         height = width / aspect;
         if (height > availH) {
-          zoomState.translateY = Math.max(-((height - availH) * 0.35), -80);
+          zoomState.translateY = Math.max(-((height - availH) * 0.32), -75);
           applyZoomTransform();
         }
       } else if (height > availH) {
@@ -1524,19 +2244,13 @@
       const rect = canvas.getBoundingClientRect();
       const x = ((clientX - rect.left) / rect.width) * 100;
       const y = ((clientY - rect.top) / rect.height) * 120;
-      return {
-        x: Math.max(3, Math.min(97, x)),
-        y: Math.max(3, Math.min(117, y))
-      };
+      return { x: Math.max(3, Math.min(97, x)), y: Math.max(3, Math.min(117, y)) };
     }
 
     function toCanvasPx(fx, fy) {
       const w = parseFloat(canvas.style.width) || canvas.width;
       const h = parseFloat(canvas.style.height) || canvas.height;
-      return {
-        x: (fx / 100) * w,
-        y: (fy / 120) * h
-      };
+      return { x: (fx / 100) * w, y: (fy / 120) * h };
     }
 
     /* ==========================================================================
@@ -1550,41 +2264,22 @@
       ctx.save();
       ctx.strokeStyle = subLine;
       ctx.lineWidth = 1.6;
-
       if (!isCrossField) {
         const midY = h * 0.5;
-        ctx.beginPath();
-        ctx.moveTo(0, midY);
-        ctx.lineTo(w, midY);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(w * 0.5, midY, Math.min(w, h) * 0.14, 0, Math.PI * 2);
-        ctx.stroke();
-
-        const penW = w * 0.58;
-        const penH = h * 0.16;
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+        ctx.beginPath(); ctx.arc(w * 0.5, midY, Math.min(w, h) * 0.14, 0, Math.PI * 2); ctx.stroke();
+        const penW = w * 0.58, penH = h * 0.16;
         ctx.strokeRect((w - penW) / 2, 0, penW, penH);
         ctx.strokeRect((w - penW * 0.45) / 2, 0, penW * 0.45, penH * 0.38);
-
         ctx.strokeRect((w - penW) / 2, h - penH, penW, penH);
         ctx.strokeRect((w - penW * 0.45) / 2, h - penH * 0.38, penW * 0.45, penH * 0.38);
       } else {
         const midX = w * 0.5;
-        ctx.beginPath();
-        ctx.moveTo(midX, 0);
-        ctx.lineTo(midX, h);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(midX, h * 0.5, Math.min(w, h) * 0.15, 0, Math.PI * 2);
-        ctx.stroke();
-
-        const penW = w * 0.16;
-        const penH = h * 0.58;
+        ctx.beginPath(); ctx.moveTo(midX, 0); ctx.lineTo(midX, h); ctx.stroke();
+        ctx.beginPath(); ctx.arc(midX, h * 0.5, Math.min(w, h) * 0.15, 0, Math.PI * 2); ctx.stroke();
+        const penW = w * 0.16, penH = h * 0.58;
         ctx.strokeRect(0, (h - penH) / 2, penW, penH);
         ctx.strokeRect(0, (h - penH * 0.45) / 2, penW * 0.38, penH * 0.45);
-
         ctx.strokeRect(w - penW, (h - penH) / 2, penW, penH);
         ctx.strokeRect(w - penW * 0.38, (h - penH * 0.45) / 2, penW * 0.38, penH * 0.45);
       }
@@ -1610,7 +2305,6 @@
       ctx.fillStyle = fieldBg;
       ctx.fillRect(0, 0, w, h);
 
-      // Endzones (Top y=0..16, Bottom y=104..120)
       const ezTop = (16 / 120) * h;
       const ezBot = (104 / 120) * h;
 
@@ -1618,7 +2312,7 @@
       ctx.fillRect(0, 0, w, ezTop);
       ctx.fillRect(0, ezBot, w, h - ezBot);
 
-      // 5-Yard No-Run Zones (5 units below goal line y=16..23 and 5 units before gain line y=50..57)
+      // 5-Yard No-Run Zones
       const nrGoalBottom = (23 / 120) * h;
       const fdY = (50 / 120) * h;
       const nrMidBottom = (57 / 120) * h;
@@ -1631,7 +2325,7 @@
         drawSoccerUnderlay(w, h, subLine, isCrossField);
       } else if (!isCrossField) {
         ctx.lineWidth = 1.2;
-        for (let fy = 16; fy <= 104; fy += 8.8) {
+for (let fy = 16; fy <= 104; fy += 8.8) {
           const py = (fy / 120) * h;
           ctx.strokeStyle = subLine;
           ctx.beginPath();
@@ -1671,7 +2365,7 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Subtle No-Run Zone boundary lines & micro-labels
+      // No-Run Zone boundary lines & micro-labels
       ctx.save();
       ctx.strokeStyle = rushColor;
       ctx.globalAlpha = 0.45;
@@ -1683,7 +2377,6 @@
       ctx.moveTo(0, nrMidBottom);
       ctx.lineTo(w, nrMidBottom);
       ctx.stroke();
-
       ctx.fillStyle = rushColor;
       ctx.font = '700 9px sans-serif';
       ctx.textAlign = 'right';
@@ -1711,11 +2404,12 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 7-Yard Defensive Rush Line (7 yards / ~12 units above LOS y=82 -> y=70)
-      const rushY = (70 / 120) * h;
+      // Defensive Rush Line (7-yd for 5v5, 5-yd for 7v7 League)
+      const rushOffsetUnits = gameState.rushYards === 5 ? 8.5 : 12;
+      const rushY = ((state.losYUnit - rushOffsetUnits) / 120) * h;
       ctx.save();
       ctx.strokeStyle = rushColor;
-      ctx.globalAlpha = 0.7;
+      ctx.globalAlpha = 0.72;
       ctx.lineWidth = 1.6;
       ctx.setLineDash([5, 5]);
       ctx.beginPath();
@@ -1725,11 +2419,11 @@
       ctx.fillStyle = rushColor;
       ctx.font = '800 9px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('7-YD RUSH LINE', 6, rushY - 6);
+      ctx.fillText(`${gameState.rushYards}-YD RUSH LINE`, 6, rushY - 6);
       ctx.restore();
 
-      // Line of Scrimmage (LOS at y = 82)
-      const losY = (82 / 120) * h;
+      // Dynamic Line of Scrimmage (LOS)
+      const losY = (state.losYUnit / 120) * h;
       ctx.strokeStyle = losColor;
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -1758,7 +2452,6 @@
         const pColor = player.color || state.activeColor;
         let routeStartCoord = { x: player.x, y: player.y };
 
-        // 1. Pre-Snap Motion Path (Dashed)
         if (player.motion && player.motion.length > 0) {
           const mStart = toCanvasPx(player.x, player.y);
           ctx.save();
@@ -1780,7 +2473,6 @@
           const mEndPx = toCanvasPx(lastMotion.x, lastMotion.y);
           const mPrevPx = toCanvasPx(prevMotion.x, prevMotion.y);
 
-          // Small pre-snap shift node + arrowhead if no post-snap route follows
           ctx.beginPath();
           ctx.arc(mEndPx.x, mEndPx.y, 4, 0, Math.PI * 2);
           ctx.fillStyle = pColor;
@@ -1788,18 +2480,15 @@
           if (!player.route || player.route.length === 0) {
             drawArrowHead(mPrevPx.x, mPrevPx.y, mEndPx.x, mEndPx.y, pColor);
           }
-
           routeStartCoord = lastMotion;
         }
 
-        // 2. Post-Snap Route Path (Solid)
         if (player.route && player.route.length > 0) {
           const start = toCanvasPx(routeStartCoord.x, routeStartCoord.y);
           ctx.strokeStyle = pColor;
           ctx.lineWidth = 3.2;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-
           ctx.beginPath();
           ctx.moveTo(start.x, start.y);
           player.route.forEach((pt) => {
@@ -1821,6 +2510,14 @@
       state.players.forEach((player) => {
         const pos = getAnimatedPlayerPos(player, state.animating ? state.animProgress : 0);
         const px = toCanvasPx(pos.x, pos.y);
+
+        if (state.sessionMode === 'practice' && state.selectedPlayerId === player.id) {
+          ctx.beginPath();
+          ctx.arc(px.x, px.y, radius + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
 
         ctx.beginPath();
         ctx.arc(px.x, px.y + 2, radius, 0, Math.PI * 2);
@@ -1857,10 +2554,10 @@
     }
 
     /* ==========================================================================
-       6. INTERACTION HANDLING (Move / Motion / Route / Annotate + Focal Pinch)
+       6. INTERACTION HANDLING (Move / Motion / Route / Annotate + Route Tree)
        ========================================================================== */
     let activePlayer = null;
-    let dragMode = null; // 'move-player' | 'draw-motion' | 'draw-route' | 'annotate'
+    let dragMode = null;
     let pointerStartCoord = null;
     let hasMovedSignificant = false;
     let currentStroke = null;
@@ -1871,10 +2568,7 @@
         annotations: JSON.parse(JSON.stringify(state.annotations))
       };
       const serialized = JSON.stringify(snapshot);
-      if (state.undoStack.length > 0) {
-        const topSerialized = JSON.stringify(state.undoStack[state.undoStack.length - 1]);
-        if (topSerialized === serialized) return;
-      }
+      if (state.undoStack.length > 0 && JSON.stringify(state.undoStack[state.undoStack.length - 1]) === serialized) return;
       state.undoStack.push(snapshot);
       if (state.undoStack.length > 25) state.undoStack.shift();
     }
@@ -1883,11 +2577,23 @@
       const hitRadius = 5.8;
       for (let i = state.players.length - 1; i >= 0; i--) {
         const p = state.players[i];
-        if (Math.hypot(p.x - fx, p.y - fy) <= hitRadius) {
-          return p;
-        }
+        if (Math.hypot(p.x - fx, p.y - fy) <= hitRadius) return p;
       }
       return null;
+    }
+
+    function openRouteTreeForPlayer(player) {
+      if (!player || state.sessionMode !== 'practice') return;
+      state.selectedPlayerId = player.id;
+      document.getElementById('route-tree-player-label').textContent = `Route Tree (${player.label}):`;
+      document.getElementById('route-tree-bar').classList.add('visible');
+      renderField();
+    }
+
+    function closeRouteTree() {
+      state.selectedPlayerId = null;
+      document.getElementById('route-tree-bar').classList.remove('visible');
+      renderField();
     }
 
     function handleSinglePointerStart(clientX, clientY) {
@@ -1896,7 +2602,7 @@
       pointerStartCoord = coord;
       hasMovedSignificant = false;
 
-      if (state.mode === 'draw') {
+      if (state.mode === 'draw' || state.sessionMode === 'game') {
         pushUndoSnapshot();
         dragMode = 'annotate';
         currentStroke = { color: state.activeColor, points: [coord] };
@@ -1936,7 +2642,6 @@
       }
 
       if (!activePlayer) return;
-
       const distFromStart = Math.hypot(coord.x - pointerStartCoord.x, coord.y - pointerStartCoord.y);
       if (!hasMovedSignificant && distFromStart > 1.5) {
         hasMovedSignificant = true;
@@ -1975,12 +2680,11 @@
 
     function handleSinglePointerEnd() {
       if (activePlayer && !hasMovedSignificant) {
-        if (dragMode === 'draw-motion' && activePlayer.motion && activePlayer.motion.length > 0) {
+        if (dragMode === 'draw-motion' && activePlayer.motion.length > 0) {
           activePlayer.motion = [];
           renderField();
-        } else if (dragMode === 'draw-route' && activePlayer.route && activePlayer.route.length > 0) {
-          activePlayer.route = [];
-          renderField();
+        } else if (dragMode === 'draw-route') {
+          openRouteTreeForPlayer(activePlayer);
         }
       }
       activePlayer = null;
@@ -1988,47 +2692,28 @@
       currentStroke = null;
     }
 
-    /* Mouse Listeners */
-    canvas.addEventListener('mousedown', (e) => {
-      if (e.button !== 0) return;
-      handleSinglePointerStart(e.clientX, e.clientY);
-    });
+    /* Mouse & Touch Listeners */
+    canvas.addEventListener('mousedown', (e) => { if (e.button === 0) handleSinglePointerStart(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', (e) => { if (dragMode) handleSinglePointerMove(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { if (dragMode) handleSinglePointerEnd(); });
 
-    window.addEventListener('mousemove', (e) => {
-      if (!dragMode) return;
-      handleSinglePointerMove(e.clientX, e.clientY);
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (dragMode) handleSinglePointerEnd();
-    });
-
-    /* Mouse Wheel Zoom */
     viewport.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.12 : -0.12;
-      adjustZoom(delta, e.clientX, e.clientY);
+      adjustZoom(e.deltaY < 0 ? 0.12 : -0.12, e.clientX, e.clientY);
     }, { passive: false });
 
-    /* Touch Listeners (1-Finger Play/Draw + 2-Finger True Focal-Point Pinch & Pan) */
     viewport.addEventListener('touchstart', (e) => {
       e.preventDefault();
       if (e.touches.length === 2) {
-        activePlayer = null;
-        dragMode = null;
-        currentStroke = null;
-
+        activePlayer = null; dragMode = null; currentStroke = null;
         zoomState.isPinching = true;
         zoomState.initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
         zoomState.initialScale = zoomState.scale;
         const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
-        zoomState.initialMidX = mid.x;
-        zoomState.initialMidY = mid.y;
-        zoomState.initialTranslateX = zoomState.translateX;
-        zoomState.initialTranslateY = zoomState.translateY;
+        zoomState.initialMidX = mid.x; zoomState.initialMidY = mid.y;
+        zoomState.initialTranslateX = zoomState.translateX; zoomState.initialTranslateY = zoomState.translateY;
       } else if (e.touches.length === 1 && !zoomState.isPinching) {
-        const t = e.touches[0];
-        handleSinglePointerStart(t.clientX, t.clientY);
+        handleSinglePointerStart(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: false });
 
@@ -2037,88 +2722,52 @@
       if (e.touches.length === 2 && zoomState.isPinching) {
         const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
         const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
-
-        const scaleFactor = currentDist / (zoomState.initialPinchDist || 1);
-        const newScale = Math.min(
-          zoomState.maxScale,
-          Math.max(zoomState.minScale, zoomState.initialScale * scaleFactor)
-        );
-
+        const newScale = Math.min(zoomState.maxScale, Math.max(zoomState.minScale, zoomState.initialScale * (currentDist / (zoomState.initialPinchDist || 1))));
         const rect = viewport.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-
-        const initFocalX = zoomState.initialMidX - centerX;
-        const initFocalY = zoomState.initialMidY - centerY;
-        const currFocalX = mid.x - centerX;
-        const currFocalY = mid.y - centerY;
+        const centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2;
         const ratio = newScale / zoomState.initialScale;
-
         zoomState.scale = newScale;
-        zoomState.translateX = currFocalX - (initFocalX - zoomState.initialTranslateX) * ratio;
-        zoomState.translateY = currFocalY - (initFocalY - zoomState.initialTranslateY) * ratio;
+        zoomState.translateX = (mid.x - centerX) - ((zoomState.initialMidX - centerX) - zoomState.initialTranslateX) * ratio;
+        zoomState.translateY = (mid.y - centerY) - ((zoomState.initialMidY - centerY) - zoomState.initialTranslateY) * ratio;
         applyZoomTransform();
       } else if (e.touches.length === 1 && !zoomState.isPinching) {
-        const t = e.touches[0];
-        handleSinglePointerMove(t.clientX, t.clientY);
+        handleSinglePointerMove(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: false });
 
     viewport.addEventListener('touchend', (e) => {
-      if (zoomState.isPinching && e.touches.length < 2) {
-        zoomState.isPinching = false;
-      }
-      if (e.touches.length === 0) {
-        handleSinglePointerEnd();
-      }
+      if (zoomState.isPinching && e.touches.length < 2) zoomState.isPinching = false;
+      if (e.touches.length === 0) handleSinglePointerEnd();
     });
 
     /* ==========================================================================
-       7. ANIMATION ENGINE (Supports Pre-Snap Motion + Post-Snap Routes)
+       7. ANIMATION ENGINE
        ========================================================================== */
     function getAnimatedPlayerPos(player, progress) {
-      const motionPts = player.motion || [];
-      const routePts = player.route || [];
-      const pts = [{ x: player.x, y: player.y }, ...motionPts, ...routePts];
-
-      if (pts.length <= 1 || progress <= 0) {
-        return { x: player.x, y: player.y };
-      }
-
+      const pts = [{ x: player.x, y: player.y }, ...(player.motion || []), ...(player.route || [])];
+      if (pts.length <= 1 || progress <= 0) return { x: player.x, y: player.y };
       let totalLen = 0;
       const segLens = [];
-
       for (let i = 0; i < pts.length - 1; i++) {
         const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
-        segLens.push(d);
-        totalLen += d;
+        segLens.push(d); totalLen += d;
       }
-
       if (totalLen === 0) return { x: player.x, y: player.y };
       const targetDist = totalLen * Math.min(1, progress);
       let accum = 0;
-
       for (let i = 0; i < segLens.length; i++) {
         if (accum + segLens[i] >= targetDist) {
           const segT = segLens[i] === 0 ? 0 : (targetDist - accum) / segLens[i];
-          return {
-            x: pts[i].x + (pts[i + 1].x - pts[i].x) * segT,
-            y: pts[i].y + (pts[i + 1].y - pts[i].y) * segT
-          };
+          return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * segT, y: pts[i].y + (pts[i + 1].y - pts[i].y) * segT };
         }
         accum += segLens[i];
       }
-
       return pts[pts.length - 1];
     }
 
     function startAnimation() {
       const hasPaths = state.players.some((p) => (p.route && p.route.length > 0) || (p.motion && p.motion.length > 0));
-      if (!hasPaths) {
-        showToast(I18N[state.lang].toastNoRoutes);
-        return;
-      }
-
+      if (!hasPaths) { showToast(I18N[state.lang].toastNoRoutes); return; }
       state.animating = true;
       state.animProgress = 0;
       state.lastAnimTime = performance.now();
@@ -2129,20 +2778,15 @@
         const dt = (now - state.lastAnimTime) / 1000;
         state.lastAnimTime = now;
         state.animProgress += dt / 2.4;
-
         if (state.animProgress >= 1) {
           state.animProgress = 1;
           renderField();
-          setTimeout(() => {
-            if (state.animating) stopAnimation();
-          }, 500);
+          setTimeout(() => { if (state.animating) stopAnimation(); }, 500);
           return;
         }
-
         renderField();
         state.animFrameId = requestAnimationFrame(step);
       }
-
       state.animFrameId = requestAnimationFrame(step);
     }
 
@@ -2155,22 +2799,132 @@
     }
 
     /* ==========================================================================
-       8. PLAYBOOK, CALL SHEET, SITUATIONAL TAGS & JSON BACKUP
+       8. ROUTE TREE GENERATOR & TERMINOLOGY PLAY COMPOSER
+       ========================================================================== */
+    function buildRoutePoints(startX, startY, routeType) {
+      const clampX = (v) => Math.max(5, Math.min(95, v));
+      const clampY = (v) => Math.max(18, Math.min(112, v));
+      const inDir = startX < 50 ? 1 : -1;  // Break toward middle of field
+      const outDir = -inDir;               // Break toward nearest sideline
+
+      switch (routeType) {
+        case 'hitch': return [{ x: startX, y: clampY(startY - 11) }, { x: clampX(startX + inDir * 3), y: clampY(startY - 9) }];
+        case 'flat': return [{ x: startX, y: clampY(startY - 4) }, { x: clampX(startX + outDir * 14), y: clampY(startY - 6) }];
+        case 'slant': return [{ x: startX, y: clampY(startY - 6) }, { x: clampX(startX + inDir * 18), y: clampY(startY - 16) }];
+        case 'out': return [{ x: startX, y: clampY(startY - 14) }, { x: clampX(startX + outDir * 14), y: clampY(startY - 14) }];
+        case 'dig': return [{ x: startX, y: clampY(startY - 18) }, { x: clampX(startX + inDir * 22), y: clampY(startY - 18) }];
+        case 'comeback': return [{ x: startX, y: clampY(startY - 22) }, { x: clampX(startX + outDir * 7), y: clampY(startY - 17) }];
+        case 'curl': return [{ x: startX, y: clampY(startY - 18) }, { x: clampX(startX + inDir * 5), y: clampY(startY - 14) }];
+        case 'corner': return [{ x: startX, y: clampY(startY - 16) }, { x: clampX(startX + outDir * 16), y: clampY(startY - 32) }];
+        case 'post': return [{ x: startX, y: clampY(startY - 16) }, { x: clampX(startX + inDir * 18), y: clampY(startY - 34) }];
+        case 'go': return [{ x: startX, y: clampY(startY - 38) }];
+        case 'mesh': return [{ x: startX, y: clampY(startY - 8) }, { x: clampX(startX + inDir * 44), y: clampY(startY - 8) }];
+        case 'wheel': return [{ x: clampX(startX + outDir * 10), y: clampY(startY - 2) }, { x: clampX(startX + outDir * 14), y: clampY(startY - 32) }];
+        default: return [];
+      }
+    }
+
+    function applyRouteTreeToSelected(routeType) {
+      const player = state.players.find((p) => p.id === state.selectedPlayerId);
+      if (!player) return;
+      pushUndoSnapshot();
+      if (routeType === 'clear') {
+        player.route = [];
+      } else {
+        const origin = (player.motion && player.motion.length > 0) ? player.motion[player.motion.length - 1] : { x: player.x, y: player.y };
+        player.route = buildRoutePoints(origin.x, origin.y, routeType);
+      }
+      renderField();
+    }
+
+    function openComposerModal() {
+      const sel = document.getElementById('comp-formation');
+      sel.innerHTML = '';
+      const list = BASE_FORMATIONS[state.format].offense;
+      list.forEach((f, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = f.name;
+        sel.appendChild(opt);
+      });
+      updateComposerPreview();
+      openModal('composer-modal');
+    }
+
+    function updateComposerPreview() {
+      const formIdx = parseInt(document.getElementById('comp-formation').value, 10) || 0;
+      const formName = (BASE_FORMATIONS[state.format].offense[formIdx] || BASE_FORMATIONS[state.format].offense[0]).name;
+      const mot = document.getElementById('comp-motion').value;
+      const conc = document.getElementById('comp-concept').value;
+      const preview = mot === 'none' ? `${formName} ${conc}` : `${formName} ${mot} ${conc}`;
+      document.getElementById('comp-preview-name').textContent = preview;
+    }
+
+    function buildComposedPlay() {
+      const formIdx = parseInt(document.getElementById('comp-formation').value, 10) || 0;
+      const mot = document.getElementById('comp-motion').value;
+      const conc = document.getElementById('comp-concept').value;
+      const sit = document.getElementById('comp-situation').value;
+
+      stopAnimation();
+      state.side = 'offense';
+      const chosen = BASE_FORMATIONS[state.format].offense[formIdx] || BASE_FORMATIONS[state.format].offense[0];
+      const players = JSON.parse(JSON.stringify(chosen.players)).map((p) => ({ ...p, motion: [], route: [] }));
+
+      // Apply optional pre-snap motion
+      const byId = (id) => players.find((p) => p.id === id);
+      if (mot === 'Yaz' && byId('Y')) byId('Y').motion = [{ x: Math.max(20, byId('Y').x - 28), y: byId('Y').y + 1 }];
+      if (mot === 'Yux' && byId('Y')) byId('Y').motion = [{ x: Math.min(80, byId('Y').x + 28), y: byId('Y').y + 1 }];
+      if (mot === 'Czar' && byId('Z')) byId('Z').motion = [{ x: 52, y: 88 }];
+      if (mot === 'Krux' && byId('X')) byId('X').motion = [{ x: 48, y: 88 }];
+
+      // Apply concept route tree assignments
+      const conceptMap = {
+        'Quick Mesh': { X: 'mesh', Y: 'mesh', Z: 'corner', H: 'corner', C: 'curl', RB: 'flat', A: 'go' },
+        'Eagles Flood': { X: 'dig', H: 'corner', Y: 'out', Z: 'go', C: 'flat', RB: 'flat', A: 'go' },
+        'Smash': { X: 'hitch', Z: 'hitch', H: 'corner', Y: 'corner', C: 'dig', RB: 'flat', A: 'post' },
+        'Slant-Flat': { X: 'slant', Z: 'slant', H: 'flat', Y: 'flat', C: 'hitch', RB: 'wheel', A: 'go' },
+        'Four Verts': { X: 'go', Z: 'go', H: 'go', Y: 'go', C: 'curl', RB: 'flat', A: 'post' },
+        'All Hitches': { X: 'hitch', Z: 'hitch', H: 'hitch', Y: 'hitch', C: 'flat', RB: 'flat', A: 'hitch' }
+      };
+      const map = conceptMap[conc] || conceptMap['Quick Mesh'];
+
+      players.forEach((p) => {
+        if (p.id === 'QB') { p.route = [{ x: p.x, y: p.y + 4 }]; return; }
+        const rType = map[p.id];
+        if (rType) {
+          const origin = p.motion.length > 0 ? p.motion[p.motion.length - 1] : { x: p.x, y: p.y };
+          p.route = buildRoutePoints(origin.x, origin.y, rType);
+        }
+      });
+
+      state.players = players;
+      state.annotations = [];
+      state.playSituation = sit;
+      state.playName = mot === 'none' ? `${chosen.name} ${conc}` : `${chosen.name} ${mot} ${conc}`;
+      closeModal('composer-modal');
+      updateUI();
+      renderField();
+      showToast(I18N[state.lang].toastComposed);
+    }
+
+    /* ==========================================================================
+       9. PLAYBOOK, CALL SHEET, QUICK STAR, TERMS, ADVISOR & JSON BACKUP
        ========================================================================== */
     function loadPlayObject(playObj) {
       stopAnimation();
+      closeRouteTree();
       state.playName = playObj.name;
       state.playSituation = playObj.situation || 'Base';
       state.format = playObj.format || state.format;
       state.side = playObj.side || state.side;
       state.players = JSON.parse(JSON.stringify(playObj.players || [])).map((p) => ({
-        ...p,
-        motion: p.motion || [],
-        route: p.route || []
+        ...p, motion: p.motion || [], route: p.route || []
       }));
       state.annotations = JSON.parse(JSON.stringify(playObj.annotations || []));
       state.undoStack = [];
       updateUI();
+      renderGameCallSheet();
       renderField();
     }
 
@@ -2179,12 +2933,11 @@
       const chosen = list[idx];
       if (!chosen) return;
       pushUndoSnapshot();
+      closeRouteTree();
       state.playName = chosen.name;
       state.playSituation = 'Base';
       state.players = JSON.parse(JSON.stringify(chosen.players)).map((p) => ({
-        ...p,
-        motion: p.motion || [],
-        route: p.route || []
+        ...p, motion: p.motion || [], route: p.route || []
       }));
       state.annotations = [];
       closeModal('formations-modal');
@@ -2192,15 +2945,45 @@
       renderField();
     }
 
+    function toggleQuickStar() {
+      const name = (state.playName || 'Custom Play').trim();
+      const idx = state.savedPlays.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+      if (idx >= 0) {
+        state.savedPlays[idx].favorite = !state.savedPlays[idx].favorite;
+        state.savedPlays[idx].players = JSON.parse(JSON.stringify(state.players));
+        state.savedPlays[idx].annotations = JSON.parse(JSON.stringify(state.annotations));
+        persistSavedPlays();
+        updateUI();
+        renderGameCallSheet();
+        showToast(state.savedPlays[idx].favorite ? I18N[state.lang].toastStarred : I18N[state.lang].toastUnstarred);
+      } else {
+        const entry = {
+          id: 'play-' + Date.now(),
+          name,
+          format: state.format,
+          side: state.side,
+          situation: state.playSituation || 'Base',
+          favorite: true,
+          players: JSON.parse(JSON.stringify(state.players)),
+          annotations: JSON.parse(JSON.stringify(state.annotations))
+        };
+        state.savedPlays.unshift(entry);
+        persistSavedPlays();
+        updateUI();
+        renderGameCallSheet();
+        showToast(I18N[state.lang].toastStarred);
+      }
+    }
+
     function createNewCustomPlay(name, format, side, situation) {
       stopAnimation();
+      closeRouteTree();
       state.format = format;
       state.side = side;
       state.playSituation = situation || 'Base';
       const baseList = BASE_FORMATIONS[format][side];
-      const basePlayers = JSON.parse(JSON.stringify(baseList[0].players)).map((p) => ({ ...p, motion: [], route: [] }));
+      state.players = JSON.parse(JSON.stringify(baseList[0].players)).map((p) => ({ ...p, motion: [], route: [] }));
       state.playName = (name || `${format} Custom ${side.toUpperCase()}`).trim();
-      state.players = basePlayers;
       state.annotations = [];
       state.undoStack = [];
       state.mode = 'route';
@@ -2214,22 +2997,10 @@
       pushUndoSnapshot();
       state.players.forEach((p) => {
         p.x = 100 - p.x;
-        if (p.motion) {
-          p.motion.forEach((pt) => {
-            pt.x = 100 - pt.x;
-          });
-        }
-        if (p.route) {
-          p.route.forEach((pt) => {
-            pt.x = 100 - pt.x;
-          });
-        }
+        if (p.motion) p.motion.forEach((pt) => { pt.x = 100 - pt.x; });
+        if (p.route) p.route.forEach((pt) => { pt.x = 100 - pt.x; });
       });
-      state.annotations.forEach((stroke) => {
-        stroke.points.forEach((pt) => {
-          pt.x = 100 - pt.x;
-        });
-      });
+      state.annotations.forEach((s) => s.points.forEach((pt) => { pt.x = 100 - pt.x; }));
       renderField();
       showToast(I18N[state.lang].toastFlipped);
     }
@@ -2244,54 +3015,49 @@
 
     function clearRoutesAndDrawings() {
       pushUndoSnapshot();
-      state.players.forEach((p) => {
-        p.motion = [];
-        p.route = [];
-      });
-      state.annotations = [];
+      if (state.sessionMode === 'game') {
+        state.annotations = [];
+      } else {
+        state.players.forEach((p) => { p.motion = []; p.route = []; });
+        state.annotations = [];
+      }
       renderField();
       showToast(I18N[state.lang].toastCleared);
     }
 
     function loadPersistentData() {
       let existing = [];
+      let existingTerms = [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('flag_playmaker_pro_v4');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('flag_playmaker_pro_v5');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.savedPlays)) {
-            existing = parsed.savedPlays;
-          }
-          if (typeof parsed.dockSides === 'boolean') {
-            state.dockSides = parsed.dockSides;
-          }
+          if (Array.isArray(parsed.savedPlays)) existing = parsed.savedPlays;
+          if (Array.isArray(parsed.terms)) existingTerms = parsed.terms;
+          if (typeof parsed.dockSides === 'boolean') state.dockSides = parsed.dockSides;
         }
-      } catch (err) {
-        console.warn('Could not read localStorage:', err);
-      }
+      } catch (err) { console.warn('Could not read localStorage:', err); }
 
       if (existing.length === 0) {
         state.savedPlays = JSON.parse(JSON.stringify(STARTER_PLAYS));
       } else {
         const existingIds = new Set(existing.map((p) => p.id));
-        const missingStarters = STARTER_PLAYS.filter((sp) => !existingIds.has(sp.id));
-        state.savedPlays = [...existing, ...JSON.parse(JSON.stringify(missingStarters))].map((p) => ({
-          ...p,
-          situation: p.situation || 'Base',
-          favorite: Boolean(p.favorite)
+        const missing = STARTER_PLAYS.filter((sp) => !existingIds.has(sp.id));
+        state.savedPlays = [...existing, ...JSON.parse(JSON.stringify(missing))].map((p) => ({
+          ...p, situation: p.situation || 'Base', favorite: Boolean(p.favorite)
         }));
       }
+      state.terms = existingTerms.length > 0 ? existingTerms : JSON.parse(JSON.stringify(DEFAULT_TERMS));
     }
 
     function persistSavedPlays() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           savedPlays: state.savedPlays,
+          terms: state.terms,
           dockSides: state.dockSides
         }));
-      } catch (err) {
-        console.warn('Could not save to localStorage:', err);
-      }
+      } catch (err) { console.warn('Could not save to localStorage:', err); }
     }
 
     function saveCurrentPlayToPlaybook(customName, situationVal) {
@@ -2305,33 +3071,23 @@
 
       const newEntry = {
         id: existingIdx >= 0 ? state.savedPlays[existingIdx].id : ('play-' + Date.now()),
-        name,
-        format: state.format,
-        side: state.side,
-        situation,
-        favorite: preserveFav,
+        name, format: state.format, side: state.side, situation, favorite: preserveFav,
         players: JSON.parse(JSON.stringify(state.players)),
         annotations: JSON.parse(JSON.stringify(state.annotations))
       };
 
-      if (existingIdx >= 0) {
-        state.savedPlays[existingIdx] = newEntry;
-      } else {
-        state.savedPlays.unshift(newEntry);
-      }
+      if (existingIdx >= 0) state.savedPlays[existingIdx] = newEntry;
+      else state.savedPlays.unshift(newEntry);
 
       persistSavedPlays();
       updateUI();
       renderPlaybookModal();
+      renderGameCallSheet();
       showToast(I18N[state.lang].toastSaved);
     }
 
     function exportPlaybookJSON() {
-      const payload = {
-        app: 'Flag Playmaker Pro',
-        exportedAt: new Date().toISOString(),
-        savedPlays: state.savedPlays
-      };
+      const payload = { app: 'Flag Playmaker Pro', exportedAt: new Date().toISOString(), savedPlays: state.savedPlays, terms: state.terms };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2351,55 +3107,75 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           const incoming = Array.isArray(parsed) ? parsed : parsed.savedPlays;
-          if (!Array.isArray(incoming) || incoming.length === 0) {
-            showToast(I18N[state.lang].toastImportErr);
-            return;
+          if (Array.isArray(incoming) && incoming.length > 0) {
+            const byName = new Map(state.savedPlays.map((p) => [p.name.toLowerCase(), p]));
+            incoming.forEach((item) => {
+              if (item && item.name && Array.isArray(item.players)) {
+                byName.set(item.name.toLowerCase(), { ...item, id: item.id || ('play-' + Date.now() + Math.random()), situation: item.situation || 'Base', favorite: Boolean(item.favorite) });
+              }
+            });
+            state.savedPlays = Array.from(byName.values());
           }
-          const byName = new Map(state.savedPlays.map((p) => [p.name.toLowerCase(), p]));
-          incoming.forEach((item) => {
-            if (item && item.name && Array.isArray(item.players)) {
-              byName.set(item.name.toLowerCase(), {
-                ...item,
-                id: item.id || ('play-' + Date.now() + Math.random()),
-                situation: item.situation || 'Base',
-                favorite: Boolean(item.favorite)
-              });
-            }
-          });
-          state.savedPlays = Array.from(byName.values());
+          if (Array.isArray(parsed.terms) && parsed.terms.length > 0) {
+            const tMap = new Map(state.terms.map((t) => [t.term.toLowerCase(), t]));
+            parsed.terms.forEach((t) => { if (t && t.term) tMap.set(t.term.toLowerCase(), t); });
+            state.terms = Array.from(tMap.values());
+          }
           persistSavedPlays();
           renderPlaybookModal();
+          renderGameCallSheet();
           showToast(I18N[state.lang].toastImported);
-        } catch (err) {
-          showToast(I18N[state.lang].toastImportErr);
-        }
+        } catch (err) { showToast(I18N[state.lang].toastImportErr); }
       };
       reader.readAsText(file);
     }
 
     /* ==========================================================================
-       9. MODALS & UI UPDATES
+       10. MODALS, GAME CALL SHEET, TERMS, ADVISOR & UI UPDATES
        ========================================================================== */
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('open');
-    }
+    function openModal(id) { const el = document.getElementById(id); if (el) el.classList.add('open'); }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('open'); }
 
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
+    function renderGameCallSheet() {
+      const container = document.getElementById('game-callsheet-plays');
+      if (!container) return;
+      container.innerHTML = '';
+
+      document.querySelectorAll('#game-sit-filters .filter-pill').forEach((pill) => {
+        pill.classList.toggle('active', pill.dataset.gsit === state.gameCallSheetFilter);
+      });
+
+      const plays = state.savedPlays.filter((p) => {
+        if (!p.favorite || p.format !== state.format || p.side !== state.side) return false;
+        if (state.gameCallSheetFilter === 'ALL') return true;
+        return (p.situation || 'Base') === state.gameCallSheetFilter;
+      });
+
+      if (plays.length === 0) {
+        const empty = document.createElement('span');
+        empty.style.cssText = 'font-size:12px;color:var(--text-muted);font-weight:700;';
+        empty.textContent = `No ★ starred ${state.format} ${state.side.toUpperCase()} plays here yet. Star plays in Practice Mode!`;
+        container.appendChild(empty);
+        return;
+      }
+
+      plays.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cs-play-btn ${state.playName === p.name ? 'active' : ''}`;
+        btn.textContent = p.name;
+        btn.addEventListener('click', () => loadPlayObject(p));
+        container.appendChild(btn);
+      });
     }
 
     function renderFormationsModal() {
       const t = I18N[state.lang];
       const sideLabel = state.side === 'offense' ? t.offense : t.defense;
       document.getElementById('formations-modal-title').textContent = `${state.format} ${sideLabel} ${t.formations}`;
-
       const grid = document.getElementById('formations-modal-grid');
       grid.innerHTML = '';
-      const group = BASE_FORMATIONS[state.format][state.side] || [];
-
-      group.forEach((f, idx) => {
+      (BASE_FORMATIONS[state.format][state.side] || []).forEach((f, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-primary';
@@ -2414,20 +3190,15 @@
       const t = I18N[state.lang];
       document.getElementById('playbook-modal-title').textContent = t.savedPlaybook;
       document.getElementById('new-play-heading').textContent = t.newPlayHeading;
-      const newInput = document.getElementById('new-play-name');
-      newInput.placeholder = t.newPlayPlaceholder;
-      newInput.value = '';
+      document.getElementById('new-play-name').placeholder = t.newPlayPlaceholder;
+      document.getElementById('new-play-name').value = '';
       document.getElementById('new-play-format').value = state.format;
       document.getElementById('new-play-side').value = state.side;
       document.getElementById('btn-create-new-play').textContent = t.createBtn;
-
-      const input = document.getElementById('play-name-input');
-      input.placeholder = t.enterPlayName;
-      input.value = state.playName;
+      document.getElementById('play-name-input').value = state.playName;
       document.getElementById('save-play-situation').value = state.playSituation || 'Base';
       document.getElementById('btn-confirm-save').textContent = t.saveCurrentBtn;
 
-      // Update filter pills
       document.querySelectorAll('#situation-filters .filter-pill').forEach((pill) => {
         pill.classList.toggle('active', pill.dataset.filter === state.playbookFilter);
       });
@@ -2435,51 +3206,45 @@
       const listEl = document.getElementById('playbook-list');
       listEl.innerHTML = '';
 
-      const filteredPlays = state.savedPlays.filter((play) => {
+      const filtered = state.savedPlays.filter((play) => {
         if (state.playbookFilter === 'ALL') return true;
         if (state.playbookFilter === 'FAV') return Boolean(play.favorite);
         return (play.situation || 'Base') === state.playbookFilter;
       });
 
-      filteredPlays.forEach((play) => {
+      filtered.forEach((play) => {
         const realIdx = state.savedPlays.indexOf(play);
         const row = document.createElement('div');
         row.className = 'play-item-row';
 
         const leftWrap = document.createElement('div');
-        leftWrap.style.display = 'flex';
-        leftWrap.style.alignItems = 'center';
-        leftWrap.style.gap = '8px';
+        leftWrap.style.cssText = 'display:flex;align-items:center;gap:8px;';
 
         const starBtn = document.createElement('button');
         starBtn.type = 'button';
         starBtn.className = `fav-btn ${play.favorite ? 'starred' : ''}`;
         starBtn.textContent = play.favorite ? '★' : '☆';
-        starBtn.title = 'Toggle Call Sheet Favorite';
         starBtn.addEventListener('click', () => {
           play.favorite = !play.favorite;
           persistSavedPlays();
           renderPlaybookModal();
+          renderGameCallSheet();
+          updateUI();
         });
 
         const info = document.createElement('div');
         info.innerHTML = `<strong>${play.name}</strong><div style="font-size:11px;color:var(--text-muted);">${play.format} • ${play.side.toUpperCase()} • <span style="font-weight:800;color:var(--accent);">${play.situation || 'Base'}</span></div>`;
-
         leftWrap.appendChild(starBtn);
         leftWrap.appendChild(info);
 
         const actions = document.createElement('div');
-        actions.style.display = 'flex';
-        actions.style.gap = '6px';
+        actions.style.cssText = 'display:flex;gap:6px;';
 
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
         loadBtn.className = 'btn btn-primary';
         loadBtn.textContent = t.load;
-        loadBtn.addEventListener('click', () => {
-          loadPlayObject(play);
-          closeModal('playbook-modal');
-        });
+        loadBtn.addEventListener('click', () => { loadPlayObject(play); closeModal('playbook-modal'); });
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -2489,6 +3254,7 @@
           if (realIdx >= 0) state.savedPlays.splice(realIdx, 1);
           persistSavedPlays();
           renderPlaybookModal();
+          renderGameCallSheet();
         });
 
         actions.appendChild(loadBtn);
@@ -2499,40 +3265,103 @@
       });
     }
 
+    function renderTermsModal() {
+      document.querySelectorAll('#terms-filters .filter-pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.tfilter === state.termsFilter);
+      });
+      const list = document.getElementById('terms-list');
+      list.innerHTML = '';
+
+      state.terms.filter((t) => state.termsFilter === 'ALL' || t.side === state.termsFilter).forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'term-item-row';
+        row.innerHTML = `
+          <div style="display:flex;width:100%;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;color:var(--accent);">${item.term}</strong>
+            <span class="sit-chip" style="background:${item.side === 'offense' ? 'var(--accent)' : 'var(--danger)'};">${item.side.toUpperCase()}</span>
+          </div>
+          <div style="font-size:12.5px;"><strong>Meaning:</strong> ${item.def}</div>
+          <div style="font-size:12px;color:var(--text-muted);"><strong>Intent:</strong> ${item.intent}</div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function renderAdvisorModal() {
+      const sideKb = ADVISOR_KB[state.side];
+      const looks = Object.keys(sideKb);
+      if (!state.advisorLook || !sideKb[state.advisorLook]) state.advisorLook = looks[0];
+
+      document.getElementById('advisor-context-line').textContent =
+        `Active Context: ${state.format} • ${state.side.toUpperCase()} • ${state.sessionMode.toUpperCase()} MODE`;
+
+      const pillsEl = document.getElementById('advisor-look-pills');
+      pillsEl.innerHTML = '';
+      looks.forEach((look) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `filter-pill ${state.advisorLook === look ? 'active' : ''}`;
+        b.textContent = look;
+        b.addEventListener('click', () => { state.advisorLook = look; renderAdvisorModal(); });
+        pillsEl.appendChild(b);
+      });
+
+      const entry = sideKb[state.advisorLook];
+      document.getElementById('advisor-cue-output').innerHTML = `<strong>Coaching Cue (${state.advisorLook}):</strong><br>${entry.cue}`;
+
+      const recsEl = document.getElementById('advisor-recs-list');
+      recsEl.innerHTML = '';
+      const matches = state.savedPlays.filter((p) => {
+        if (p.format !== state.format || p.side !== state.side) return false;
+        const hay = `${p.name} ${p.situation || ''}`.toLowerCase();
+        return entry.keywords.some((kw) => hay.includes(kw));
+      });
+
+      const listToShow = matches.length > 0 ? matches : state.savedPlays.filter((p) => p.format === state.format && p.side === state.side).slice(0, 3);
+      listToShow.forEach((p) => {
+        const row = document.createElement('div');
+        row.className = 'play-item-row';
+        row.innerHTML = `<div><strong>${p.favorite ? '★ ' : ''}${p.name}</strong><div style="font-size:11px;color:var(--text-muted);">${p.situation || 'Base'}</div></div>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-primary';
+        btn.textContent = 'Load';
+        btn.addEventListener('click', () => { loadPlayObject(p); closeModal('advisor-modal'); });
+        row.appendChild(btn);
+        recsEl.appendChild(row);
+      });
+    }
+
     function updateUI() {
       const t = I18N[state.lang];
       const shell = document.getElementById('app-container');
       shell.classList.toggle('dock-sides', state.dockSides);
       shell.classList.toggle('bars-hidden', state.barsHidden);
+      shell.classList.toggle('mode-game', state.sessionMode === 'game');
+      shell.classList.toggle('mode-practice', state.sessionMode === 'practice');
 
-      const btnPrac = document.getElementById('btn-session-practice');
-      const btnGame = document.getElementById('btn-session-game');
-      btnPrac.textContent = t.practice;
-      btnGame.textContent = t.game;
-      btnPrac.classList.toggle('active', state.sessionMode === 'practice');
-      btnGame.classList.toggle('active', state.sessionMode === 'game');
-
-      const clockPill = document.getElementById('game-clock-pill');
-      clockPill.classList.toggle('visible', state.sessionMode === 'game');
+      document.getElementById('btn-session-practice').textContent = t.practice;
+      document.getElementById('btn-session-game').textContent = t.game;
+      document.getElementById('btn-session-practice').classList.toggle('active', state.sessionMode === 'practice');
+      document.getElementById('btn-session-game').classList.toggle('active', state.sessionMode === 'game');
 
       document.getElementById('btn-dock-toggle').textContent = state.dockSides ? t.dockTopBot : t.dockSides;
       document.getElementById('btn-hide-bars').textContent = t.hideBars;
       document.getElementById('btn-restore-bars').textContent = t.showBars;
 
-      const btn5v5 = document.getElementById('btn-format-5v5');
-      const btn7v7 = document.getElementById('btn-format-7v7');
-      btn5v5.classList.toggle('active', state.format === '5v5');
-      btn7v7.classList.toggle('active', state.format === '7v7');
+      document.getElementById('btn-format-5v5').classList.toggle('active', state.format === '5v5');
+      document.getElementById('btn-format-7v7').classList.toggle('active', state.format === '7v7');
 
-      const btnOff = document.getElementById('btn-side-off');
-      const btnDef = document.getElementById('btn-side-def');
-      btnOff.textContent = t.offense;
-      btnDef.textContent = t.defense;
-      btnOff.classList.toggle('active', state.side === 'offense');
-      btnDef.classList.toggle('active', state.side === 'defense');
+      document.getElementById('btn-side-off').textContent = t.offense;
+      document.getElementById('btn-side-def').textContent = t.defense;
+      document.getElementById('btn-side-off').classList.toggle('active', state.side === 'offense');
+      document.getElementById('btn-side-def').classList.toggle('active', state.side === 'defense');
 
       document.getElementById('btn-formations').textContent = t.formations;
+      document.getElementById('btn-composer').textContent = t.composer;
       document.getElementById('btn-playbook').textContent = t.playbook;
+      document.getElementById('btn-terms').textContent = t.terms;
+      document.getElementById('btn-advisor').textContent = t.advisor;
 
       const fieldSel = document.getElementById('select-field-type');
       if (fieldSel && fieldSel.options.length >= 4) {
@@ -2543,22 +3372,25 @@
         fieldSel.value = state.fieldType;
       }
 
+      // Quick Star button state
+      const savedMatch = state.savedPlays.find((p) => p.name.toLowerCase() === (state.playName || '').toLowerCase());
+      const starEl = document.getElementById('btn-quick-star');
+      const isFav = Boolean(savedMatch && savedMatch.favorite);
+      starEl.textContent = isFav ? '★' : '☆';
+      starEl.classList.toggle('starred', isFav);
+
       document.getElementById('current-play-sit').textContent = state.playSituation || 'BASE';
       document.getElementById('current-play-name').textContent = state.playName;
       document.getElementById('btn-lang').textContent = state.lang.toUpperCase();
 
-      const btnMove = document.getElementById('btn-mode-move');
-      const btnMotion = document.getElementById('btn-mode-motion');
-      const btnRoute = document.getElementById('btn-mode-route');
-      const btnDraw = document.getElementById('btn-mode-draw');
-      btnMove.textContent = t.moveMode;
-      btnMotion.textContent = t.motionMode;
-      btnRoute.textContent = t.routeMode;
-      btnDraw.textContent = t.annotate;
-      btnMove.classList.toggle('active', state.mode === 'move');
-      btnMotion.classList.toggle('active', state.mode === 'motion');
-      btnRoute.classList.toggle('active', state.mode === 'route');
-      btnDraw.classList.toggle('active', state.mode === 'draw');
+      document.getElementById('btn-mode-move').textContent = t.moveMode;
+      document.getElementById('btn-mode-motion').textContent = t.motionMode;
+      document.getElementById('btn-mode-route').textContent = t.routeMode;
+      document.getElementById('btn-mode-draw').textContent = t.annotate;
+      document.getElementById('btn-mode-move').classList.toggle('active', state.mode === 'move');
+      document.getElementById('btn-mode-motion').classList.toggle('active', state.mode === 'motion');
+      document.getElementById('btn-mode-route').classList.toggle('active', state.mode === 'route');
+      document.getElementById('btn-mode-draw').classList.toggle('active', state.mode === 'draw');
 
       document.getElementById('btn-animate').textContent = state.animating ? t.stop : t.animate;
       document.getElementById('btn-flip').textContent = t.flip;
@@ -2573,30 +3405,28 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.style.display = 'none';
-      }, 2400);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
     }
 
     /* ==========================================================================
-       10. INITIAL BOOT & EVENT LISTENER REGISTRATION
+       11. INITIAL BOOT & EVENT LISTENER REGISTRATION
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then((regs) => {
-          regs.forEach((r) => r.update());
-        }).catch(() => {});
+        navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.update())).catch(() => {});
       }
 
       loadPersistentData();
       loadPlayObject(STARTER_PLAYS[0]);
-      renderClockUI();
+      renderScorebugUI();
       resizeCanvas();
 
-      // Practice vs Game Mode Toggle
+      // Practice vs Game Mode
       document.getElementById('btn-session-practice').addEventListener('click', () => {
         if (state.sessionMode === 'practice') return;
         state.sessionMode = 'practice';
+        state.losYUnit = 82;
+        state.mode = 'route';
         stopClock();
         updateUI();
         resizeCanvas();
@@ -2606,158 +3436,251 @@
       document.getElementById('btn-session-game').addEventListener('click', () => {
         if (state.sessionMode === 'game') return;
         state.sessionMode = 'game';
-        resetClock();
-        updateUI();
-        resizeCanvas();
-        showToast(I18N[state.lang].toastGameMode);
+        closeRouteTree();
+        if (!state.gameConfigured) {
+          document.getElementById('setup-ruleset').value = state.format === '5v5' ? '5v5-ifaf' : '7v7-league';
+          openModal('game-setup-modal');
+        } else {
+          state.mode = 'draw';
+          renderScorebugUI();
+          renderGameCallSheet();
+          updateUI();
+          resizeCanvas();
+          showToast(I18N[state.lang].toastGameMode);
+        }
       });
 
-      // 25-Second Play Clock Controls
-      document.getElementById('clock-display').addEventListener('click', toggleClock);
-      document.getElementById('btn-clock-reset').addEventListener('click', resetClock);
+      // Quick Game Setup Modal
+      document.getElementById('btn-close-game-setup').addEventListener('click', () => {
+        closeModal('game-setup-modal');
+        if (!state.gameConfigured) {
+          state.sessionMode = 'practice';
+          updateUI();
+        }
+      });
+      document.getElementById('btn-start-game-confirm').addEventListener('click', () => {
+        applyGameSetup(
+          document.getElementById('setup-ruleset').value,
+          document.getElementById('setup-possession').value
+        );
+      });
 
-      // Top-bar Zoom Controls
+      // Broadcast Scorebug Controls
+      document.getElementById('sb-team-us').addEventListener('click', () => {
+        gameState.scoreTarget = 'us';
+        document.getElementById('sb-score-target-label').textContent = 'US SCORE:';
+        document.getElementById('sb-penalty-drawer').classList.remove('open');
+        document.getElementById('sb-score-drawer').classList.toggle('open');
+      });
+      document.getElementById('sb-team-opp').addEventListener('click', () => {
+        gameState.scoreTarget = 'opp';
+        document.getElementById('sb-score-target-label').textContent = 'OPP SCORE:';
+        document.getElementById('sb-penalty-drawer').classList.remove('open');
+        document.getElementById('sb-score-drawer').classList.toggle('open');
+      });
+      document.querySelectorAll('#sb-score-drawer .sb-mini-btn[data-pts]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const pts = parseInt(b.dataset.pts, 10);
+          if (gameState.scoreTarget === 'us') gameState.usScore = Math.max(0, gameState.usScore + pts);
+          else gameState.oppScore = Math.max(0, gameState.oppScore + pts);
+          renderScorebugUI();
+        });
+      });
+      document.getElementById('btn-close-score-drawer').addEventListener('click', () => {
+        document.getElementById('sb-score-drawer').classList.remove('open');
+      });
+
+      document.getElementById('sb-btn-poss').addEventListener('click', () => {
+        gameState.possession = gameState.possession === 'us' ? 'opp' : 'us';
+        state.side = gameState.possession === 'us' ? 'offense' : 'defense';
+        gameState.down = 1;
+        state.losYUnit = 82;
+        resetClock();
+        const match = state.savedPlays.find((p) => p.favorite && p.format === state.format && p.side === state.side);
+        if (match) loadPlayObject(match); else applyFormation(0);
+        renderScorebugUI();
+      });
+
+      document.getElementById('sb-btn-period').addEventListener('click', () => {
+        gameState.periodIdx = (gameState.periodIdx + 1) % gameState.periods.length;
+        renderScorebugUI();
+      });
+
+      document.getElementById('sb-btn-to').addEventListener('click', () => {
+        if (gameState.possession === 'us') {
+          gameState.usTO = gameState.usTO > 0 ? gameState.usTO - 1 : gameState.maxTimeouts;
+        } else {
+          gameState.oppTO = gameState.oppTO > 0 ? gameState.oppTO - 1 : gameState.maxTimeouts;
+        }
+        renderScorebugUI();
+      });
+
+      document.getElementById('sb-btn-down').addEventListener('click', () => {
+        gameState.down = gameState.down >= 4 ? 1 : gameState.down + 1;
+        renderScorebugUI();
+      });
+
+      document.getElementById('sb-btn-pen').addEventListener('click', () => {
+        document.getElementById('sb-score-drawer').classList.remove('open');
+        document.getElementById('sb-penalty-drawer').classList.toggle('open');
+      });
+      document.querySelectorAll('#sb-penalty-drawer .sb-mini-btn[data-pen]').forEach((b) => {
+        b.addEventListener('click', () => applyPenaltyAction(b.dataset.pen));
+      });
+      document.getElementById('btn-close-pen-drawer').addEventListener('click', () => {
+        document.getElementById('sb-penalty-drawer').classList.remove('open');
+      });
+
+      document.getElementById('sb-clock-display').addEventListener('click', toggleClock);
+      document.getElementById('sb-clock-reset').addEventListener('click', resetClock);
+      document.getElementById('sb-btn-setup').addEventListener('click', () => openModal('game-setup-modal'));
+      document.getElementById('sb-btn-collapse').addEventListener('click', () => {
+        gameState.collapsed = !gameState.collapsed;
+        document.getElementById('sb-score-drawer').classList.remove('open');
+        document.getElementById('sb-penalty-drawer').classList.remove('open');
+        renderScorebugUI();
+      });
+
+      // Game Call Sheet Situation Filter Pills
+      document.querySelectorAll('#game-sit-filters .filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.gameCallSheetFilter = pill.dataset.gsit;
+          renderGameCallSheet();
+        });
+      });
+
+      // Practice Route Tree Bar
+      document.querySelectorAll('#route-tree-bar .route-chip[data-route]').forEach((btn) => {
+        btn.addEventListener('click', () => applyRouteTreeToSelected(btn.dataset.route));
+      });
+      document.getElementById('btn-close-route-tree').addEventListener('click', closeRouteTree);
+
+      // Practice Quick Star
+      document.getElementById('btn-quick-star').addEventListener('click', toggleQuickStar);
+
+      // Zoom, Docking & Hide/Show Bars
       document.getElementById('btn-zoom-out').addEventListener('click', () => adjustZoom(-0.15));
       document.getElementById('btn-zoom-reset').addEventListener('click', () => resetZoom(true));
       document.getElementById('btn-zoom-in').addEventListener('click', () => adjustZoom(0.15));
-
-      // Toolbar Docking & Hide/Show Bars
       document.getElementById('btn-dock-toggle').addEventListener('click', () => {
         state.dockSides = !state.dockSides;
         persistSavedPlays();
         updateUI();
         resizeCanvas();
       });
+      document.getElementById('btn-hide-bars').addEventListener('click', () => { state.barsHidden = true; updateUI(); resizeCanvas(); });
+      document.getElementById('btn-restore-bars').addEventListener('click', () => { state.barsHidden = false; updateUI(); resizeCanvas(); });
 
-      document.getElementById('btn-hide-bars').addEventListener('click', () => {
-        state.barsHidden = true;
-        updateUI();
-        resizeCanvas();
-      });
-
-      document.getElementById('btn-restore-bars').addEventListener('click', () => {
-        state.barsHidden = false;
-        updateUI();
-        resizeCanvas();
-      });
-
-      // Separate Format Buttons (5v5 / 7v7)
+      // Format & Side Buttons
       document.getElementById('btn-format-5v5').addEventListener('click', () => {
         if (state.format === '5v5') return;
         state.format = '5v5';
+        gameState.rushYards = 7;
         applyFormation(0);
+        renderGameCallSheet();
       });
       document.getElementById('btn-format-7v7').addEventListener('click', () => {
         if (state.format === '7v7') return;
         state.format = '7v7';
+        gameState.rushYards = 5;
         applyFormation(0);
+        renderGameCallSheet();
       });
-
-      // Separate Side Buttons (Offense / Defense)
       document.getElementById('btn-side-off').addEventListener('click', () => {
         if (state.side === 'offense') return;
         state.side = 'offense';
         applyFormation(0);
+        renderGameCallSheet();
       });
       document.getElementById('btn-side-def').addEventListener('click', () => {
         if (state.side === 'defense') return;
         state.side = 'defense';
         applyFormation(0);
+        renderGameCallSheet();
       });
 
-      // Field Type & Orientation Selector
       document.getElementById('select-field-type').addEventListener('change', (e) => {
         state.fieldType = e.target.value;
         resetZoom(false);
         resizeCanvas();
       });
 
-      // Formations Modal
-      document.getElementById('btn-formations').addEventListener('click', () => {
-        renderFormationsModal();
-        openModal('formations-modal');
-      });
+      // Formations, Composer, Playbook, Terms & Advisor Modals
+      document.getElementById('btn-formations').addEventListener('click', () => { renderFormationsModal(); openModal('formations-modal'); });
       document.getElementById('btn-close-formations').addEventListener('click', () => closeModal('formations-modal'));
-      document.getElementById('formations-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'formations-modal') closeModal('formations-modal');
-      });
+      document.getElementById('formations-modal').addEventListener('click', (e) => { if (e.target.id === 'formations-modal') closeModal('formations-modal'); });
 
-      // Playbook, Call Sheet & Create New Play Modal
-      document.getElementById('btn-playbook').addEventListener('click', () => {
-        if (state.sessionMode === 'game' && state.playbookFilter === 'ALL') {
-          state.playbookFilter = 'FAV';
-        }
-        renderPlaybookModal();
-        openModal('playbook-modal');
+      document.getElementById('btn-composer').addEventListener('click', openComposerModal);
+      document.getElementById('btn-close-composer').addEventListener('click', () => closeModal('composer-modal'));
+      document.getElementById('composer-modal').addEventListener('click', (e) => { if (e.target.id === 'composer-modal') closeModal('composer-modal'); });
+      ['comp-formation', 'comp-motion', 'comp-concept'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', updateComposerPreview);
       });
+      document.getElementById('btn-build-composed-play').addEventListener('click', buildComposedPlay);
+
+      document.getElementById('btn-playbook').addEventListener('click', () => { renderPlaybookModal(); openModal('playbook-modal'); });
       document.getElementById('btn-close-playbook').addEventListener('click', () => closeModal('playbook-modal'));
-      document.getElementById('playbook-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'playbook-modal') closeModal('playbook-modal');
-      });
+      document.getElementById('playbook-modal').addEventListener('click', (e) => { if (e.target.id === 'playbook-modal') closeModal('playbook-modal'); });
       document.getElementById('btn-create-new-play').addEventListener('click', () => {
-        const nameVal = document.getElementById('new-play-name').value;
-        const fmtVal = document.getElementById('new-play-format').value;
-        const sideVal = document.getElementById('new-play-side').value;
-        const sitVal = document.getElementById('new-play-situation').value;
-        createNewCustomPlay(nameVal, fmtVal, sideVal, sitVal);
+        createNewCustomPlay(
+          document.getElementById('new-play-name').value,
+          document.getElementById('new-play-format').value,
+          document.getElementById('new-play-side').value,
+          document.getElementById('new-play-situation').value
+        );
       });
       document.getElementById('btn-confirm-save').addEventListener('click', () => {
-        const val = document.getElementById('play-name-input').value;
-        const sitVal = document.getElementById('save-play-situation').value;
-        saveCurrentPlayToPlaybook(val, sitVal);
+        saveCurrentPlayToPlaybook(document.getElementById('play-name-input').value, document.getElementById('save-play-situation').value);
+      });
+      document.querySelectorAll('#situation-filters .filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => { state.playbookFilter = pill.dataset.filter; renderPlaybookModal(); });
       });
 
-      // Situation & Call Sheet Filter Pills
-      document.querySelectorAll('#situation-filters .filter-pill').forEach((pill) => {
-        pill.addEventListener('click', () => {
-          state.playbookFilter = pill.dataset.filter;
-          renderPlaybookModal();
-        });
+      document.getElementById('btn-terms').addEventListener('click', () => { renderTermsModal(); openModal('terms-modal'); });
+      document.getElementById('btn-close-terms').addEventListener('click', () => closeModal('terms-modal'));
+      document.getElementById('terms-modal').addEventListener('click', (e) => { if (e.target.id === 'terms-modal') closeModal('terms-modal'); });
+      document.querySelectorAll('#terms-filters .filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => { state.termsFilter = pill.dataset.tfilter; renderTermsModal(); });
       });
+      document.getElementById('btn-add-term').addEventListener('click', () => {
+        const term = document.getElementById('term-name-input').value.trim();
+        const side = document.getElementById('term-side-input').value;
+        const def = document.getElementById('term-def-input').value.trim();
+        const intent = document.getElementById('term-intent-input').value.trim();
+        if (!term || !def) return;
+        state.terms.unshift({ id: 't-' + Date.now(), term, side, def, intent: intent || 'Custom team concept' });
+        persistSavedPlays();
+        document.getElementById('term-name-input').value = '';
+        document.getElementById('term-def-input').value = '';
+        document.getElementById('term-intent-input').value = '';
+        renderTermsModal();
+      });
+
+      document.getElementById('btn-advisor').addEventListener('click', () => { renderAdvisorModal(); openModal('advisor-modal'); });
+      document.getElementById('btn-close-advisor').addEventListener('click', () => closeModal('advisor-modal'));
+      document.getElementById('advisor-modal').addEventListener('click', (e) => { if (e.target.id === 'advisor-modal') closeModal('advisor-modal'); });
 
       // JSON Export & Import
       document.getElementById('btn-export-json').addEventListener('click', exportPlaybookJSON);
-      document.getElementById('btn-import-json').addEventListener('click', () => {
-        document.getElementById('import-json-input').click();
-      });
-      document.getElementById('import-json-input').addEventListener('change', (e) => {
-        importPlaybookJSON(e.target.files[0]);
-        e.target.value = '';
-      });
+      document.getElementById('btn-import-json').addEventListener('click', () => document.getElementById('import-json-input').click());
+      document.getElementById('import-json-input').addEventListener('change', (e) => { importPlaybookJSON(e.target.files[0]); e.target.value = ''; });
 
-      // Theme & Language Toggles
+      // Theme, Language & Drawing Modes
       document.getElementById('btn-theme').addEventListener('click', () => {
         state.darkMode = !state.darkMode;
         document.body.classList.toggle('dark-mode', state.darkMode);
         renderField();
       });
-
       document.getElementById('btn-lang').addEventListener('click', () => {
         state.lang = state.lang === 'en' ? 'es' : 'en';
         updateUI();
         showToast(I18N[state.lang].hintDrag);
       });
 
-      // Explicit Mode & Color Swatches
-      document.getElementById('btn-mode-move').addEventListener('click', () => {
-        state.mode = 'move';
-        updateUI();
-      });
-
-      document.getElementById('btn-mode-motion').addEventListener('click', () => {
-        state.mode = 'motion';
-        updateUI();
-      });
-
-      document.getElementById('btn-mode-route').addEventListener('click', () => {
-        state.mode = 'route';
-        updateUI();
-      });
-
-      document.getElementById('btn-mode-draw').addEventListener('click', () => {
-        state.mode = 'draw';
-        updateUI();
-      });
+      document.getElementById('btn-mode-move').addEventListener('click', () => { state.mode = 'move'; closeRouteTree(); updateUI(); });
+      document.getElementById('btn-mode-motion').addEventListener('click', () => { state.mode = 'motion'; closeRouteTree(); updateUI(); });
+      document.getElementById('btn-mode-route').addEventListener('click', () => { state.mode = 'route'; updateUI(); });
+      document.getElementById('btn-mode-draw').addEventListener('click', () => { state.mode = 'draw'; closeRouteTree(); updateUI(); });
 
       document.querySelectorAll('#color-swatches .swatch').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2768,17 +3691,11 @@
       });
 
       // Bottom-bar Action Controls
-      document.getElementById('btn-animate').addEventListener('click', () => {
-        if (state.animating) stopAnimation();
-        else startAnimation();
-      });
+      document.getElementById('btn-animate').addEventListener('click', () => { if (state.animating) stopAnimation(); else startAnimation(); });
       document.getElementById('btn-flip').addEventListener('click', flipPlayHorizontally);
       document.getElementById('btn-undo').addEventListener('click', undoLastAction);
       document.getElementById('btn-clear').addEventListener('click', clearRoutesAndDrawings);
-      document.getElementById('btn-save').addEventListener('click', () => {
-        renderPlaybookModal();
-        openModal('playbook-modal');
-      });
+      document.getElementById('btn-save').addEventListener('click', () => { renderPlaybookModal(); openModal('playbook-modal'); });
 
       window.addEventListener('resize', resizeCanvas);
     });
