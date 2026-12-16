@@ -108,6 +108,29 @@
       flex-wrap: wrap;
     }
 
+    .segmented-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-bar);
+      border-radius: 9px;
+    }
+
+    .segmented-group .btn {
+      border: none;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background-color: transparent;
+    }
+
+    .segmented-group .btn.active {
+      background-color: var(--btn-active);
+      color: var(--btn-active-text);
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -273,7 +296,7 @@
       border: 1px solid var(--border-bar);
       border-radius: 14px;
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       max-height: 85vh;
       display: flex;
       flex-direction: column;
@@ -366,15 +389,25 @@
     <!-- TOP BAR -->
     <header class="toolbar">
       <div class="toolbar-group">
-        <button id="btn-format" class="btn" type="button">7v7</button>
-        <button id="btn-side" class="btn" type="button">OFF</button>
+        <!-- Separate Format Buttons -->
+        <div class="segmented-group" role="group" aria-label="Game Format">
+          <button id="btn-format-5v5" class="btn" type="button">5v5</button>
+          <button id="btn-format-7v7" class="btn active" type="button">7v7</button>
+        </div>
+
+        <!-- Separate Offense / Defense Buttons -->
+        <div class="segmented-group" role="group" aria-label="Side of Ball">
+          <button id="btn-side-off" class="btn active" type="button">OFF</button>
+          <button id="btn-side-def" class="btn" type="button">DEF</button>
+        </div>
+
         <button id="btn-formations" class="btn" type="button">Formations</button>
         <button id="btn-playbook" class="btn" type="button">Playbook</button>
         <div id="current-play-name" class="play-title-badge">7v7 Doubles Quick Mesh</div>
       </div>
 
       <div class="toolbar-group">
-        <!-- Zoom Controls (Wired cleanly via addEventListener) -->
+        <!-- Zoom Controls -->
         <div class="zoom-controls" aria-label="Zoom Controls">
           <button id="btn-zoom-out" type="button" title="Zoom Out">−</button>
           <span id="zoom-level-text" class="zoom-label">100%</span>
@@ -525,6 +558,94 @@
           { id: 'RB', label: 'RB', role: 'rb', x: 42, y: 94, color: '#0284c7', route: [{ x: 24, y: 90 }, { x: 14, y: 80 }] }
         ],
         annotations: []
+      },
+      {
+        id: 'starter-7v7-eagles',
+        name: '7v7 Trips Eagles (Flood)',
+        format: '7v7',
+        side: 'offense',
+        players: [
+          { id: 'C', label: 'C', role: 'center', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 75 }, { x: 40, y: 75 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 56, y: 95 }] },
+          { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [{ x: 14, y: 60 }, { x: 45, y: 52 }] },
+          { id: 'H', label: 'H', x: 64, y: 84, color: '#16a34a', route: [{ x: 64, y: 64 }, { x: 86, y: 54 }] },
+          { id: 'Y', label: 'Y', x: 76, y: 82, color: '#9333ea', route: [{ x: 76, y: 70 }, { x: 92, y: 70 }] },
+          { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', route: [{ x: 88, y: 44 }] },
+          { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [{ x: 66, y: 88 }, { x: 88, y: 80 }] }
+        ],
+        annotations: []
+      },
+      {
+        id: 'starter-7v7-rpo-screen',
+        name: '7v7 Bunch RPO Jet Fake Screen',
+        format: '7v7',
+        side: 'offense',
+        players: [
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 76 }, { x: 32, y: 78 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 46, y: 95 }] },
+          { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [{ x: 14, y: 48 }] },
+          { id: 'H', label: 'H', x: 68, y: 82, color: '#16a34a', route: [{ x: 54, y: 88 }, { x: 26, y: 86 }] },
+          { id: 'Y', label: 'Y', x: 74, y: 86, color: '#9333ea', route: [{ x: 74, y: 66 }, { x: 88, y: 56 }] },
+          { id: 'Z', label: 'Z', x: 80, y: 82, color: '#ea580c', route: [{ x: 80, y: 74 }, { x: 62, y: 74 }] },
+          { id: 'RB', label: 'RB', x: 58, y: 94, color: '#0284c7', route: [{ x: 38, y: 90 }, { x: 22, y: 84 }] }
+        ],
+        annotations: []
+      },
+      {
+        id: 'starter-5v5-mesh',
+        name: '5v5 Spread Quick Mesh',
+        format: '5v5',
+        side: 'offense',
+        players: [
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 64 }, { x: 40, y: 56 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 50, y: 96 }] },
+          { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', route: [{ x: 16, y: 73 }, { x: 68, y: 73 }] },
+          { id: 'Y', label: 'Y', x: 72, y: 84, color: '#16a34a', route: [{ x: 72, y: 75 }, { x: 28, y: 75 }] },
+          { id: 'Z', label: 'Z', x: 86, y: 82, color: '#ea580c', route: [{ x: 86, y: 52 }] }
+        ],
+        annotations: []
+      },
+      {
+        id: 'starter-5v5-rpo-jet',
+        name: '5v5 Right RPO Jet Fake & Screen',
+        format: '5v5',
+        side: 'offense',
+        players: [
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 76 }, { x: 26, y: 80 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 45, y: 95 }] },
+          { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [{ x: 18, y: 52 }] },
+          { id: 'Y', label: 'Y', x: 68, y: 84, color: '#16a34a', route: [{ x: 52, y: 88 }, { x: 24, y: 85 }] },
+          { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', route: [{ x: 84, y: 66 }, { x: 64, y: 60 }] }
+        ],
+        annotations: []
+      },
+      {
+        id: 'starter-5v5-trips-hitch',
+        name: '5v5 Trips Hitch & Seam',
+        format: '5v5',
+        side: 'offense',
+        players: [
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 72 }, { x: 32, y: 72 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 54, y: 95 }] },
+          { id: 'X', label: 'X', x: 64, y: 84, color: '#0284c7', route: [{ x: 64, y: 50 }] },
+          { id: 'Y', label: 'Y', x: 76, y: 82, color: '#16a34a', route: [{ x: 76, y: 68 }, { x: 88, y: 64 }] },
+          { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', route: [{ x: 88, y: 74 }, { x: 84, y: 76 }] }
+        ],
+        annotations: []
+      },
+      {
+        id: 'starter-5v5-bunch-option',
+        name: '5v5 Bunch Smash / Option',
+        format: '5v5',
+        side: 'offense',
+        players: [
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 70 }, { x: 68, y: 66 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 46, y: 95 }] },
+          { id: 'X', label: 'X', x: 22, y: 82, color: '#0284c7', route: [{ x: 22, y: 74 }, { x: 14, y: 76 }] },
+          { id: 'Y', label: 'Y', x: 28, y: 86, color: '#16a34a', route: [{ x: 28, y: 64 }, { x: 14, y: 50 }] },
+          { id: 'Z', label: 'Z', x: 34, y: 82, color: '#ea580c', route: [{ x: 34, y: 68 }, { x: 54, y: 68 }] }
+        ],
+        annotations: []
       }
     ];
 
@@ -532,13 +653,43 @@
       '5v5': {
         offense: [
           {
-            name: '5v5 Spread',
+            name: '5v5 Right',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [] },
+              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#16a34a', route: [] },
+              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', route: [] }
+            ]
+          },
+          {
+            name: '5v5 Left',
             players: [
               { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
               { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
               { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', route: [] },
+              { id: 'Y', label: 'Y', x: 32, y: 84, color: '#16a34a', route: [] },
+              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', route: [] }
+            ]
+          },
+          {
+            name: '5v5 Spread',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [] },
               { id: 'Y', label: 'Y', x: 72, y: 84, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 86, y: 82, color: '#ea580c', route: [] }
+              { id: 'Z', label: 'Z', x: 88, y: 82, color: '#ea580c', route: [] }
+            ]
+          },
+          {
+            name: '5v5 Tight / Tuff',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 34, y: 82, color: '#0284c7', route: [] },
+              { id: 'Y', label: 'Y', x: 64, y: 84, color: '#16a34a', route: [] },
+              { id: 'Z', label: 'Z', x: 76, y: 82, color: '#ea580c', route: [] }
             ]
           },
           {
@@ -552,6 +703,16 @@
             ]
           },
           {
+            name: '5v5 Trips Left',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 12, y: 84, color: '#0284c7', route: [] },
+              { id: 'Y', label: 'Y', x: 24, y: 82, color: '#16a34a', route: [] },
+              { id: 'Z', label: 'Z', x: 36, y: 84, color: '#ea580c', route: [] }
+            ]
+          },
+          {
             name: '5v5 Bunch Left',
             players: [
               { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
@@ -560,11 +721,71 @@
               { id: 'Y', label: 'Y', x: 28, y: 86, color: '#16a34a', route: [] },
               { id: 'Z', label: 'Z', x: 34, y: 82, color: '#ea580c', route: [] }
             ]
+          },
+          {
+            name: '5v5 Bundle',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 40, y: 85, color: '#0284c7', route: [] },
+              { id: 'Y', label: 'Y', x: 60, y: 85, color: '#16a34a', route: [] },
+              { id: 'Z', label: 'Z', x: 50, y: 98, color: '#ea580c', route: [] }
+            ]
+          },
+          {
+            name: '5v5 Yaz Motion',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [] },
+              { id: 'Y', label: 'Y', x: 66, y: 86, color: '#16a34a', route: [{ x: 36, y: 86 }] },
+              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', route: [] }
+            ]
+          },
+          {
+            name: '5v5 Yux Motion',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', route: [] },
+              { id: 'Y', label: 'Y', x: 34, y: 86, color: '#16a34a', route: [{ x: 64, y: 86 }] },
+              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', route: [] }
+            ]
+          },
+          {
+            name: '5v5 Czar Motion',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [] },
+              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#16a34a', route: [] },
+              { id: 'Z', label: 'Z', x: 86, y: 86, color: '#ea580c', route: [{ x: 58, y: 88 }] }
+            ]
+          },
+          {
+            name: '5v5 Krux Motion',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 14, y: 86, color: '#0284c7', route: [{ x: 42, y: 88 }] },
+              { id: 'Y', label: 'Y', x: 32, y: 84, color: '#16a34a', route: [] },
+              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', route: [] }
+            ]
           }
         ],
         defense: [
           {
-            name: '5v5 Cover 2 Zone',
+            name: '5v5 Cover 0 (Man)',
+            players: [
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
+              { id: 'CB1', label: 'CB', x: 18, y: 78, color: '#0284c7', route: [] },
+              { id: 'LB', label: 'LB', x: 50, y: 76, color: '#9333ea', route: [] },
+              { id: 'S', label: 'S', x: 68, y: 76, color: '#16a34a', route: [] },
+              { id: 'CB2', label: 'CB', x: 84, y: 78, color: '#0284c7', route: [] }
+            ]
+          },
+          {
+            name: '5v5 2 Double Hold',
             players: [
               { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
               { id: 'CB1', label: 'CB', x: 20, y: 74, color: '#0284c7', route: [] },
@@ -574,7 +795,27 @@
             ]
           },
           {
-            name: '5v5 Cover 3',
+            name: '5v5 2 Hold / Cut',
+            players: [
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
+              { id: 'CB1', label: 'CB', x: 20, y: 74, color: '#0284c7', route: [] },
+              { id: 'CB2', label: 'CB', x: 80, y: 78, color: '#0284c7', route: [] },
+              { id: 'S1', label: 'S', x: 32, y: 54, color: '#16a34a', route: [] },
+              { id: 'S2', label: 'S', x: 68, y: 52, color: '#16a34a', route: [] }
+            ]
+          },
+          {
+            name: '5v5 2 Double Cut',
+            players: [
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
+              { id: 'CB1', label: 'CB', x: 20, y: 78, color: '#0284c7', route: [] },
+              { id: 'CB2', label: 'CB', x: 80, y: 78, color: '#0284c7', route: [] },
+              { id: 'S1', label: 'S', x: 30, y: 52, color: '#16a34a', route: [] },
+              { id: 'S2', label: 'S', x: 70, y: 52, color: '#16a34a', route: [] }
+            ]
+          },
+          {
+            name: '5v5 31 (Cover 3 Shell)',
             players: [
               { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
               { id: 'LB', label: 'LB', x: 50, y: 74, color: '#9333ea', route: [] },
@@ -612,7 +853,43 @@
             ]
           },
           {
-            name: '7v7 Empty Spread',
+            name: '7v7 Bunch',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [] },
+              { id: 'H', label: 'H', x: 68, y: 82, color: '#16a34a', route: [] },
+              { id: 'Y', label: 'Y', x: 74, y: 86, color: '#9333ea', route: [] },
+              { id: 'Z', label: 'Z', x: 80, y: 82, color: '#ea580c', route: [] },
+              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [] }
+            ]
+          },
+          {
+            name: '7v7 Stack',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [] },
+              { id: 'H', label: 'H', x: 18, y: 87, color: '#16a34a', route: [] },
+              { id: 'Y', label: 'Y', x: 82, y: 87, color: '#9333ea', route: [] },
+              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', route: [] },
+              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [] }
+            ]
+          },
+          {
+            name: '7v7 Condensed',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 30, y: 82, color: '#0284c7', route: [] },
+              { id: 'H', label: 'H', x: 39, y: 84, color: '#16a34a', route: [] },
+              { id: 'Y', label: 'Y', x: 61, y: 84, color: '#9333ea', route: [] },
+              { id: 'Z', label: 'Z', x: 70, y: 82, color: '#ea580c', route: [] },
+              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [] }
+            ]
+          },
+          {
+            name: '7v7 Empty',
             players: [
               { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
               { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
@@ -622,9 +899,45 @@
               { id: 'Y', label: 'Y', x: 68, y: 84, color: '#9333ea', route: [] },
               { id: 'Z', label: 'Z', x: 86, y: 82, color: '#0284c7', route: [] }
             ]
+          },
+          {
+            name: '7v7 Quads',
+            players: [
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
+              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [] },
+              { id: 'A', label: 'A', x: 60, y: 84, color: '#16a34a', route: [] },
+              { id: 'H', label: 'H', x: 70, y: 82, color: '#ea580c', route: [] },
+              { id: 'Y', label: 'Y', x: 80, y: 84, color: '#9333ea', route: [] },
+              { id: 'Z', label: 'Z', x: 90, y: 82, color: '#0284c7', route: [] }
+            ]
           }
         ],
         defense: [
+          {
+            name: '7v7 Cover 0 (Man Blitz)',
+            players: [
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
+              { id: 'MLB', label: 'M', x: 50, y: 76, color: '#9333ea', route: [] },
+              { id: 'WLB', label: 'W', x: 32, y: 76, color: '#9333ea', route: [] },
+              { id: 'SLB', label: 'S', x: 68, y: 76, color: '#9333ea', route: [] },
+              { id: 'CB1', label: 'CB', x: 14, y: 78, color: '#0284c7', route: [] },
+              { id: 'FS', label: 'FS', x: 42, y: 68, color: '#16a34a', route: [] },
+              { id: 'CB2', label: 'CB', x: 86, y: 78, color: '#0284c7', route: [] }
+            ]
+          },
+          {
+            name: '7v7 Cover 2 Zone',
+            players: [
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
+              { id: 'MLB', label: 'M', x: 50, y: 72, color: '#9333ea', route: [] },
+              { id: 'WLB', label: 'W', x: 34, y: 74, color: '#9333ea', route: [] },
+              { id: 'SLB', label: 'S', x: 66, y: 74, color: '#9333ea', route: [] },
+              { id: 'CB1', label: 'CB', x: 16, y: 76, color: '#0284c7', route: [] },
+              { id: 'SS', label: 'SS', x: 30, y: 50, color: '#16a34a', route: [] },
+              { id: 'FS', label: 'FS', x: 70, y: 50, color: '#16a34a', route: [] }
+            ]
+          },
           {
             name: '7v7 Cover 3 Match',
             players: [
@@ -638,15 +951,39 @@
             ]
           },
           {
-            name: '7v7 Cover 2 Man',
+            name: '7v7 Stack / Hybrid Shell',
             players: [
               { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'LB1', label: 'LB', x: 40, y: 74, color: '#9333ea', route: [] },
-              { id: 'LB2', label: 'LB', x: 60, y: 74, color: '#9333ea', route: [] },
-              { id: 'CB1', label: 'CB', x: 16, y: 76, color: '#0284c7', route: [] },
-              { id: 'CB2', label: 'CB', x: 84, y: 76, color: '#0284c7', route: [] },
-              { id: 'SS', label: 'SS', x: 30, y: 50, color: '#16a34a', route: [] },
-              { id: 'FS', label: 'FS', x: 70, y: 50, color: '#16a34a', route: [] }
+              { id: 'MLB', label: 'M', x: 50, y: 74, color: '#9333ea', route: [] },
+              { id: 'WLB', label: 'W', x: 30, y: 74, color: '#9333ea', route: [] },
+              { id: 'SLB', label: 'S', x: 70, y: 74, color: '#9333ea', route: [] },
+              { id: 'CB1', label: 'CB', x: 16, y: 72, color: '#0284c7', route: [] },
+              { id: 'FS', label: 'FS', x: 50, y: 50, color: '#16a34a', route: [] },
+              { id: 'CB2', label: 'CB', x: 84, y: 60, color: '#0284c7', route: [] }
+            ]
+          },
+          {
+            name: '7v7 Trips Check (Solo/Poach)',
+            players: [
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
+              { id: 'CB1', label: 'CB', x: 14, y: 76, color: '#0284c7', route: [] },
+              { id: 'SS', label: 'SS', x: 38, y: 52, color: '#16a34a', route: [] },
+              { id: 'MLB', label: 'M', x: 60, y: 74, color: '#9333ea', route: [] },
+              { id: 'SLB', label: 'S', x: 74, y: 74, color: '#9333ea', route: [] },
+              { id: 'FS', label: 'FS', x: 74, y: 50, color: '#16a34a', route: [] },
+              { id: 'CB2', label: 'CB', x: 88, y: 74, color: '#0284c7', route: [] }
+            ]
+          },
+          {
+            name: '7v7 Empty / Quads Check',
+            players: [
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
+              { id: 'CB1', label: 'CB', x: 14, y: 76, color: '#0284c7', route: [] },
+              { id: 'WLB', label: 'W', x: 56, y: 74, color: '#9333ea', route: [] },
+              { id: 'MLB', label: 'M', x: 68, y: 74, color: '#9333ea', route: [] },
+              { id: 'SLB', label: 'S', x: 80, y: 74, color: '#9333ea', route: [] },
+              { id: 'FS', label: 'FS', x: 68, y: 48, color: '#16a34a', route: [] },
+              { id: 'CB2', label: 'CB', x: 90, y: 72, color: '#0284c7', route: [] }
             ]
           }
         ]
@@ -711,7 +1048,6 @@
       const cx = focalX !== null ? focalX - rect.left : rect.width / 2;
       const cy = focalY !== null ? focalY - rect.top : rect.height / 2;
 
-      // Zoom relative to focal point (screen center for buttons, pinch midpoint for touch)
       const stageRect = stage.getBoundingClientRect();
       const relX = cx - (stageRect.left - rect.left);
       const relY = cy - (stageRect.top - rect.top);
@@ -969,17 +1305,23 @@
        5. INTERACTION HANDLING (1-Finger Drag/Route/Draw + 2-Finger Pinch/Pan)
        ========================================================================== */
     let activePlayer = null;
-    let dragMode = null; // 'move-player' | 'draw-route' | 'annotate'
+    let dragMode = null; // 'move-player' | 'draw-route' | 'annotate' | 'pending-player'
     let pointerDownTime = 0;
     let pointerStartCoord = null;
     let hasMovedSignificant = false;
     let currentStroke = null;
 
     function pushUndoSnapshot() {
-      state.undoStack.push({
+      const snapshot = {
         players: JSON.parse(JSON.stringify(state.players)),
         annotations: JSON.parse(JSON.stringify(state.annotations))
-      });
+      };
+      const serialized = JSON.stringify(snapshot);
+      if (state.undoStack.length > 0) {
+        const topSerialized = JSON.stringify(state.undoStack[state.undoStack.length - 1]);
+        if (topSerialized === serialized) return;
+      }
+      state.undoStack.push(snapshot);
       if (state.undoStack.length > 25) state.undoStack.shift();
     }
 
@@ -1014,7 +1356,6 @@
       if (hit) {
         pushUndoSnapshot();
         activePlayer = hit;
-        // Quick tap-and-hold or dragging away draws a route; moving slowly repositions player
         dragMode = 'pending-player';
       } else {
         activePlayer = null;
@@ -1040,7 +1381,6 @@
         if (dist > 1.8) {
           hasMovedSignificant = true;
           const elapsed = performance.now() - pointerDownTime;
-          // If user drags quickly or holds >180ms before dragging, draw route; otherwise reposition player
           if (elapsed > 180 || activePlayer.route.length > 0) {
             dragMode = 'draw-route';
             activePlayer.color = state.activeColor;
@@ -1065,7 +1405,6 @@
     }
 
     function handleSinglePointerEnd() {
-      // Tap on a player without dragging toggles between route-ready or clears their route
       if (activePlayer && !hasMovedSignificant && dragMode === 'pending-player') {
         if (activePlayer.route.length > 0) {
           activePlayer.route = [];
@@ -1101,8 +1440,8 @@
 
     /* Touch Listeners (1-Finger Play/Draw + 2-Finger Pinch-to-Zoom & Pan) */
     viewport.addEventListener('touchstart', (e) => {
+      e.preventDefault(); // Prevents duplicate simulated mouse events after tap on touchscreens
       if (e.touches.length === 2) {
-        // Cancel any single-finger drag if a second finger touches down
         activePlayer = null;
         dragMode = null;
         currentStroke = null;
@@ -1122,7 +1461,7 @@
     }, { passive: false });
 
     viewport.addEventListener('touchmove', (e) => {
-      e.preventDefault(); // Prevent browser page bounce/scroll
+      e.preventDefault();
       if (e.touches.length === 2 && zoomState.isPinching) {
         const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
         const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
@@ -1133,7 +1472,6 @@
           Math.max(zoomState.minScale, zoomState.initialScale * scaleFactor)
         );
 
-        // Calculate smooth pan + pinch focal offset
         const panDx = mid.x - zoomState.initialMidX;
         const panDy = mid.y - zoomState.initialMidY;
 
@@ -1213,7 +1551,7 @@
         if (!state.animating) return;
         const dt = (now - state.lastAnimTime) / 1000;
         state.lastAnimTime = now;
-        state.animProgress += dt / 2.2; // 2.2 seconds full route run
+        state.animProgress += dt / 2.2;
 
         if (state.animProgress >= 1) {
           state.animProgress = 1;
@@ -1305,19 +1643,26 @@
     }
 
     function loadPersistentData() {
+      let existing = [];
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.savedPlays) && parsed.savedPlays.length > 0) {
-            state.savedPlays = parsed.savedPlays;
-            return;
+          if (Array.isArray(parsed.savedPlays)) {
+            existing = parsed.savedPlays;
           }
         }
       } catch (err) {
         console.warn('Could not read localStorage:', err);
       }
-      state.savedPlays = JSON.parse(JSON.stringify(STARTER_PLAYS));
+
+      if (existing.length === 0) {
+        state.savedPlays = JSON.parse(JSON.stringify(STARTER_PLAYS));
+      } else {
+        const existingIds = new Set(existing.map((p) => p.id));
+        const missingStarters = STARTER_PLAYS.filter((sp) => !existingIds.has(sp.id));
+        state.savedPlays = [...existing, ...JSON.parse(JSON.stringify(missingStarters))];
+      }
     }
 
     function persistSavedPlays() {
@@ -1436,8 +1781,18 @@
 
     function updateUI() {
       const t = I18N[state.lang];
-      document.getElementById('btn-format').textContent = state.format;
-      document.getElementById('btn-side').textContent = state.side === 'offense' ? t.offense : t.defense;
+      const btn5v5 = document.getElementById('btn-format-5v5');
+      const btn7v7 = document.getElementById('btn-format-7v7');
+      btn5v5.classList.toggle('active', state.format === '5v5');
+      btn7v7.classList.toggle('active', state.format === '7v7');
+
+      const btnOff = document.getElementById('btn-side-off');
+      const btnDef = document.getElementById('btn-side-def');
+      btnOff.textContent = t.offense;
+      btnDef.textContent = t.defense;
+      btnOff.classList.toggle('active', state.side === 'offense');
+      btnDef.classList.toggle('active', state.side === 'defense');
+
       document.getElementById('btn-formations').textContent = t.formations;
       document.getElementById('btn-playbook').textContent = t.playbook;
       document.getElementById('current-play-name').textContent = state.playName;
@@ -1476,20 +1831,32 @@
       loadPlayObject(STARTER_PLAYS[0]);
       resizeCanvas();
 
-      // Top-bar Zoom Controls (No inline onclick handlers)
+      // Top-bar Zoom Controls
       document.getElementById('btn-zoom-out').addEventListener('click', () => adjustZoom(-0.15));
       document.getElementById('btn-zoom-reset').addEventListener('click', () => resetZoom(true));
       document.getElementById('btn-zoom-in').addEventListener('click', () => adjustZoom(0.15));
 
-      // Format (5v5 / 7v7)
-      document.getElementById('btn-format').addEventListener('click', () => {
-        state.format = state.format === '7v7' ? '5v5' : '7v7';
+      // Separate Format Buttons (5v5 / 7v7)
+      document.getElementById('btn-format-5v5').addEventListener('click', () => {
+        if (state.format === '5v5') return;
+        state.format = '5v5';
+        applyFormation(0);
+      });
+      document.getElementById('btn-format-7v7').addEventListener('click', () => {
+        if (state.format === '7v7') return;
+        state.format = '7v7';
         applyFormation(0);
       });
 
-      // Side (Offense / Defense)
-      document.getElementById('btn-side').addEventListener('click', () => {
-        state.side = state.side === 'offense' ? 'defense' : 'offense';
+      // Separate Side Buttons (Offense / Defense)
+      document.getElementById('btn-side-off').addEventListener('click', () => {
+        if (state.side === 'offense') return;
+        state.side = 'offense';
+        applyFormation(0);
+      });
+      document.getElementById('btn-side-def').addEventListener('click', () => {
+        if (state.side === 'defense') return;
+        state.side = 'defense';
         applyFormation(0);
       });
 
