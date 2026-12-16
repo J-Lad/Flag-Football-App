@@ -131,7 +131,7 @@
       color: var(--btn-active-text);
     }
 
-    .btn {
+    .btn, .select-field {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -146,6 +146,11 @@
       cursor: pointer;
       transition: transform 0.08s ease, background-color 0.15s ease;
       min-height: 36px;
+    }
+
+    .select-field {
+      padding: 6px 8px;
+      outline: none;
     }
 
     .btn:active {
@@ -184,7 +189,7 @@
       background-color: var(--bg-app);
       border: 1px solid var(--border-bar);
       color: var(--text-main);
-      max-width: 240px;
+      max-width: 220px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -372,13 +377,13 @@
         padding: 6px 8px;
         gap: 4px;
       }
-      .btn {
+      .btn, .select-field {
         padding: 6px 8px;
         font-size: 12px;
         min-height: 32px;
       }
       .play-title-badge {
-        max-width: 140px;
+        max-width: 130px;
         font-size: 12px;
       }
     }
@@ -403,6 +408,15 @@
 
         <button id="btn-formations" class="btn" type="button">Formations</button>
         <button id="btn-playbook" class="btn" type="button">Playbook</button>
+
+        <!-- Field Surface & Orientation Selector -->
+        <select id="select-field-type" class="select-field" aria-label="Field Type">
+          <option value="football-e2e">Football (End-to-End)</option>
+          <option value="football-s2s">Football (Sideline-to-Sideline)</option>
+          <option value="soccer-e2e">Soccer (End-to-End)</option>
+          <option value="soccer-s2s">Soccer (Sideline-to-Sideline)</option>
+        </select>
+
         <div id="current-play-name" class="play-title-badge">7v7 Doubles Quick Mesh</div>
       </div>
 
@@ -430,8 +444,13 @@
     <!-- BOTTOM BAR -->
     <footer class="toolbar toolbar-bottom">
       <div class="toolbar-group">
-        <button id="btn-mode-route" class="btn active" type="button">Route / Move</button>
-        <button id="btn-mode-draw" class="btn" type="button">Annotate</button>
+        <!-- Explicit Move, Route, and Annotate Mode Buttons -->
+        <div class="segmented-group" role="group" aria-label="Interaction Mode">
+          <button id="btn-mode-move" class="btn" type="button">Move</button>
+          <button id="btn-mode-route" class="btn active" type="button">Route</button>
+          <button id="btn-mode-draw" class="btn" type="button">Annotate</button>
+        </div>
+
         <div id="color-swatches" class="toolbar-group" style="margin-left: 4px;">
           <button class="swatch active" data-color="#0284c7" style="background:#0284c7;" type="button" aria-label="Blue"></button>
           <button class="swatch" data-color="#dc2626" style="background:#dc2626;" type="button" aria-label="Red"></button>
@@ -488,7 +507,7 @@
     /* ==========================================================================
        1. APPLICATION STATE & TRANSLATIONS
        ========================================================================== */
-    const STORAGE_KEY = 'flag_playmaker_pro_v2';
+    const STORAGE_KEY = 'flag_playmaker_pro_v3';
 
     const I18N = {
       en: {
@@ -496,7 +515,12 @@
         defense: 'DEF',
         formations: 'Formations',
         playbook: 'Playbook',
-        routeMode: 'Route / Move',
+        fieldFootballE2E: 'Football (End-to-End)',
+        fieldFootballS2S: 'Football (Sideline-to-Sideline)',
+        fieldSoccerE2E: 'Soccer (End-to-End)',
+        fieldSoccerS2S: 'Soccer (Sideline-to-Sideline)',
+        moveMode: 'Move',
+        routeMode: 'Route',
         annotate: 'Annotate',
         animate: '▶ Animate',
         stop: '■ Stop',
@@ -513,14 +537,19 @@
         toastFlipped: 'Play flipped horizontally',
         toastNoRoutes: 'Draw a route first to animate!',
         toastZoomReset: 'Zoom reset to 100%',
-        hintDrag: 'Drag player to move • Tap & drag from player to draw route • Pinch with 2 fingers to zoom'
+        hintDrag: 'Move mode: drag players • Route mode: drag from player to draw • Pinch with 2 fingers to zoom'
       },
       es: {
         offense: 'ATAQ',
         defense: 'DEF',
         formations: 'Formaciones',
         playbook: 'Jugadas',
-        routeMode: 'Ruta / Mover',
+        fieldFootballE2E: 'Fútbol Amer. (Zona a Zona)',
+        fieldFootballS2S: 'Fútbol Amer. (Lateral a Lateral)',
+        fieldSoccerE2E: 'Cancha Soccer (Fondo a Fondo)',
+        fieldSoccerS2S: 'Cancha Soccer (Lateral a Lateral)',
+        moveMode: 'Mover',
+        routeMode: 'Ruta',
         annotate: 'Anotar',
         animate: '▶ Animar',
         stop: '■ Parar',
@@ -537,7 +566,7 @@
         toastFlipped: 'Jugada volteada',
         toastNoRoutes: '¡Dibuja una ruta primero para animar!',
         toastZoomReset: 'Zoom restablecido al 100%',
-        hintDrag: 'Arrastra jugador para mover • Toca y arrastra para ruta • Pellizca con 2 dedos para zoom'
+        hintDrag: 'Modo Mover: arrastra jugadores • Modo Ruta: arrastra desde jugador • Pellizca con 2 dedos para zoom'
       }
     };
 
@@ -995,7 +1024,8 @@
       darkMode: false,
       format: '7v7',
       side: 'offense',
-      mode: 'route', // 'route' | 'draw'
+      fieldType: 'football-e2e', // 'football-e2e' | 'football-s2s' | 'soccer-e2e' | 'soccer-s2s'
+      mode: 'route', // 'move' | 'route' | 'draw'
       activeColor: '#0284c7',
       playName: '7v7 Doubles Quick Mesh',
       players: [],
@@ -1083,14 +1113,18 @@
     /* ==========================================================================
        3. CANVAS SIZING & COORDINATE CONVERSION
        ========================================================================== */
+    function isSidelineOrientation() {
+      return state.fieldType === 'football-s2s' || state.fieldType === 'soccer-s2s';
+    }
+
     function resizeCanvas() {
       const rect = viewport.getBoundingClientRect();
       const pad = 16;
       const availW = Math.max(240, rect.width - pad);
-      const availH = Math.max(280, rect.height - pad);
+      const availH = Math.max(260, rect.height - pad);
 
-      // Maintain 5:6 football field aspect ratio (100 x 120 units)
-      const aspect = 100 / 120;
+      // End-to-End uses 5:6 portrait field; Sideline-to-Sideline uses wider 6:5 cross-field layout
+      const aspect = isSidelineOrientation() ? (116 / 100) : (100 / 120);
       let width = availW;
       let height = width / aspect;
 
@@ -1129,10 +1163,60 @@
     }
 
     /* ==========================================================================
-       4. FIELD, ROUTE & PLAYER RENDERING
+       4. FIELD, ROUTE & PLAYER RENDERING (Football & Soccer, E2E & S2S)
        ========================================================================== */
     function getCssVar(name) {
       return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function drawSoccerUnderlay(w, h, subLine, isCrossField) {
+      ctx.save();
+      ctx.strokeStyle = subLine;
+      ctx.lineWidth = 1.6;
+
+      if (!isCrossField) {
+        // Soccer End-to-End: halfway line, center circle, top/bottom penalty & goal boxes
+        const midY = h * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(w, midY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(w * 0.5, midY, Math.min(w, h) * 0.14, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Top penalty box & 6-yard box
+        const penW = w * 0.58;
+        const penH = h * 0.16;
+        ctx.strokeRect((w - penW) / 2, 0, penW, penH);
+        ctx.strokeRect((w - penW * 0.45) / 2, 0, penW * 0.45, penH * 0.38);
+
+        // Bottom penalty box & 6-yard box
+        ctx.strokeRect((w - penW) / 2, h - penH, penW, penH);
+        ctx.strokeRect((w - penW * 0.45) / 2, h - penH * 0.38, penW * 0.45, penH * 0.38);
+      } else {
+        // Soccer Sideline-to-Sideline: soccer touchlines run top/bottom, penalty boxes on left/right
+        const midX = w * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(midX, 0);
+        ctx.lineTo(midX, h);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(midX, h * 0.5, Math.min(w, h) * 0.15, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Left & Right penalty boxes
+        const penW = w * 0.16;
+        const penH = h * 0.58;
+        ctx.strokeRect(0, (h - penH) / 2, penW, penH);
+        ctx.strokeRect(0, (h - penH * 0.45) / 2, penW * 0.38, penH * 0.45);
+
+        ctx.strokeRect(w - penW, (h - penH) / 2, penW, penH);
+        ctx.strokeRect(w - penW * 0.38, (h - penH * 0.45) / 2, penW * 0.38, penH * 0.45);
+      }
+      ctx.restore();
     }
 
     function renderField() {
@@ -1146,6 +1230,9 @@
       const losColor = getCssVar('--los-color');
       const fdColor = getCssVar('--first-down-color');
 
+      const isSoccer = state.fieldType.startsWith('soccer');
+      const isCrossField = isSidelineOrientation();
+
       // Clear background
       ctx.fillStyle = fieldBg;
       ctx.fillRect(0, 0, w, h);
@@ -1158,43 +1245,61 @@
       ctx.fillRect(0, 0, w, ezTop);
       ctx.fillRect(0, ezBot, w, h - ezBot);
 
-      // Yard lines every 10 units
-      ctx.lineWidth = 1.2;
-      for (let fy = 16; fy <= 104; fy += 8.8) {
-        const py = (fy / 120) * h;
-        ctx.strokeStyle = subLine;
-        ctx.beginPath();
-        ctx.moveTo(0, py);
-        ctx.lineTo(w, py);
-        ctx.stroke();
+      if (isSoccer) {
+        drawSoccerUnderlay(w, h, subLine, isCrossField);
+      } else if (!isCrossField) {
+        // Standard Football End-to-End Yard Lines & Hash Marks
+        ctx.lineWidth = 1.2;
+        for (let fy = 16; fy <= 104; fy += 8.8) {
+          const py = (fy / 120) * h;
+          ctx.strokeStyle = subLine;
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(w, py);
+          ctx.stroke();
 
-        // Hash marks
-        ctx.strokeStyle = fieldLine;
-        ctx.beginPath();
-        ctx.moveTo(w * 0.36, py);
-        ctx.lineTo(w * 0.39, py);
-        ctx.moveTo(w * 0.61, py);
-        ctx.lineTo(w * 0.64, py);
-        ctx.stroke();
+          ctx.strokeStyle = fieldLine;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.36, py);
+          ctx.lineTo(w * 0.39, py);
+          ctx.moveTo(w * 0.61, py);
+          ctx.lineTo(w * 0.64, py);
+          ctx.stroke();
+        }
+      } else {
+        // Football Sideline-to-Sideline: regulation yard lines run vertically across the cross-field
+        ctx.lineWidth = 1.2;
+        for (let fx = 10; fx <= 90; fx += 10) {
+          const px = (fx / 100) * w;
+          ctx.strokeStyle = subLine;
+          ctx.beginPath();
+          ctx.moveTo(px, ezTop);
+          ctx.lineTo(px, ezBot);
+          ctx.stroke();
+        }
       }
 
-      // Endzone goal lines
+      // Endzone goal lines (or cone lines for Sideline-to-Sideline / Soccer)
       ctx.strokeStyle = fieldLine;
       ctx.lineWidth = 2.5;
+      if (isCrossField || isSoccer) ctx.setLineDash([6, 4]);
       ctx.beginPath();
       ctx.moveTo(0, ezTop);
       ctx.lineTo(w, ezTop);
       ctx.moveTo(0, ezBot);
       ctx.lineTo(w, ezBot);
       ctx.stroke();
+      ctx.setLineDash([]);
 
-      // Endzone labels
+      // Endzone / Boundary Labels
       ctx.fillStyle = subLine;
-      ctx.font = `800 ${Math.max(12, Math.floor(w * 0.045))}px sans-serif`;
+      ctx.font = `800 ${Math.max(11, Math.floor(w * 0.038))}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('END ZONE', w / 2, ezTop / 2);
-      ctx.fillText('END ZONE', w / 2, ezBot + (h - ezBot) / 2);
+      const topLabel = isCrossField ? 'SIDELINE END ZONE' : (isSoccer ? 'SOCCER END ZONE' : 'END ZONE');
+      const botLabel = isCrossField ? 'SIDELINE BACK BOUNDARY' : (isSoccer ? 'SOCCER BACK LINE' : 'END ZONE');
+      ctx.fillText(topLabel, w / 2, ezTop / 2);
+      ctx.fillText(botLabel, w / 2, ezBot + (h - ezBot) / 2);
 
       // First Down / Midfield Gain Line (y = 50)
       const fdY = (50 / 120) * h;
@@ -1258,7 +1363,7 @@
       });
 
       // Render Players (Animated position if animating, else static position)
-      const radius = Math.max(13, Math.min(18, w * 0.036));
+      const radius = Math.max(13, Math.min(18, Math.min(w, h) * 0.036));
       state.players.forEach((player) => {
         const pos = getAnimatedPlayerPos(player, state.animating ? state.animProgress : 0);
         const px = toCanvasPx(pos.x, pos.y);
@@ -1302,11 +1407,10 @@
     }
 
     /* ==========================================================================
-       5. INTERACTION HANDLING (1-Finger Drag/Route/Draw + 2-Finger Pinch/Pan)
+       5. INTERACTION HANDLING (Explicit Move / Route / Annotate + 2-Finger Pinch)
        ========================================================================== */
     let activePlayer = null;
-    let dragMode = null; // 'move-player' | 'draw-route' | 'annotate' | 'pending-player'
-    let pointerDownTime = 0;
+    let dragMode = null; // 'move-player' | 'draw-route' | 'annotate'
     let pointerStartCoord = null;
     let hasMovedSignificant = false;
     let currentStroke = null;
@@ -1326,7 +1430,7 @@
     }
 
     function findPlayerAt(fx, fy) {
-      const hitRadius = 5.5;
+      const hitRadius = 5.8;
       for (let i = state.players.length - 1; i >= 0; i--) {
         const p = state.players[i];
         if (Math.hypot(p.x - fx, p.y - fy) <= hitRadius) {
@@ -1339,7 +1443,6 @@
     function handleSinglePointerStart(clientX, clientY) {
       if (state.animating) stopAnimation();
       const coord = toFieldCoords(clientX, clientY);
-      pointerDownTime = performance.now();
       pointerStartCoord = coord;
       hasMovedSignificant = false;
 
@@ -1353,13 +1456,20 @@
       }
 
       const hit = findPlayerAt(coord.x, coord.y);
-      if (hit) {
-        pushUndoSnapshot();
-        activePlayer = hit;
-        dragMode = 'pending-player';
-      } else {
+      if (!hit) {
         activePlayer = null;
         dragMode = null;
+        return;
+      }
+
+      pushUndoSnapshot();
+      activePlayer = hit;
+
+      if (state.mode === 'move') {
+        dragMode = 'move-player';
+      } else {
+        // Explicit 'route' mode: always draws a route when dragged; tap without drag clears route
+        dragMode = 'draw-route';
       }
     }
 
@@ -1376,26 +1486,24 @@
         return;
       }
 
-      if (activePlayer && dragMode === 'pending-player') {
-        const dist = Math.hypot(coord.x - pointerStartCoord.x, coord.y - pointerStartCoord.y);
-        if (dist > 1.8) {
-          hasMovedSignificant = true;
-          const elapsed = performance.now() - pointerDownTime;
-          if (elapsed > 180 || activePlayer.route.length > 0) {
-            dragMode = 'draw-route';
-            activePlayer.color = state.activeColor;
-            activePlayer.route = [coord];
-          } else {
-            dragMode = 'move-player';
-          }
+      if (!activePlayer) return;
+
+      const distFromStart = Math.hypot(coord.x - pointerStartCoord.x, coord.y - pointerStartCoord.y);
+      if (!hasMovedSignificant && distFromStart > 1.5) {
+        hasMovedSignificant = true;
+        if (dragMode === 'draw-route') {
+          activePlayer.color = state.activeColor;
+          activePlayer.route = [coord];
+          renderField();
+          return;
         }
       }
 
-      if (activePlayer && dragMode === 'move-player') {
+      if (dragMode === 'move-player') {
         activePlayer.x = coord.x;
         activePlayer.y = coord.y;
         renderField();
-      } else if (activePlayer && dragMode === 'draw-route') {
+      } else if (dragMode === 'draw-route' && hasMovedSignificant) {
         const last = activePlayer.route[activePlayer.route.length - 1];
         if (!last || Math.hypot(coord.x - last.x, coord.y - last.y) > 1.0) {
           activePlayer.route.push(coord);
@@ -1405,7 +1513,8 @@
     }
 
     function handleSinglePointerEnd() {
-      if (activePlayer && !hasMovedSignificant && dragMode === 'pending-player') {
+      // Tap on a player in Route mode without dragging clears that player's route
+      if (activePlayer && !hasMovedSignificant && dragMode === 'draw-route') {
         if (activePlayer.route.length > 0) {
           activePlayer.route = [];
           renderField();
@@ -1440,7 +1549,7 @@
 
     /* Touch Listeners (1-Finger Play/Draw + 2-Finger Pinch-to-Zoom & Pan) */
     viewport.addEventListener('touchstart', (e) => {
-      e.preventDefault(); // Prevents duplicate simulated mouse events after tap on touchscreens
+      e.preventDefault();
       if (e.touches.length === 2) {
         activePlayer = null;
         dragMode = null;
@@ -1795,13 +1904,26 @@
 
       document.getElementById('btn-formations').textContent = t.formations;
       document.getElementById('btn-playbook').textContent = t.playbook;
+
+      const fieldSel = document.getElementById('select-field-type');
+      if (fieldSel && fieldSel.options.length >= 4) {
+        fieldSel.options[0].textContent = t.fieldFootballE2E;
+        fieldSel.options[1].textContent = t.fieldFootballS2S;
+        fieldSel.options[2].textContent = t.fieldSoccerE2E;
+        fieldSel.options[3].textContent = t.fieldSoccerS2S;
+        fieldSel.value = state.fieldType;
+      }
+
       document.getElementById('current-play-name').textContent = state.playName;
       document.getElementById('btn-lang').textContent = state.lang.toUpperCase();
 
+      const btnMove = document.getElementById('btn-mode-move');
       const btnRoute = document.getElementById('btn-mode-route');
       const btnDraw = document.getElementById('btn-mode-draw');
+      btnMove.textContent = t.moveMode;
       btnRoute.textContent = t.routeMode;
       btnDraw.textContent = t.annotate;
+      btnMove.classList.toggle('active', state.mode === 'move');
       btnRoute.classList.toggle('active', state.mode === 'route');
       btnDraw.classList.toggle('active', state.mode === 'draw');
 
@@ -1827,6 +1949,13 @@
        9. INITIAL BOOT & EVENT LISTENER REGISTRATION
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
+      // Force any stale PWA service worker to check for latest updates
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((r) => r.update());
+        }).catch(() => {});
+      }
+
       loadPersistentData();
       loadPlayObject(STARTER_PLAYS[0]);
       resizeCanvas();
@@ -1858,6 +1987,13 @@
         if (state.side === 'defense') return;
         state.side = 'defense';
         applyFormation(0);
+      });
+
+      // Field Type & Orientation Selector
+      document.getElementById('select-field-type').addEventListener('change', (e) => {
+        state.fieldType = e.target.value;
+        resetZoom(false);
+        resizeCanvas();
       });
 
       // Formations Modal
@@ -1897,7 +2033,12 @@
         showToast(I18N[state.lang].hintDrag);
       });
 
-      // Mode & Color Swatches
+      // Explicit Mode & Color Swatches
+      document.getElementById('btn-mode-move').addEventListener('click', () => {
+        state.mode = 'move';
+        updateUI();
+      });
+
       document.getElementById('btn-mode-route').addEventListener('click', () => {
         state.mode = 'route';
         updateUI();
