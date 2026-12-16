@@ -73,7 +73,7 @@
     }
 
     /* ==========================================================================
-       2. APP SHELL & TOP/BOTTOM TOOLBARS
+       2. APP SHELL & MANEUVERABLE TOOLBARS (Top/Bottom OR Left/Right + Hideable)
        ========================================================================== */
     #app-container {
       display: flex;
@@ -81,6 +81,10 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+    }
+
+    #app-container.dock-sides {
+      flex-direction: row;
     }
 
     .toolbar {
@@ -99,6 +103,84 @@
     .toolbar-bottom {
       border-bottom: none;
       border-top: 1px solid var(--border-bar);
+    }
+
+    /* Side-rail layout when Dock = Left/Right */
+    #app-container.dock-sides .toolbar {
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      width: 132px;
+      max-width: 32vw;
+      height: 100%;
+      overflow-y: auto;
+      padding: 8px 6px;
+      border-bottom: none;
+      border-right: 1px solid var(--border-bar);
+    }
+
+    #app-container.dock-sides .toolbar-bottom {
+      border-right: none;
+      border-left: 1px solid var(--border-bar);
+    }
+
+    #app-container.dock-sides .toolbar-group {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    #app-container.dock-sides .segmented-group {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    #app-container.dock-sides .segmented-group .btn {
+      flex: 1;
+      padding: 5px 4px;
+      font-size: 11px;
+    }
+
+    #app-container.dock-sides .play-title-badge,
+    #app-container.dock-sides .select-field {
+      max-width: 100%;
+      width: 100%;
+      font-size: 11px;
+    }
+
+    #app-container.dock-sides #color-swatches {
+      flex-direction: row;
+      justify-content: space-between;
+      margin-left: 0 !important;
+    }
+
+    #app-container.dock-sides .zoom-controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    #app-container.dock-sides .zoom-controls button {
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+
+    /* Full-screen mode when bars are hidden */
+    #app-container.bars-hidden .toolbar {
+      display: none !important;
+    }
+
+    #btn-restore-bars {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 45;
+      display: none;
+      box-shadow: var(--shadow-md);
+      opacity: 0.92;
+    }
+
+    #app-container.bars-hidden #btn-restore-bars {
+      display: inline-flex;
     }
 
     .toolbar-group {
@@ -189,7 +271,7 @@
       background-color: var(--bg-app);
       border: 1px solid var(--border-bar);
       color: var(--text-main);
-      max-width: 220px;
+      max-width: 210px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -224,7 +306,7 @@
       font-size: 12px;
       font-weight: 800;
       padding: 0 6px;
-      min-width: 46px;
+      min-width: 44px;
       text-align: center;
       color: var(--text-main);
     }
@@ -247,7 +329,7 @@
 
     #field-stage {
       position: relative;
-      transform-origin: 0 0;
+      transform-origin: center center;
       will-change: transform;
       display: flex;
       align-items: center;
@@ -264,8 +346,8 @@
 
     /* Route & Draw Color Swatches */
     .swatch {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       border: 2px solid var(--border-bar);
       cursor: pointer;
@@ -327,6 +409,16 @@
       gap: 12px;
     }
 
+    .new-play-box {
+      padding: 12px;
+      border: 1px solid var(--border-bar);
+      border-radius: 10px;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .grid-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -346,12 +438,12 @@
 
     .input-field {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 8px;
       border: 1px solid var(--border-bar);
-      background-color: var(--bg-app);
+      background-color: var(--bg-bar);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
     }
 
@@ -383,7 +475,7 @@
         min-height: 32px;
       }
       .play-title-badge {
-        max-width: 130px;
+        max-width: 125px;
         font-size: 12px;
       }
     }
@@ -391,7 +483,10 @@
 </head>
 <body>
   <div id="app-container">
-    <!-- TOP BAR -->
+    <!-- Floating Restore Bars Button (Shown when bars are hidden) -->
+    <button id="btn-restore-bars" class="btn btn-primary" type="button">👁 Show Bars</button>
+
+    <!-- PRIMARY TOOLBAR -->
     <header class="toolbar">
       <div class="toolbar-group">
         <!-- Separate Format Buttons -->
@@ -429,19 +524,23 @@
           <button id="btn-zoom-in" type="button" title="Zoom In">+</button>
         </div>
 
+        <!-- Bar Position & Visibility Controls -->
+        <button id="btn-dock-toggle" class="btn" type="button" title="Move Toolbars to Sides or Top/Bottom">◫ Sides</button>
+        <button id="btn-hide-bars" class="btn" type="button" title="Hide Toolbars">👁 Hide</button>
+
         <button id="btn-theme" class="btn" type="button" title="Toggle High-Sun / Dark Mode">☀️ / 🌙</button>
         <button id="btn-lang" class="btn" type="button">EN</button>
       </div>
     </header>
 
-    <!-- MAIN FIELD VIEWPORT (Supports 1-finger play/draw & 2-finger pinch/pan) -->
+    <!-- MAIN FIELD VIEWPORT (Supports 1-finger play/draw & 2-finger focal pinch/pan) -->
     <main id="field-viewport">
       <div id="field-stage">
         <canvas id="play-canvas"></canvas>
       </div>
     </main>
 
-    <!-- BOTTOM BAR -->
+    <!-- SECONDARY TOOLBAR -->
     <footer class="toolbar toolbar-bottom">
       <div class="toolbar-group">
         <!-- Explicit Move, Route, and Annotate Mode Buttons -->
@@ -483,18 +582,38 @@
     </div>
   </div>
 
-  <!-- PLAYBOOK MODAL -->
+  <!-- PLAYBOOK & CREATE NEW PLAY MODAL -->
   <div id="playbook-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
-        <span id="playbook-modal-title">Saved Playbook</span>
+        <span id="playbook-modal-title">Playbook & Custom Plays</span>
         <button id="btn-close-playbook" class="btn" type="button">✕</button>
       </div>
       <div class="modal-body">
-        <div style="display:flex; gap:8px;">
-          <input id="play-name-input" class="input-field" type="text" placeholder="Enter play name..." />
-          <button id="btn-confirm-save" class="btn btn-success" type="button">Save</button>
+        <!-- Create New Custom Play Builder -->
+        <div class="new-play-box">
+          <strong id="new-play-heading" style="font-size:13px;">+ Create New Custom Play</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input id="new-play-name" class="input-field" style="flex:1; min-width:150px;" type="text" placeholder="New play name (e.g. Trips Post)..." />
+            <select id="new-play-format" class="select-field">
+              <option value="5v5">5v5</option>
+              <option value="7v7" selected>7v7</option>
+            </select>
+            <select id="new-play-side" class="select-field">
+              <option value="offense">OFF</option>
+              <option value="defense">DEF</option>
+            </select>
+            <button id="btn-create-new-play" class="btn btn-primary" type="button">+ Create</button>
+          </div>
         </div>
+
+        <!-- Save Current Board Play -->
+        <div style="display:flex; gap:8px;">
+          <input id="play-name-input" class="input-field" type="text" placeholder="Current play name..." />
+          <button id="btn-confirm-save" class="btn btn-success" type="button">💾 Save Current</button>
+        </div>
+
+        <!-- Saved Plays List -->
         <div id="playbook-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </div>
@@ -507,7 +626,7 @@
     /* ==========================================================================
        1. APPLICATION STATE & TRANSLATIONS
        ========================================================================== */
-    const STORAGE_KEY = 'flag_playmaker_pro_v3';
+    const STORAGE_KEY = 'flag_playmaker_pro_v4';
 
     const I18N = {
       en: {
@@ -519,6 +638,10 @@
         fieldFootballS2S: 'Football (Sideline-to-Sideline)',
         fieldSoccerE2E: 'Soccer (End-to-End)',
         fieldSoccerS2S: 'Soccer (Sideline-to-Sideline)',
+        dockSides: '◫ Sides',
+        dockTopBot: '⊟ Top/Bot',
+        hideBars: '👁 Hide',
+        showBars: '👁 Show Bars',
         moveMode: 'Move',
         routeMode: 'Route',
         annotate: 'Annotate',
@@ -528,16 +651,21 @@
         undo: '↩ Undo',
         clear: '✕ Clear',
         save: '💾 Save',
-        savedPlaybook: 'Saved Playbook',
-        enterPlayName: 'Enter play name...',
+        savedPlaybook: 'Playbook & Custom Plays',
+        newPlayHeading: '+ Create New Custom Play',
+        newPlayPlaceholder: 'New play name (e.g. Trips Post)...',
+        createBtn: '+ Create',
+        saveCurrentBtn: '💾 Save Current',
+        enterPlayName: 'Current play name...',
         load: 'Load',
         delete: 'Delete',
         toastSaved: 'Play saved to playbook!',
+        toastCreated: 'New blank play created! Draw routes & tap Save.',
         toastCleared: 'Routes & annotations cleared',
         toastFlipped: 'Play flipped horizontally',
         toastNoRoutes: 'Draw a route first to animate!',
-        toastZoomReset: 'Zoom reset to 100%',
-        hintDrag: 'Move mode: drag players • Route mode: drag from player to draw • Pinch with 2 fingers to zoom'
+        toastZoomReset: 'Zoom & position reset',
+        hintDrag: 'Move mode: drag players • Route mode: drag from player • Pinch with 2 fingers to zoom at touch point'
       },
       es: {
         offense: 'ATAQ',
@@ -548,6 +676,10 @@
         fieldFootballS2S: 'Fútbol Amer. (Lateral a Lateral)',
         fieldSoccerE2E: 'Cancha Soccer (Fondo a Fondo)',
         fieldSoccerS2S: 'Cancha Soccer (Lateral a Lateral)',
+        dockSides: '◫ Lados',
+        dockTopBot: '⊟ Arr/Abj',
+        hideBars: '👁 Ocultar',
+        showBars: '👁 Mostrar Barras',
         moveMode: 'Mover',
         routeMode: 'Ruta',
         annotate: 'Anotar',
@@ -558,14 +690,19 @@
         clear: '✕ Limpiar',
         save: '💾 Guardar',
         savedPlaybook: 'Libro de Jugadas',
+        newPlayHeading: '+ Crear Nueva Jugada Personalizada',
+        newPlayPlaceholder: 'Nombre de nueva jugada...',
+        createBtn: '+ Crear',
+        saveCurrentBtn: '💾 Guardar Actual',
         enterPlayName: 'Nombre de la jugada...',
         load: 'Cargar',
         delete: 'Eliminar',
         toastSaved: '¡Jugada guardada!',
+        toastCreated: '¡Nueva jugada lista! Dibuja rutas y presiona Guardar.',
         toastCleared: 'Rutas y anotaciones borradas',
         toastFlipped: 'Jugada volteada',
         toastNoRoutes: '¡Dibuja una ruta primero para animar!',
-        toastZoomReset: 'Zoom restablecido al 100%',
+        toastZoomReset: 'Zoom y posición restablecidos',
         hintDrag: 'Modo Mover: arrastra jugadores • Modo Ruta: arrastra desde jugador • Pellizca con 2 dedos para zoom'
       }
     };
@@ -1022,6 +1159,8 @@
     const state = {
       lang: 'en',
       darkMode: false,
+      dockSides: false,
+      barsHidden: false,
       format: '7v7',
       side: 'offense',
       fieldType: 'football-e2e', // 'football-e2e' | 'football-s2s' | 'soccer-e2e' | 'soccer-s2s'
@@ -1039,7 +1178,7 @@
     };
 
     /* ==========================================================================
-       2. ZOOM & PAN ENGINE (Supports Buttons + Smooth Two-Finger Pinch/Pan)
+       2. ZOOM & PAN ENGINE (True Focal-Point Pinch-to-Zoom + 2-Finger Pan)
        ========================================================================== */
     const viewport = document.getElementById('field-viewport');
     const stage = document.getElementById('field-stage');
@@ -1049,7 +1188,7 @@
     const zoomState = {
       scale: 1,
       minScale: 0.6,
-      maxScale: 3.0,
+      maxScale: 3.5,
       translateX: 0,
       translateY: 0,
       isPinching: false,
@@ -1069,22 +1208,20 @@
       }
     }
 
-    function adjustZoom(delta, focalX = null, focalY = null) {
+    function adjustZoom(delta, focalClientX = null, focalClientY = null) {
       const oldScale = zoomState.scale;
       const newScale = Math.min(zoomState.maxScale, Math.max(zoomState.minScale, +(oldScale + delta).toFixed(2)));
       if (newScale === oldScale) return;
 
       const rect = viewport.getBoundingClientRect();
-      const cx = focalX !== null ? focalX - rect.left : rect.width / 2;
-      const cy = focalY !== null ? focalY - rect.top : rect.height / 2;
-
-      const stageRect = stage.getBoundingClientRect();
-      const relX = cx - (stageRect.left - rect.left);
-      const relY = cy - (stageRect.top - rect.top);
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const fx = focalClientX !== null ? focalClientX - centerX : 0;
+      const fy = focalClientY !== null ? focalClientY - centerY : 0;
       const ratio = newScale / oldScale;
 
-      zoomState.translateX -= relX * (ratio - 1);
-      zoomState.translateY -= relY * (ratio - 1);
+      zoomState.translateX = fx - (fx - zoomState.translateX) * ratio;
+      zoomState.translateY = fy - (fy - zoomState.translateY) * ratio;
       zoomState.scale = newScale;
       applyZoomTransform();
     }
@@ -1111,7 +1248,7 @@
     }
 
     /* ==========================================================================
-       3. CANVAS SIZING & COORDINATE CONVERSION
+       3. CANVAS SIZING (Landscape Fit-Width + Portrait Fit) & COORDINATES
        ========================================================================== */
     function isSidelineOrientation() {
       return state.fieldType === 'football-s2s' || state.fieldType === 'soccer-s2s';
@@ -1119,16 +1256,24 @@
 
     function resizeCanvas() {
       const rect = viewport.getBoundingClientRect();
-      const pad = 16;
+      const pad = 12;
       const availW = Math.max(240, rect.width - pad);
-      const availH = Math.max(260, rect.height - pad);
+      const availH = Math.max(240, rect.height - pad);
+      const isLandscape = availW > availH;
 
-      // End-to-End uses 5:6 portrait field; Sideline-to-Sideline uses wider 6:5 cross-field layout
       const aspect = isSidelineOrientation() ? (116 / 100) : (100 / 120);
       let width = availW;
       let height = width / aspect;
 
-      if (height > availH) {
+      if (isLandscape) {
+        // Landscape mode: fit full width of viewport and position LOS near center so play is immediately readable
+        width = availW;
+        height = width / aspect;
+        if (height > availH) {
+          zoomState.translateY = Math.max(-((height - availH) * 0.35), -80);
+          applyZoomTransform();
+        }
+      } else if (height > availH) {
         height = availH;
         width = height * aspect;
       }
@@ -1175,7 +1320,6 @@
       ctx.lineWidth = 1.6;
 
       if (!isCrossField) {
-        // Soccer End-to-End: halfway line, center circle, top/bottom penalty & goal boxes
         const midY = h * 0.5;
         ctx.beginPath();
         ctx.moveTo(0, midY);
@@ -1186,17 +1330,14 @@
         ctx.arc(w * 0.5, midY, Math.min(w, h) * 0.14, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Top penalty box & 6-yard box
         const penW = w * 0.58;
         const penH = h * 0.16;
         ctx.strokeRect((w - penW) / 2, 0, penW, penH);
         ctx.strokeRect((w - penW * 0.45) / 2, 0, penW * 0.45, penH * 0.38);
 
-        // Bottom penalty box & 6-yard box
         ctx.strokeRect((w - penW) / 2, h - penH, penW, penH);
         ctx.strokeRect((w - penW * 0.45) / 2, h - penH * 0.38, penW * 0.45, penH * 0.38);
       } else {
-        // Soccer Sideline-to-Sideline: soccer touchlines run top/bottom, penalty boxes on left/right
         const midX = w * 0.5;
         ctx.beginPath();
         ctx.moveTo(midX, 0);
@@ -1207,7 +1348,6 @@
         ctx.arc(midX, h * 0.5, Math.min(w, h) * 0.15, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Left & Right penalty boxes
         const penW = w * 0.16;
         const penH = h * 0.58;
         ctx.strokeRect(0, (h - penH) / 2, penW, penH);
@@ -1233,11 +1373,9 @@
       const isSoccer = state.fieldType.startsWith('soccer');
       const isCrossField = isSidelineOrientation();
 
-      // Clear background
       ctx.fillStyle = fieldBg;
       ctx.fillRect(0, 0, w, h);
 
-      // Endzones (Top y=0..16, Bottom y=104..120)
       const ezTop = (16 / 120) * h;
       const ezBot = (104 / 120) * h;
 
@@ -1248,7 +1386,6 @@
       if (isSoccer) {
         drawSoccerUnderlay(w, h, subLine, isCrossField);
       } else if (!isCrossField) {
-        // Standard Football End-to-End Yard Lines & Hash Marks
         ctx.lineWidth = 1.2;
         for (let fy = 16; fy <= 104; fy += 8.8) {
           const py = (fy / 120) * h;
@@ -1267,7 +1404,6 @@
           ctx.stroke();
         }
       } else {
-        // Football Sideline-to-Sideline: regulation yard lines run vertically across the cross-field
         ctx.lineWidth = 1.2;
         for (let fx = 10; fx <= 90; fx += 10) {
           const px = (fx / 100) * w;
@@ -1279,7 +1415,6 @@
         }
       }
 
-      // Endzone goal lines (or cone lines for Sideline-to-Sideline / Soccer)
       ctx.strokeStyle = fieldLine;
       ctx.lineWidth = 2.5;
       if (isCrossField || isSoccer) ctx.setLineDash([6, 4]);
@@ -1291,9 +1426,8 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Endzone / Boundary Labels
       ctx.fillStyle = subLine;
-      ctx.font = `800 ${Math.max(11, Math.floor(w * 0.038))}px sans-serif`;
+      ctx.font = `800 ${Math.max(11, Math.floor(w * 0.036))}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const topLabel = isCrossField ? 'SIDELINE END ZONE' : (isSoccer ? 'SOCCER END ZONE' : 'END ZONE');
@@ -1354,7 +1488,6 @@
         });
         ctx.stroke();
 
-        // Arrowhead at end of route
         const lastPt = player.route[player.route.length - 1];
         const prevPt = player.route.length > 1 ? player.route[player.route.length - 2] : { x: player.x, y: player.y };
         const endPx = toCanvasPx(lastPt.x, lastPt.y);
@@ -1362,30 +1495,26 @@
         drawArrowHead(prevPx.x, prevPx.y, endPx.x, endPx.y, player.color || state.activeColor);
       });
 
-      // Render Players (Animated position if animating, else static position)
+      // Render Players
       const radius = Math.max(13, Math.min(18, Math.min(w, h) * 0.036));
       state.players.forEach((player) => {
         const pos = getAnimatedPlayerPos(player, state.animating ? state.animProgress : 0);
         const px = toCanvasPx(pos.x, pos.y);
 
-        // Shadow
         ctx.beginPath();
         ctx.arc(px.x, px.y + 2, radius, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(0,0,0,0.22)';
         ctx.fill();
 
-        // Circle fill
         ctx.beginPath();
         ctx.arc(px.x, px.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = player.color || '#0284c7';
         ctx.fill();
 
-        // Border
         ctx.lineWidth = 2.5;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
 
-        // Label
         ctx.fillStyle = '#ffffff';
         ctx.font = `800 ${Math.floor(radius * 0.85)}px sans-serif`;
         ctx.textAlign = 'center';
@@ -1407,7 +1536,7 @@
     }
 
     /* ==========================================================================
-       5. INTERACTION HANDLING (Explicit Move / Route / Annotate + 2-Finger Pinch)
+       5. INTERACTION HANDLING (Explicit Move / Route / Annotate + Focal Pinch)
        ========================================================================== */
     let activePlayer = null;
     let dragMode = null; // 'move-player' | 'draw-route' | 'annotate'
@@ -1464,13 +1593,7 @@
 
       pushUndoSnapshot();
       activePlayer = hit;
-
-      if (state.mode === 'move') {
-        dragMode = 'move-player';
-      } else {
-        // Explicit 'route' mode: always draws a route when dragged; tap without drag clears route
-        dragMode = 'draw-route';
-      }
+      dragMode = state.mode === 'move' ? 'move-player' : 'draw-route';
     }
 
     function handleSinglePointerMove(clientX, clientY) {
@@ -1513,7 +1636,6 @@
     }
 
     function handleSinglePointerEnd() {
-      // Tap on a player in Route mode without dragging clears that player's route
       if (activePlayer && !hasMovedSignificant && dragMode === 'draw-route') {
         if (activePlayer.route.length > 0) {
           activePlayer.route = [];
@@ -1525,7 +1647,7 @@
       currentStroke = null;
     }
 
-    /* Mouse Listeners (Desktop) */
+    /* Mouse Listeners */
     canvas.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       handleSinglePointerStart(e.clientX, e.clientY);
@@ -1540,14 +1662,14 @@
       if (dragMode) handleSinglePointerEnd();
     });
 
-    /* Mouse Wheel Zoom on Desktop */
+    /* Mouse Wheel Zoom */
     viewport.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.1 : -0.1;
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
       adjustZoom(delta, e.clientX, e.clientY);
     }, { passive: false });
 
-    /* Touch Listeners (1-Finger Play/Draw + 2-Finger Pinch-to-Zoom & Pan) */
+    /* Touch Listeners (1-Finger Play/Draw + 2-Finger True Focal-Point Pinch & Pan) */
     viewport.addEventListener('touchstart', (e) => {
       e.preventDefault();
       if (e.touches.length === 2) {
@@ -1581,17 +1703,20 @@
           Math.max(zoomState.minScale, zoomState.initialScale * scaleFactor)
         );
 
-        const panDx = mid.x - zoomState.initialMidX;
-        const panDy = mid.y - zoomState.initialMidY;
-
+        // Pin the exact midpoint between fingers relative to viewport center
         const rect = viewport.getBoundingClientRect();
-        const focalX = zoomState.initialMidX - rect.left - rect.width / 2;
-        const focalY = zoomState.initialMidY - rect.top - rect.height / 2;
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        const initFocalX = zoomState.initialMidX - centerX;
+        const initFocalY = zoomState.initialMidY - centerY;
+        const currFocalX = mid.x - centerX;
+        const currFocalY = mid.y - centerY;
         const ratio = newScale / zoomState.initialScale;
 
         zoomState.scale = newScale;
-        zoomState.translateX = zoomState.initialTranslateX + panDx - focalX * (ratio - 1);
-        zoomState.translateY = zoomState.initialTranslateY + panDy - focalY * (ratio - 1);
+        zoomState.translateX = currFocalX - (initFocalX - zoomState.initialTranslateX) * ratio;
+        zoomState.translateY = currFocalY - (initFocalY - zoomState.initialTranslateY) * ratio;
         applyZoomTransform();
       } else if (e.touches.length === 1 && !zoomState.isPinching) {
         const t = e.touches[0];
@@ -1687,7 +1812,7 @@
     }
 
     /* ==========================================================================
-       7. PLAYBOOK, FORMATIONS & ACTIONS
+       7. PLAYBOOK, FORMATIONS, NEW PLAY CREATOR & ACTIONS
        ========================================================================== */
     function loadPlayObject(playObj) {
       stopAnimation();
@@ -1712,6 +1837,23 @@
       closeModal('formations-modal');
       updateUI();
       renderField();
+    }
+
+    function createNewCustomPlay(name, format, side) {
+      stopAnimation();
+      state.format = format;
+      state.side = side;
+      const baseList = BASE_FORMATIONS[format][side];
+      const basePlayers = JSON.parse(JSON.stringify(baseList[0].players)).map((p) => ({ ...p, route: [] }));
+      state.playName = (name || `${format} Custom ${side.toUpperCase()}`).trim();
+      state.players = basePlayers;
+      state.annotations = [];
+      state.undoStack = [];
+      state.mode = 'route';
+      closeModal('playbook-modal');
+      updateUI();
+      renderField();
+      showToast(I18N[state.lang].toastCreated);
     }
 
     function flipPlayHorizontally() {
@@ -1754,11 +1896,14 @@
     function loadPersistentData() {
       let existing = [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('flag_playmaker_pro_v3');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.savedPlays)) {
             existing = parsed.savedPlays;
+          }
+          if (typeof parsed.dockSides === 'boolean') {
+            state.dockSides = parsed.dockSides;
           }
         }
       } catch (err) {
@@ -1776,7 +1921,10 @@
 
     function persistSavedPlays() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedPlays: state.savedPlays }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          savedPlays: state.savedPlays,
+          dockSides: state.dockSides
+        }));
       } catch (err) {
         console.warn('Could not save to localStorage:', err);
       }
@@ -1843,9 +1991,18 @@
     function renderPlaybookModal() {
       const t = I18N[state.lang];
       document.getElementById('playbook-modal-title').textContent = t.savedPlaybook;
+      document.getElementById('new-play-heading').textContent = t.newPlayHeading;
+      const newInput = document.getElementById('new-play-name');
+      newInput.placeholder = t.newPlayPlaceholder;
+      newInput.value = '';
+      document.getElementById('new-play-format').value = state.format;
+      document.getElementById('new-play-side').value = state.side;
+      document.getElementById('btn-create-new-play').textContent = t.createBtn;
+
       const input = document.getElementById('play-name-input');
       input.placeholder = t.enterPlayName;
       input.value = state.playName;
+      document.getElementById('btn-confirm-save').textContent = t.saveCurrentBtn;
 
       const listEl = document.getElementById('playbook-list');
       listEl.innerHTML = '';
@@ -1890,6 +2047,14 @@
 
     function updateUI() {
       const t = I18N[state.lang];
+      const shell = document.getElementById('app-container');
+      shell.classList.toggle('dock-sides', state.dockSides);
+      shell.classList.toggle('bars-hidden', state.barsHidden);
+
+      document.getElementById('btn-dock-toggle').textContent = state.dockSides ? t.dockTopBot : t.dockSides;
+      document.getElementById('btn-hide-bars').textContent = t.hideBars;
+      document.getElementById('btn-restore-bars').textContent = t.showBars;
+
       const btn5v5 = document.getElementById('btn-format-5v5');
       const btn7v7 = document.getElementById('btn-format-7v7');
       btn5v5.classList.toggle('active', state.format === '5v5');
@@ -1949,7 +2114,6 @@
        9. INITIAL BOOT & EVENT LISTENER REGISTRATION
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
-      // Force any stale PWA service worker to check for latest updates
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then((regs) => {
           regs.forEach((r) => r.update());
@@ -1964,6 +2128,26 @@
       document.getElementById('btn-zoom-out').addEventListener('click', () => adjustZoom(-0.15));
       document.getElementById('btn-zoom-reset').addEventListener('click', () => resetZoom(true));
       document.getElementById('btn-zoom-in').addEventListener('click', () => adjustZoom(0.15));
+
+      // Toolbar Docking (Top/Bottom vs Left/Right Sides) & Hide/Show Bars
+      document.getElementById('btn-dock-toggle').addEventListener('click', () => {
+        state.dockSides = !state.dockSides;
+        persistSavedPlays();
+        updateUI();
+        resizeCanvas();
+      });
+
+      document.getElementById('btn-hide-bars').addEventListener('click', () => {
+        state.barsHidden = true;
+        updateUI();
+        resizeCanvas();
+      });
+
+      document.getElementById('btn-restore-bars').addEventListener('click', () => {
+        state.barsHidden = false;
+        updateUI();
+        resizeCanvas();
+      });
 
       // Separate Format Buttons (5v5 / 7v7)
       document.getElementById('btn-format-5v5').addEventListener('click', () => {
@@ -2006,7 +2190,7 @@
         if (e.target.id === 'formations-modal') closeModal('formations-modal');
       });
 
-      // Playbook Modal
+      // Playbook & Create New Play Modal
       document.getElementById('btn-playbook').addEventListener('click', () => {
         renderPlaybookModal();
         openModal('playbook-modal');
@@ -2014,6 +2198,12 @@
       document.getElementById('btn-close-playbook').addEventListener('click', () => closeModal('playbook-modal'));
       document.getElementById('playbook-modal').addEventListener('click', (e) => {
         if (e.target.id === 'playbook-modal') closeModal('playbook-modal');
+      });
+      document.getElementById('btn-create-new-play').addEventListener('click', () => {
+        const nameVal = document.getElementById('new-play-name').value;
+        const fmtVal = document.getElementById('new-play-format').value;
+        const sideVal = document.getElementById('new-play-side').value;
+        createNewCustomPlay(nameVal, fmtVal, sideVal);
       });
       document.getElementById('btn-confirm-save').addEventListener('click', () => {
         const val = document.getElementById('play-name-input').value;
