@@ -22,11 +22,14 @@
       --accent: #0284c7;
       --danger: #dc2626;
       --success: #16a34a;
+      --warning: #d97706;
       --field-bg: #ffffff;
       --field-line: #1e293b;
       --field-subline: #cbd5e1;
       --los-color: #2563eb;
       --first-down-color: #ea580c;
+      --rush-line-color: #dc2626;
+      --norun-fill: rgba(239, 68, 68, 0.08);
       --modal-bg: #ffffff;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
       --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -45,11 +48,14 @@
       --accent: #38bdf8;
       --danger: #ef4444;
       --success: #22c55e;
+      --warning: #f59e0b;
       --field-bg: #0f172a;
       --field-line: #e2e8f0;
       --field-subline: #334155;
       --los-color: #60a5fa;
       --first-down-color: #fb923c;
+      --rush-line-color: #f87171;
+      --norun-fill: rgba(248, 113, 113, 0.12);
       --modal-bg: #111827;
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
       --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.5);
@@ -110,8 +116,8 @@
       flex-direction: column;
       justify-content: flex-start;
       align-items: stretch;
-      width: 132px;
-      max-width: 32vw;
+      width: 136px;
+      max-width: 34vw;
       height: 100%;
       overflow-y: auto;
       padding: 8px 6px;
@@ -142,7 +148,8 @@
     }
 
     #app-container.dock-sides .play-title-badge,
-    #app-container.dock-sides .select-field {
+    #app-container.dock-sides .select-field,
+    #app-container.dock-sides .clock-pill {
       max-width: 100%;
       width: 100%;
       font-size: 11px;
@@ -203,7 +210,7 @@
     .segmented-group .btn {
       border: none;
       min-height: 32px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 7px;
       background-color: transparent;
     }
@@ -218,7 +225,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      padding: 7px 11px;
+      padding: 7px 10px;
       font-size: 13px;
       font-weight: 700;
       border: 1px solid var(--border-bar);
@@ -264,17 +271,80 @@
     }
 
     .play-title-badge {
-      padding: 6px 12px;
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: 800;
       border-radius: 8px;
       background-color: var(--bg-app);
       border: 1px solid var(--border-bar);
       color: var(--text-main);
-      max-width: 210px;
+      max-width: 240px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .sit-chip {
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      background-color: var(--accent);
+      color: #ffffff;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* 25s Game Play Clock Pill */
+    .clock-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-bar);
+      border-radius: 8px;
+      padding: 2px 6px;
+      min-height: 36px;
+    }
+
+    .clock-pill.visible {
+      display: inline-flex;
+    }
+
+    .clock-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: var(--btn-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .clock-display.warn {
+      background-color: var(--warning);
+      color: #ffffff;
+    }
+
+    .clock-display.crit {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .clock-reset-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 6px;
     }
 
     /* Zoom Control Pill */
@@ -321,7 +391,7 @@
       height: 100%;
       overflow: hidden;
       background-color: var(--bg-app);
-      touch-action: none; /* Enables custom 1-finger draw/drag & 2-finger pinch/pan */
+      touch-action: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -383,8 +453,8 @@
       border: 1px solid var(--border-bar);
       border-radius: 14px;
       width: 100%;
-      max-width: 560px;
-      max-height: 85vh;
+      max-width: 600px;
+      max-height: 88vh;
       display: flex;
       flex-direction: column;
       box-shadow: var(--shadow-md);
@@ -419,6 +489,30 @@
       gap: 8px;
     }
 
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid var(--border-bar);
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     .grid-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -434,6 +528,19 @@
       border: 1px solid var(--border-bar);
       border-radius: 10px;
       background-color: var(--bg-app);
+    }
+
+    .fav-btn {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 4px;
+      color: var(--text-muted);
+    }
+
+    .fav-btn.starred {
+      color: #eab308;
     }
 
     .input-field {
@@ -475,8 +582,8 @@
         min-height: 32px;
       }
       .play-title-badge {
-        max-width: 125px;
-        font-size: 12px;
+        max-width: 155px;
+        font-size: 11px;
       }
     }
   </style>
@@ -489,6 +596,18 @@
     <!-- PRIMARY TOOLBAR -->
     <header class="toolbar">
       <div class="toolbar-group">
+        <!-- Practice vs. Game Mode Toggle -->
+        <div class="segmented-group" role="group" aria-label="Session Mode">
+          <button id="btn-session-practice" class="btn active" type="button">Practice</button>
+          <button id="btn-session-game" class="btn" type="button">Game</button>
+        </div>
+
+        <!-- 25-Second Play Clock (Visible in Game Mode) -->
+        <div id="game-clock-pill" class="clock-pill" aria-label="25 Second Play Clock">
+          <span id="clock-display" class="clock-display" title="Tap to Start/Pause 25s Clock">25s</span>
+          <button id="btn-clock-reset" class="clock-reset-btn" type="button" title="Reset 25s Clock">↺</button>
+        </div>
+
         <!-- Separate Format Buttons -->
         <div class="segmented-group" role="group" aria-label="Game Format">
           <button id="btn-format-5v5" class="btn" type="button">5v5</button>
@@ -512,7 +631,10 @@
           <option value="soccer-s2s">Soccer (Sideline-to-Sideline)</option>
         </select>
 
-        <div id="current-play-name" class="play-title-badge">7v7 Doubles Quick Mesh</div>
+        <div id="current-play-badge" class="play-title-badge">
+          <span id="current-play-sit" class="sit-chip">BASE</span>
+          <span id="current-play-name">7v7 Doubles Quick Mesh</span>
+        </div>
       </div>
 
       <div class="toolbar-group">
@@ -543,9 +665,10 @@
     <!-- SECONDARY TOOLBAR -->
     <footer class="toolbar toolbar-bottom">
       <div class="toolbar-group">
-        <!-- Explicit Move, Route, and Annotate Mode Buttons -->
+        <!-- Explicit Move, Motion (Dashed), Route (Solid), and Annotate Mode Buttons -->
         <div class="segmented-group" role="group" aria-label="Interaction Mode">
           <button id="btn-mode-move" class="btn" type="button">Move</button>
+          <button id="btn-mode-motion" class="btn" type="button">Motion</button>
           <button id="btn-mode-route" class="btn active" type="button">Route</button>
           <button id="btn-mode-draw" class="btn" type="button">Annotate</button>
         </div>
@@ -582,11 +705,11 @@
     </div>
   </div>
 
-  <!-- PLAYBOOK & CREATE NEW PLAY MODAL -->
+  <!-- PLAYBOOK, CALL SHEET & CREATE NEW PLAY MODAL -->
   <div id="playbook-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
-        <span id="playbook-modal-title">Playbook & Custom Plays</span>
+        <span id="playbook-modal-title">Playbook & Call Sheet</span>
         <button id="btn-close-playbook" class="btn" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -594,7 +717,7 @@
         <div class="new-play-box">
           <strong id="new-play-heading" style="font-size:13px;">+ Create New Custom Play</strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input id="new-play-name" class="input-field" style="flex:1; min-width:150px;" type="text" placeholder="New play name (e.g. Trips Post)..." />
+            <input id="new-play-name" class="input-field" style="flex:1; min-width:140px;" type="text" placeholder="New play name (e.g. Trips Post)..." />
             <select id="new-play-format" class="select-field">
               <option value="5v5">5v5</option>
               <option value="7v7" selected>7v7</option>
@@ -603,14 +726,44 @@
               <option value="offense">OFF</option>
               <option value="defense">DEF</option>
             </select>
+            <select id="new-play-situation" class="select-field">
+              <option value="Base">Base</option>
+              <option value="4th & Long">3rd/4th & Long</option>
+              <option value="No-Run / Red Zone">No-Run / Goal Line</option>
+              <option value="2-Pt">2-Pt Conversion</option>
+            </select>
             <button id="btn-create-new-play" class="btn btn-primary" type="button">+ Create</button>
           </div>
         </div>
 
-        <!-- Save Current Board Play -->
-        <div style="display:flex; gap:8px;">
-          <input id="play-name-input" class="input-field" type="text" placeholder="Current play name..." />
-          <button id="btn-confirm-save" class="btn btn-success" type="button">💾 Save Current</button>
+        <!-- Save Current Board Play with Situation Tag -->
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input id="play-name-input" class="input-field" style="flex:1; min-width:150px;" type="text" placeholder="Current play name..." />
+          <select id="save-play-situation" class="select-field">
+            <option value="Base">Base</option>
+            <option value="4th & Long">3rd/4th & Long</option>
+            <option value="No-Run / Red Zone">No-Run / Goal Line</option>
+            <option value="2-Pt">2-Pt Conversion</option>
+          </select>
+          <button id="btn-confirm-save" class="btn btn-success" type="button">💾 Save</button>
+        </div>
+
+        <!-- Situational & Call Sheet Filter Bar + JSON Export/Import -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div id="situation-filters" class="filter-bar">
+            <button class="filter-pill active" data-filter="ALL" type="button">All</button>
+            <button class="filter-pill" data-filter="FAV" type="button">★ Call Sheet</button>
+            <button class="filter-pill" data-filter="Base" type="button">Base</button>
+            <button class="filter-pill" data-filter="4th & Long" type="button">4th & Long</button>
+            <button class="filter-pill" data-filter="No-Run / Red Zone" type="button">No-Run</button>
+            <button class="filter-pill" data-filter="2-Pt" type="button">2-Pt</button>
+          </div>
+
+          <div style="display:flex; gap:6px;">
+            <button id="btn-export-json" class="btn" style="min-height:30px; padding:4px 8px; font-size:12px;" type="button">⬇ Export JSON</button>
+            <button id="btn-import-json" class="btn" style="min-height:30px; padding:4px 8px; font-size:12px;" type="button">⬆ Import JSON</button>
+            <input id="import-json-input" type="file" accept=".json,application/json" style="display:none;" />
+          </div>
         </div>
 
         <!-- Saved Plays List -->
@@ -626,10 +779,12 @@
     /* ==========================================================================
        1. APPLICATION STATE & TRANSLATIONS
        ========================================================================== */
-    const STORAGE_KEY = 'flag_playmaker_pro_v4';
+    const STORAGE_KEY = 'flag_playmaker_pro_v5';
 
     const I18N = {
       en: {
+        practice: 'Practice',
+        game: 'Game',
         offense: 'OFF',
         defense: 'DEF',
         formations: 'Formations',
@@ -643,6 +798,7 @@
         hideBars: '👁 Hide',
         showBars: '👁 Show Bars',
         moveMode: 'Move',
+        motionMode: 'Motion',
         routeMode: 'Route',
         annotate: 'Annotate',
         animate: '▶ Animate',
@@ -651,23 +807,29 @@
         undo: '↩ Undo',
         clear: '✕ Clear',
         save: '💾 Save',
-        savedPlaybook: 'Playbook & Custom Plays',
+        savedPlaybook: 'Playbook & Call Sheet',
         newPlayHeading: '+ Create New Custom Play',
         newPlayPlaceholder: 'New play name (e.g. Trips Post)...',
         createBtn: '+ Create',
-        saveCurrentBtn: '💾 Save Current',
+        saveCurrentBtn: '💾 Save',
         enterPlayName: 'Current play name...',
         load: 'Load',
-        delete: 'Delete',
         toastSaved: 'Play saved to playbook!',
-        toastCreated: 'New blank play created! Draw routes & tap Save.',
-        toastCleared: 'Routes & annotations cleared',
+        toastCreated: 'New play created! Draw motion/routes & tap Save.',
+        toastCleared: 'Motion, routes & annotations cleared',
         toastFlipped: 'Play flipped horizontally',
-        toastNoRoutes: 'Draw a route first to animate!',
+        toastNoRoutes: 'Draw a motion or route first to animate!',
         toastZoomReset: 'Zoom & position reset',
-        hintDrag: 'Move mode: drag players • Route mode: drag from player • Pinch with 2 fingers to zoom at touch point'
+        toastExported: 'Playbook JSON backup downloaded!',
+        toastImported: 'Playbook imported successfully!',
+        toastImportErr: 'Invalid playbook JSON file',
+        toastGameMode: 'Game Mode: 25s Play Clock & Call Sheet active',
+        toastPracticeMode: 'Practice Mode: Untimed walk-through board',
+        hintDrag: 'Move: drag player • Motion: dashed pre-snap shift • Route: solid route • Pinch to zoom'
       },
       es: {
+        practice: 'Práctica',
+        game: 'Juego',
         offense: 'ATAQ',
         defense: 'DEF',
         formations: 'Formaciones',
@@ -681,6 +843,7 @@
         hideBars: '👁 Ocultar',
         showBars: '👁 Mostrar Barras',
         moveMode: 'Mover',
+        motionMode: 'Moción',
         routeMode: 'Ruta',
         annotate: 'Anotar',
         animate: '▶ Animar',
@@ -689,21 +852,25 @@
         undo: '↩ Deshacer',
         clear: '✕ Limpiar',
         save: '💾 Guardar',
-        savedPlaybook: 'Libro de Jugadas',
+        savedPlaybook: 'Libro de Jugadas y Call Sheet',
         newPlayHeading: '+ Crear Nueva Jugada Personalizada',
         newPlayPlaceholder: 'Nombre de nueva jugada...',
         createBtn: '+ Crear',
-        saveCurrentBtn: '💾 Guardar Actual',
+        saveCurrentBtn: '💾 Guardar',
         enterPlayName: 'Nombre de la jugada...',
         load: 'Cargar',
-        delete: 'Eliminar',
         toastSaved: '¡Jugada guardada!',
-        toastCreated: '¡Nueva jugada lista! Dibuja rutas y presiona Guardar.',
-        toastCleared: 'Rutas y anotaciones borradas',
+        toastCreated: '¡Nueva jugada lista! Dibuja moción/rutas y guarda.',
+        toastCleared: 'Mociones, rutas y anotaciones borradas',
         toastFlipped: 'Jugada volteada',
-        toastNoRoutes: '¡Dibuja una ruta primero para animar!',
+        toastNoRoutes: '¡Dibuja una moción o ruta primero para animar!',
         toastZoomReset: 'Zoom y posición restablecidos',
-        hintDrag: 'Modo Mover: arrastra jugadores • Modo Ruta: arrastra desde jugador • Pellizca con 2 dedos para zoom'
+        toastExported: '¡Respaldo JSON descargado!',
+        toastImported: '¡Jugadas importadas con éxito!',
+        toastImportErr: 'Archivo JSON inválido',
+        toastGameMode: 'Modo Juego: Reloj de 25s y Call Sheet activos',
+        toastPracticeMode: 'Modo Práctica: Pizarra sin reloj',
+        hintDrag: 'Mover: arrastra jugador • Moción: línea punteada • Ruta: línea sólida • Pellizca para zoom'
       }
     };
 
@@ -714,14 +881,16 @@
         name: '7v7 Doubles Quick Mesh',
         format: '7v7',
         side: 'offense',
+        situation: 'Base',
+        favorite: true,
         players: [
-          { id: 'C', label: 'C', role: 'center', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 74 }, { x: 42, y: 70 }] },
-          { id: 'QB', label: 'QB', role: 'qb', x: 50, y: 92, color: '#dc2626', route: [{ x: 50, y: 96 }] },
-          { id: 'X', label: 'X', role: 'wr', x: 14, y: 82, color: '#0284c7', route: [{ x: 14, y: 72 }, { x: 64, y: 72 }] },
-          { id: 'H', label: 'H', role: 'slot', x: 32, y: 84, color: '#16a34a', route: [{ x: 32, y: 66 }, { x: 20, y: 54 }] },
-          { id: 'Y', label: 'Y', role: 'slot', x: 68, y: 84, color: '#9333ea', route: [{ x: 68, y: 74 }, { x: 34, y: 74 }] },
-          { id: 'Z', label: 'Z', role: 'wr', x: 86, y: 82, color: '#ea580c', route: [{ x: 86, y: 56 }, { x: 68, y: 44 }] },
-          { id: 'RB', label: 'RB', role: 'rb', x: 42, y: 94, color: '#0284c7', route: [{ x: 24, y: 90 }, { x: 14, y: 80 }] }
+          { id: 'C', label: 'C', role: 'center', x: 50, y: 82, color: '#0f172a', motion: [], route: [{ x: 50, y: 74 }, { x: 42, y: 70 }] },
+          { id: 'QB', label: 'QB', role: 'qb', x: 50, y: 92, color: '#dc2626', motion: [], route: [{ x: 50, y: 96 }] },
+          { id: 'X', label: 'X', role: 'wr', x: 14, y: 82, color: '#0284c7', motion: [], route: [{ x: 14, y: 72 }, { x: 64, y: 72 }] },
+          { id: 'H', label: 'H', role: 'slot', x: 32, y: 84, color: '#16a34a', motion: [], route: [{ x: 32, y: 66 }, { x: 20, y: 54 }] },
+          { id: 'Y', label: 'Y', role: 'slot', x: 68, y: 84, color: '#9333ea', motion: [], route: [{ x: 68, y: 74 }, { x: 34, y: 74 }] },
+          { id: 'Z', label: 'Z', role: 'wr', x: 86, y: 82, color: '#ea580c', motion: [], route: [{ x: 86, y: 56 }, { x: 68, y: 44 }] },
+          { id: 'RB', label: 'RB', role: 'rb', x: 42, y: 94, color: '#0284c7', motion: [], route: [{ x: 24, y: 90 }, { x: 14, y: 80 }] }
         ],
         annotations: []
       },
@@ -730,14 +899,16 @@
         name: '7v7 Trips Eagles (Flood)',
         format: '7v7',
         side: 'offense',
+        situation: '4th & Long',
+        favorite: true,
         players: [
-          { id: 'C', label: 'C', role: 'center', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 75 }, { x: 40, y: 75 }] },
-          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 56, y: 95 }] },
-          { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [{ x: 14, y: 60 }, { x: 45, y: 52 }] },
-          { id: 'H', label: 'H', x: 64, y: 84, color: '#16a34a', route: [{ x: 64, y: 64 }, { x: 86, y: 54 }] },
-          { id: 'Y', label: 'Y', x: 76, y: 82, color: '#9333ea', route: [{ x: 76, y: 70 }, { x: 92, y: 70 }] },
-          { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', route: [{ x: 88, y: 44 }] },
-          { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [{ x: 66, y: 88 }, { x: 88, y: 80 }] }
+          { id: 'C', label: 'C', role: 'center', x: 50, y: 82, color: '#0f172a', motion: [], route: [{ x: 50, y: 75 }, { x: 40, y: 75 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [{ x: 56, y: 95 }] },
+          { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', motion: [], route: [{ x: 14, y: 54 }, { x: 45, y: 46 }] },
+          { id: 'H', label: 'H', x: 64, y: 84, color: '#16a34a', motion: [], route: [{ x: 64, y: 60 }, { x: 86, y: 48 }] },
+          { id: 'Y', label: 'Y', x: 76, y: 82, color: '#9333ea', motion: [], route: [{ x: 76, y: 68 }, { x: 92, y: 68 }] },
+          { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', motion: [], route: [{ x: 88, y: 40 }] },
+          { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', motion: [], route: [{ x: 66, y: 88 }, { x: 88, y: 80 }] }
         ],
         annotations: []
       },
@@ -746,14 +917,16 @@
         name: '7v7 Bunch RPO Jet Fake Screen',
         format: '7v7',
         side: 'offense',
+        situation: 'No-Run / Red Zone',
+        favorite: true,
         players: [
-          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 76 }, { x: 32, y: 78 }] },
-          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 46, y: 95 }] },
-          { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [{ x: 14, y: 48 }] },
-          { id: 'H', label: 'H', x: 68, y: 82, color: '#16a34a', route: [{ x: 54, y: 88 }, { x: 26, y: 86 }] },
-          { id: 'Y', label: 'Y', x: 74, y: 86, color: '#9333ea', route: [{ x: 74, y: 66 }, { x: 88, y: 56 }] },
-          { id: 'Z', label: 'Z', x: 80, y: 82, color: '#ea580c', route: [{ x: 80, y: 74 }, { x: 62, y: 74 }] },
-          { id: 'RB', label: 'RB', x: 58, y: 94, color: '#0284c7', route: [{ x: 38, y: 90 }, { x: 22, y: 84 }] }
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [{ x: 50, y: 76 }, { x: 32, y: 78 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [{ x: 46, y: 95 }] },
+          { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', motion: [], route: [{ x: 14, y: 48 }] },
+          { id: 'H', label: 'H', x: 68, y: 84, color: '#16a34a', motion: [{ x: 54, y: 86 }], route: [{ x: 26, y: 85 }] },
+          { id: 'Y', label: 'Y', x: 74, y: 86, color: '#9333ea', motion: [], route: [{ x: 74, y: 66 }, { x: 88, y: 56 }] },
+          { id: 'Z', label: 'Z', x: 80, y: 82, color: '#ea580c', motion: [], route: [{ x: 80, y: 74 }, { x: 62, y: 74 }] },
+          { id: 'RB', label: 'RB', x: 58, y: 94, color: '#0284c7', motion: [], route: [{ x: 38, y: 90 }, { x: 22, y: 84 }] }
         ],
         annotations: []
       },
@@ -762,54 +935,62 @@
         name: '5v5 Spread Quick Mesh',
         format: '5v5',
         side: 'offense',
+        situation: 'Base',
+        favorite: true,
         players: [
-          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 64 }, { x: 40, y: 56 }] },
-          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 50, y: 96 }] },
-          { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', route: [{ x: 16, y: 73 }, { x: 68, y: 73 }] },
-          { id: 'Y', label: 'Y', x: 72, y: 84, color: '#16a34a', route: [{ x: 72, y: 75 }, { x: 28, y: 75 }] },
-          { id: 'Z', label: 'Z', x: 86, y: 82, color: '#ea580c', route: [{ x: 86, y: 52 }] }
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [{ x: 50, y: 64 }, { x: 40, y: 56 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [{ x: 50, y: 96 }] },
+          { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', motion: [], route: [{ x: 16, y: 73 }, { x: 68, y: 73 }] },
+          { id: 'Y', label: 'Y', x: 72, y: 84, color: '#16a34a', motion: [], route: [{ x: 72, y: 75 }, { x: 28, y: 75 }] },
+          { id: 'Z', label: 'Z', x: 86, y: 82, color: '#ea580c', motion: [], route: [{ x: 86, y: 48 }] }
         ],
         annotations: []
       },
       {
         id: 'starter-5v5-rpo-jet',
-        name: '5v5 Right RPO Jet Fake & Screen',
+        name: '5v5 Yaz Jet Fake & Screen',
         format: '5v5',
         side: 'offense',
+        situation: 'No-Run / Red Zone',
+        favorite: true,
         players: [
-          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 76 }, { x: 26, y: 80 }] },
-          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 45, y: 95 }] },
-          { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [{ x: 18, y: 52 }] },
-          { id: 'Y', label: 'Y', x: 68, y: 84, color: '#16a34a', route: [{ x: 52, y: 88 }, { x: 24, y: 85 }] },
-          { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', route: [{ x: 84, y: 66 }, { x: 64, y: 60 }] }
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [{ x: 50, y: 76 }, { x: 26, y: 80 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [{ x: 45, y: 95 }] },
+          { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', motion: [], route: [{ x: 18, y: 52 }] },
+          { id: 'Y', label: 'Y', x: 68, y: 85, color: '#16a34a', motion: [{ x: 52, y: 86 }], route: [{ x: 24, y: 85 }] },
+          { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', motion: [], route: [{ x: 84, y: 66 }, { x: 64, y: 60 }] }
         ],
         annotations: []
       },
       {
         id: 'starter-5v5-trips-hitch',
-        name: '5v5 Trips Hitch & Seam',
+        name: '5v5 Trips Hitch & Deep Seam',
         format: '5v5',
         side: 'offense',
+        situation: '4th & Long',
+        favorite: false,
         players: [
-          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 72 }, { x: 32, y: 72 }] },
-          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 54, y: 95 }] },
-          { id: 'X', label: 'X', x: 64, y: 84, color: '#0284c7', route: [{ x: 64, y: 50 }] },
-          { id: 'Y', label: 'Y', x: 76, y: 82, color: '#16a34a', route: [{ x: 76, y: 68 }, { x: 88, y: 64 }] },
-          { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', route: [{ x: 88, y: 74 }, { x: 84, y: 76 }] }
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [{ x: 50, y: 72 }, { x: 32, y: 72 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [{ x: 54, y: 95 }] },
+          { id: 'X', label: 'X', x: 64, y: 84, color: '#0284c7', motion: [], route: [{ x: 64, y: 44 }] },
+          { id: 'Y', label: 'Y', x: 76, y: 82, color: '#16a34a', motion: [], route: [{ x: 76, y: 64 }, { x: 88, y: 58 }] },
+          { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', motion: [], route: [{ x: 88, y: 74 }, { x: 84, y: 76 }] }
         ],
         annotations: []
       },
       {
         id: 'starter-5v5-bunch-option',
-        name: '5v5 Bunch Smash / Option',
+        name: '5v5 Bunch Smash / 2-Pt Option',
         format: '5v5',
         side: 'offense',
+        situation: '2-Pt',
+        favorite: true,
         players: [
-          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [{ x: 50, y: 70 }, { x: 68, y: 66 }] },
-          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [{ x: 46, y: 95 }] },
-          { id: 'X', label: 'X', x: 22, y: 82, color: '#0284c7', route: [{ x: 22, y: 74 }, { x: 14, y: 76 }] },
-          { id: 'Y', label: 'Y', x: 28, y: 86, color: '#16a34a', route: [{ x: 28, y: 64 }, { x: 14, y: 50 }] },
-          { id: 'Z', label: 'Z', x: 34, y: 82, color: '#ea580c', route: [{ x: 34, y: 68 }, { x: 54, y: 68 }] }
+          { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [{ x: 50, y: 70 }, { x: 68, y: 66 }] },
+          { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [{ x: 46, y: 95 }] },
+          { id: 'X', label: 'X', x: 22, y: 82, color: '#0284c7', motion: [], route: [{ x: 22, y: 74 }, { x: 14, y: 76 }] },
+          { id: 'Y', label: 'Y', x: 28, y: 86, color: '#16a34a', motion: [], route: [{ x: 28, y: 64 }, { x: 14, y: 50 }] },
+          { id: 'Z', label: 'Z', x: 34, y: 82, color: '#ea580c', motion: [], route: [{ x: 34, y: 68 }, { x: 54, y: 68 }] }
         ],
         annotations: []
       }
@@ -821,121 +1002,121 @@
           {
             name: '5v5 Right',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Left',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 32, y: 84, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 32, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Spread',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 72, y: 84, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 88, y: 82, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 72, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 88, y: 82, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Tight / Tuff',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 34, y: 82, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 64, y: 84, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 76, y: 82, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 34, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 64, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 76, y: 82, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Trips Right',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 64, y: 84, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 76, y: 82, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 64, y: 84, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 76, y: 82, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Trips Left',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 12, y: 84, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 24, y: 82, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 36, y: 84, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 12, y: 84, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 24, y: 82, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 36, y: 84, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Bunch Left',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 22, y: 82, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 28, y: 86, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 34, y: 82, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 22, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 28, y: 86, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 34, y: 82, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Bundle',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 40, y: 85, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 60, y: 85, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 50, y: 98, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 40, y: 85, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 60, y: 85, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 50, y: 98, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Yaz Motion',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 66, y: 86, color: '#16a34a', route: [{ x: 36, y: 86 }] },
-              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 66, y: 86, color: '#16a34a', motion: [{ x: 36, y: 86 }], route: [] },
+              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Yux Motion',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 34, y: 86, color: '#16a34a', route: [{ x: 64, y: 86 }] },
-              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 16, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 34, y: 86, color: '#16a34a', motion: [{ x: 64, y: 86 }], route: [] },
+              { id: 'Z', label: 'Z', x: 84, y: 82, color: '#ea580c', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 Czar Motion',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [] },
-              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 86, y: 86, color: '#ea580c', route: [{ x: 58, y: 88 }] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 86, y: 86, color: '#ea580c', motion: [{ x: 58, y: 88 }], route: [] }
             ]
           },
           {
             name: '5v5 Krux Motion',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 14, y: 86, color: '#0284c7', route: [{ x: 42, y: 88 }] },
-              { id: 'Y', label: 'Y', x: 32, y: 84, color: '#16a34a', route: [] },
-              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 14, y: 86, color: '#0284c7', motion: [{ x: 42, y: 88 }], route: [] },
+              { id: 'Y', label: 'Y', x: 32, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', motion: [], route: [] }
             ]
           }
         ],
@@ -943,51 +1124,51 @@
           {
             name: '5v5 Cover 0 (Man)',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'CB1', label: 'CB', x: 18, y: 78, color: '#0284c7', route: [] },
-              { id: 'LB', label: 'LB', x: 50, y: 76, color: '#9333ea', route: [] },
-              { id: 'S', label: 'S', x: 68, y: 76, color: '#16a34a', route: [] },
-              { id: 'CB2', label: 'CB', x: 84, y: 78, color: '#0284c7', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 18, y: 78, color: '#0284c7', motion: [], route: [] },
+              { id: 'LB', label: 'LB', x: 50, y: 76, color: '#9333ea', motion: [], route: [] },
+              { id: 'S', label: 'S', x: 68, y: 76, color: '#16a34a', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 84, y: 78, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 2 Double Hold',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'CB1', label: 'CB', x: 20, y: 74, color: '#0284c7', route: [] },
-              { id: 'CB2', label: 'CB', x: 80, y: 74, color: '#0284c7', route: [] },
-              { id: 'S1', label: 'S', x: 32, y: 54, color: '#16a34a', route: [] },
-              { id: 'S2', label: 'S', x: 68, y: 54, color: '#16a34a', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 20, y: 74, color: '#0284c7', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 80, y: 74, color: '#0284c7', motion: [], route: [] },
+              { id: 'S1', label: 'S', x: 32, y: 54, color: '#16a34a', motion: [], route: [] },
+              { id: 'S2', label: 'S', x: 68, y: 54, color: '#16a34a', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 2 Hold / Cut',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'CB1', label: 'CB', x: 20, y: 74, color: '#0284c7', route: [] },
-              { id: 'CB2', label: 'CB', x: 80, y: 78, color: '#0284c7', route: [] },
-              { id: 'S1', label: 'S', x: 32, y: 54, color: '#16a34a', route: [] },
-              { id: 'S2', label: 'S', x: 68, y: 52, color: '#16a34a', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 20, y: 74, color: '#0284c7', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 80, y: 78, color: '#0284c7', motion: [], route: [] },
+              { id: 'S1', label: 'S', x: 32, y: 54, color: '#16a34a', motion: [], route: [] },
+              { id: 'S2', label: 'S', x: 68, y: 52, color: '#16a34a', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 2 Double Cut',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'CB1', label: 'CB', x: 20, y: 78, color: '#0284c7', route: [] },
-              { id: 'CB2', label: 'CB', x: 80, y: 78, color: '#0284c7', route: [] },
-              { id: 'S1', label: 'S', x: 30, y: 52, color: '#16a34a', route: [] },
-              { id: 'S2', label: 'S', x: 70, y: 52, color: '#16a34a', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 20, y: 78, color: '#0284c7', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 80, y: 78, color: '#0284c7', motion: [], route: [] },
+              { id: 'S1', label: 'S', x: 30, y: 52, color: '#16a34a', motion: [], route: [] },
+              { id: 'S2', label: 'S', x: 70, y: 52, color: '#16a34a', motion: [], route: [] }
             ]
           },
           {
             name: '5v5 31 (Cover 3 Shell)',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'LB', label: 'LB', x: 50, y: 74, color: '#9333ea', route: [] },
-              { id: 'CB1', label: 'CB', x: 18, y: 62, color: '#0284c7', route: [] },
-              { id: 'FS', label: 'FS', x: 50, y: 48, color: '#16a34a', route: [] },
-              { id: 'CB2', label: 'CB', x: 82, y: 62, color: '#0284c7', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'LB', label: 'LB', x: 50, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 18, y: 62, color: '#0284c7', motion: [], route: [] },
+              { id: 'FS', label: 'FS', x: 50, y: 48, color: '#16a34a', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 82, y: 62, color: '#0284c7', motion: [], route: [] }
             ]
           }
         ]
@@ -997,85 +1178,85 @@
           {
             name: '7v7 Doubles',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [] },
-              { id: 'H', label: 'H', x: 32, y: 84, color: '#16a34a', route: [] },
-              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#9333ea', route: [] },
-              { id: 'Z', label: 'Z', x: 86, y: 82, color: '#ea580c', route: [] },
-              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'H', label: 'H', x: 32, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#9333ea', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 86, y: 82, color: '#ea580c', motion: [], route: [] },
+              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Trips Open',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [] },
-              { id: 'H', label: 'H', x: 64, y: 84, color: '#16a34a', route: [] },
-              { id: 'Y', label: 'Y', x: 76, y: 82, color: '#9333ea', route: [] },
-              { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', route: [] },
-              { id: 'RB', label: 'RB', x: 58, y: 94, color: '#0284c7', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'H', label: 'H', x: 64, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 76, y: 82, color: '#9333ea', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 88, y: 84, color: '#ea580c', motion: [], route: [] },
+              { id: 'RB', label: 'RB', x: 58, y: 94, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Bunch',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [] },
-              { id: 'H', label: 'H', x: 68, y: 82, color: '#16a34a', route: [] },
-              { id: 'Y', label: 'Y', x: 74, y: 86, color: '#9333ea', route: [] },
-              { id: 'Z', label: 'Z', x: 80, y: 82, color: '#ea580c', route: [] },
-              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'H', label: 'H', x: 68, y: 82, color: '#16a34a', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 74, y: 86, color: '#9333ea', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 80, y: 82, color: '#ea580c', motion: [], route: [] },
+              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Stack',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', route: [] },
-              { id: 'H', label: 'H', x: 18, y: 87, color: '#16a34a', route: [] },
-              { id: 'Y', label: 'Y', x: 82, y: 87, color: '#9333ea', route: [] },
-              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', route: [] },
-              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 18, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'H', label: 'H', x: 18, y: 87, color: '#16a34a', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 82, y: 87, color: '#9333ea', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 82, y: 82, color: '#ea580c', motion: [], route: [] },
+              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Condensed',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 30, y: 82, color: '#0284c7', route: [] },
-              { id: 'H', label: 'H', x: 39, y: 84, color: '#16a34a', route: [] },
-              { id: 'Y', label: 'Y', x: 61, y: 84, color: '#9333ea', route: [] },
-              { id: 'Z', label: 'Z', x: 70, y: 82, color: '#ea580c', route: [] },
-              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 30, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'H', label: 'H', x: 39, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 61, y: 84, color: '#9333ea', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 70, y: 82, color: '#ea580c', motion: [], route: [] },
+              { id: 'RB', label: 'RB', x: 42, y: 94, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Empty',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 12, y: 82, color: '#0284c7', route: [] },
-              { id: 'A', label: 'A', x: 26, y: 84, color: '#16a34a', route: [] },
-              { id: 'H', label: 'H', x: 38, y: 82, color: '#ea580c', route: [] },
-              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#9333ea', route: [] },
-              { id: 'Z', label: 'Z', x: 86, y: 82, color: '#0284c7', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 12, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'A', label: 'A', x: 26, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'H', label: 'H', x: 38, y: 82, color: '#ea580c', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 68, y: 84, color: '#9333ea', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 86, y: 82, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Quads',
             players: [
-              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', route: [] },
-              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', route: [] },
-              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', route: [] },
-              { id: 'A', label: 'A', x: 60, y: 84, color: '#16a34a', route: [] },
-              { id: 'H', label: 'H', x: 70, y: 82, color: '#ea580c', route: [] },
-              { id: 'Y', label: 'Y', x: 80, y: 84, color: '#9333ea', route: [] },
-              { id: 'Z', label: 'Z', x: 90, y: 82, color: '#0284c7', route: [] }
+              { id: 'C', label: 'C', x: 50, y: 82, color: '#0f172a', motion: [], route: [] },
+              { id: 'QB', label: 'QB', x: 50, y: 92, color: '#dc2626', motion: [], route: [] },
+              { id: 'X', label: 'X', x: 14, y: 82, color: '#0284c7', motion: [], route: [] },
+              { id: 'A', label: 'A', x: 60, y: 84, color: '#16a34a', motion: [], route: [] },
+              { id: 'H', label: 'H', x: 70, y: 82, color: '#ea580c', motion: [], route: [] },
+              { id: 'Y', label: 'Y', x: 80, y: 84, color: '#9333ea', motion: [], route: [] },
+              { id: 'Z', label: 'Z', x: 90, y: 82, color: '#0284c7', motion: [], route: [] }
             ]
           }
         ],
@@ -1083,73 +1264,73 @@
           {
             name: '7v7 Cover 0 (Man Blitz)',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'MLB', label: 'M', x: 50, y: 76, color: '#9333ea', route: [] },
-              { id: 'WLB', label: 'W', x: 32, y: 76, color: '#9333ea', route: [] },
-              { id: 'SLB', label: 'S', x: 68, y: 76, color: '#9333ea', route: [] },
-              { id: 'CB1', label: 'CB', x: 14, y: 78, color: '#0284c7', route: [] },
-              { id: 'FS', label: 'FS', x: 42, y: 68, color: '#16a34a', route: [] },
-              { id: 'CB2', label: 'CB', x: 86, y: 78, color: '#0284c7', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'MLB', label: 'M', x: 50, y: 76, color: '#9333ea', motion: [], route: [] },
+              { id: 'WLB', label: 'W', x: 32, y: 76, color: '#9333ea', motion: [], route: [] },
+              { id: 'SLB', label: 'S', x: 68, y: 76, color: '#9333ea', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 14, y: 78, color: '#0284c7', motion: [], route: [] },
+              { id: 'FS', label: 'FS', x: 42, y: 68, color: '#16a34a', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 86, y: 78, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Cover 2 Zone',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'MLB', label: 'M', x: 50, y: 72, color: '#9333ea', route: [] },
-              { id: 'WLB', label: 'W', x: 34, y: 74, color: '#9333ea', route: [] },
-              { id: 'SLB', label: 'S', x: 66, y: 74, color: '#9333ea', route: [] },
-              { id: 'CB1', label: 'CB', x: 16, y: 76, color: '#0284c7', route: [] },
-              { id: 'SS', label: 'SS', x: 30, y: 50, color: '#16a34a', route: [] },
-              { id: 'FS', label: 'FS', x: 70, y: 50, color: '#16a34a', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'MLB', label: 'M', x: 50, y: 72, color: '#9333ea', motion: [], route: [] },
+              { id: 'WLB', label: 'W', x: 34, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'SLB', label: 'S', x: 66, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 16, y: 76, color: '#0284c7', motion: [], route: [] },
+              { id: 'SS', label: 'SS', x: 30, y: 50, color: '#16a34a', motion: [], route: [] },
+              { id: 'FS', label: 'FS', x: 70, y: 50, color: '#16a34a', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Cover 3 Match',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'MLB', label: 'M', x: 50, y: 74, color: '#9333ea', route: [] },
-              { id: 'WLB', label: 'W', x: 32, y: 74, color: '#9333ea', route: [] },
-              { id: 'SLB', label: 'S', x: 68, y: 74, color: '#9333ea', route: [] },
-              { id: 'CB1', label: 'CB', x: 16, y: 62, color: '#0284c7', route: [] },
-              { id: 'FS', label: 'FS', x: 50, y: 46, color: '#16a34a', route: [] },
-              { id: 'CB2', label: 'CB', x: 84, y: 62, color: '#0284c7', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'MLB', label: 'M', x: 50, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'WLB', label: 'W', x: 32, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'SLB', label: 'S', x: 68, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 16, y: 62, color: '#0284c7', motion: [], route: [] },
+              { id: 'FS', label: 'FS', x: 50, y: 46, color: '#16a34a', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 84, y: 62, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Stack / Hybrid Shell',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'MLB', label: 'M', x: 50, y: 74, color: '#9333ea', route: [] },
-              { id: 'WLB', label: 'W', x: 30, y: 74, color: '#9333ea', route: [] },
-              { id: 'SLB', label: 'S', x: 70, y: 74, color: '#9333ea', route: [] },
-              { id: 'CB1', label: 'CB', x: 16, y: 72, color: '#0284c7', route: [] },
-              { id: 'FS', label: 'FS', x: 50, y: 50, color: '#16a34a', route: [] },
-              { id: 'CB2', label: 'CB', x: 84, y: 60, color: '#0284c7', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'MLB', label: 'M', x: 50, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'WLB', label: 'W', x: 30, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'SLB', label: 'S', x: 70, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 16, y: 72, color: '#0284c7', motion: [], route: [] },
+              { id: 'FS', label: 'FS', x: 50, y: 50, color: '#16a34a', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 84, y: 60, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Trips Check (Solo/Poach)',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'CB1', label: 'CB', x: 14, y: 76, color: '#0284c7', route: [] },
-              { id: 'SS', label: 'SS', x: 38, y: 52, color: '#16a34a', route: [] },
-              { id: 'MLB', label: 'M', x: 60, y: 74, color: '#9333ea', route: [] },
-              { id: 'SLB', label: 'S', x: 74, y: 74, color: '#9333ea', route: [] },
-              { id: 'FS', label: 'FS', x: 74, y: 50, color: '#16a34a', route: [] },
-              { id: 'CB2', label: 'CB', x: 88, y: 74, color: '#0284c7', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 14, y: 76, color: '#0284c7', motion: [], route: [] },
+              { id: 'SS', label: 'SS', x: 38, y: 52, color: '#16a34a', motion: [], route: [] },
+              { id: 'MLB', label: 'M', x: 60, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'SLB', label: 'S', x: 74, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'FS', label: 'FS', x: 74, y: 50, color: '#16a34a', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 88, y: 74, color: '#0284c7', motion: [], route: [] }
             ]
           },
           {
             name: '7v7 Empty / Quads Check',
             players: [
-              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', route: [] },
-              { id: 'CB1', label: 'CB', x: 14, y: 76, color: '#0284c7', route: [] },
-              { id: 'WLB', label: 'W', x: 56, y: 74, color: '#9333ea', route: [] },
-              { id: 'MLB', label: 'M', x: 68, y: 74, color: '#9333ea', route: [] },
-              { id: 'SLB', label: 'S', x: 80, y: 74, color: '#9333ea', route: [] },
-              { id: 'FS', label: 'FS', x: 68, y: 48, color: '#16a34a', route: [] },
-              { id: 'CB2', label: 'CB', x: 90, y: 72, color: '#0284c7', route: [] }
+              { id: 'R', label: 'R', x: 50, y: 66, color: '#dc2626', motion: [], route: [] },
+              { id: 'CB1', label: 'CB', x: 14, y: 76, color: '#0284c7', motion: [], route: [] },
+              { id: 'WLB', label: 'W', x: 56, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'MLB', label: 'M', x: 68, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'SLB', label: 'S', x: 80, y: 74, color: '#9333ea', motion: [], route: [] },
+              { id: 'FS', label: 'FS', x: 68, y: 48, color: '#16a34a', motion: [], route: [] },
+              { id: 'CB2', label: 'CB', x: 90, y: 72, color: '#0284c7', motion: [], route: [] }
             ]
           }
         ]
@@ -1159,14 +1340,17 @@
     const state = {
       lang: 'en',
       darkMode: false,
+      sessionMode: 'practice', // 'practice' | 'game'
       dockSides: false,
       barsHidden: false,
       format: '7v7',
       side: 'offense',
-      fieldType: 'football-e2e', // 'football-e2e' | 'football-s2s' | 'soccer-e2e' | 'soccer-s2s'
-      mode: 'route', // 'move' | 'route' | 'draw'
+      fieldType: 'football-e2e',
+      mode: 'route', // 'move' | 'motion' | 'route' | 'draw'
       activeColor: '#0284c7',
       playName: '7v7 Doubles Quick Mesh',
+      playSituation: 'Base',
+      playbookFilter: 'ALL',
       players: [],
       annotations: [],
       undoStack: [],
@@ -1178,7 +1362,56 @@
     };
 
     /* ==========================================================================
-       2. ZOOM & PAN ENGINE (True Focal-Point Pinch-to-Zoom + 2-Finger Pan)
+       2. 25-SECOND GAME PLAY CLOCK ENGINE
+       ========================================================================== */
+    const clockState = {
+      seconds: 25,
+      running: false,
+      intervalId: null
+    };
+
+    function renderClockUI() {
+      const disp = document.getElementById('clock-display');
+      if (!disp) return;
+      disp.textContent = `${clockState.seconds}s`;
+      disp.classList.toggle('warn', clockState.seconds <= 10 && clockState.seconds > 5);
+      disp.classList.toggle('crit', clockState.seconds <= 5);
+    }
+
+    function stopClock() {
+      clockState.running = false;
+      if (clockState.intervalId) {
+        clearInterval(clockState.intervalId);
+        clockState.intervalId = null;
+      }
+    }
+
+    function toggleClock() {
+      if (clockState.running) {
+        stopClock();
+        return;
+      }
+      if (clockState.seconds <= 0) clockState.seconds = 25;
+      clockState.running = true;
+      renderClockUI();
+      clockState.intervalId = setInterval(() => {
+        clockState.seconds -= 1;
+        if (clockState.seconds <= 0) {
+          clockState.seconds = 0;
+          stopClock();
+        }
+        renderClockUI();
+      }, 1000);
+    }
+
+    function resetClock() {
+      stopClock();
+      clockState.seconds = 25;
+      renderClockUI();
+    }
+
+    /* ==========================================================================
+       3. ZOOM & PAN ENGINE (True Focal-Point Pinch-to-Zoom + 2-Finger Pan)
        ========================================================================== */
     const viewport = document.getElementById('field-viewport');
     const stage = document.getElementById('field-stage');
@@ -1248,7 +1481,7 @@
     }
 
     /* ==========================================================================
-       3. CANVAS SIZING (Landscape Fit-Width + Portrait Fit) & COORDINATES
+       4. CANVAS SIZING (Landscape Fit-Width + Portrait Fit) & COORDINATES
        ========================================================================== */
     function isSidelineOrientation() {
       return state.fieldType === 'football-s2s' || state.fieldType === 'soccer-s2s';
@@ -1266,7 +1499,6 @@
       let height = width / aspect;
 
       if (isLandscape) {
-        // Landscape mode: fit full width of viewport and position LOS near center so play is immediately readable
         width = availW;
         height = width / aspect;
         if (height > availH) {
@@ -1308,7 +1540,7 @@
     }
 
     /* ==========================================================================
-       4. FIELD, ROUTE & PLAYER RENDERING (Football & Soccer, E2E & S2S)
+       5. FIELD, RULE MARKINGS, MOTION & ROUTE RENDERING
        ========================================================================== */
     function getCssVar(name) {
       return getComputedStyle(document.body).getPropertyValue(name).trim();
@@ -1369,6 +1601,8 @@
       const subLine = getCssVar('--field-subline');
       const losColor = getCssVar('--los-color');
       const fdColor = getCssVar('--first-down-color');
+      const rushColor = getCssVar('--rush-line-color');
+      const noRunFill = getCssVar('--norun-fill');
 
       const isSoccer = state.fieldType.startsWith('soccer');
       const isCrossField = isSidelineOrientation();
@@ -1376,12 +1610,22 @@
       ctx.fillStyle = fieldBg;
       ctx.fillRect(0, 0, w, h);
 
+      // Endzones (Top y=0..16, Bottom y=104..120)
       const ezTop = (16 / 120) * h;
       const ezBot = (104 / 120) * h;
 
       ctx.fillStyle = state.darkMode ? 'rgba(56, 189, 248, 0.08)' : 'rgba(2, 132, 199, 0.07)';
       ctx.fillRect(0, 0, w, ezTop);
       ctx.fillRect(0, ezBot, w, h - ezBot);
+
+      // 5-Yard No-Run Zones (5 units below goal line y=16..23 and 5 units before gain line y=50..57)
+      const nrGoalBottom = (23 / 120) * h;
+      const fdY = (50 / 120) * h;
+      const nrMidBottom = (57 / 120) * h;
+
+      ctx.fillStyle = noRunFill;
+      ctx.fillRect(0, ezTop, w, nrGoalBottom - ezTop);
+      ctx.fillRect(0, fdY, w, nrMidBottom - fdY);
 
       if (isSoccer) {
         drawSoccerUnderlay(w, h, subLine, isCrossField);
@@ -1415,6 +1659,7 @@
         }
       }
 
+      // Endzone goal lines
       ctx.strokeStyle = fieldLine;
       ctx.lineWidth = 2.5;
       if (isCrossField || isSoccer) ctx.setLineDash([6, 4]);
@@ -1426,6 +1671,27 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
+      // Subtle No-Run Zone boundary lines & micro-labels
+      ctx.save();
+      ctx.strokeStyle = rushColor;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, nrGoalBottom);
+      ctx.lineTo(w, nrGoalBottom);
+      ctx.moveTo(0, nrMidBottom);
+      ctx.lineTo(w, nrMidBottom);
+      ctx.stroke();
+
+      ctx.fillStyle = rushColor;
+      ctx.font = '700 9px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('NO-RUN ZONE (5 YD)', w - 6, ezTop + 10);
+      ctx.fillText('NO-RUN ZONE (5 YD)', w - 6, fdY + 10);
+      ctx.restore();
+
+      // Endzone Labels
       ctx.fillStyle = subLine;
       ctx.font = `800 ${Math.max(11, Math.floor(w * 0.036))}px sans-serif`;
       ctx.textAlign = 'center';
@@ -1436,7 +1702,6 @@
       ctx.fillText(botLabel, w / 2, ezBot + (h - ezBot) / 2);
 
       // First Down / Midfield Gain Line (y = 50)
-      const fdY = (50 / 120) * h;
       ctx.strokeStyle = fdColor;
       ctx.lineWidth = 2.5;
       ctx.setLineDash([8, 6]);
@@ -1445,6 +1710,23 @@
       ctx.lineTo(w, fdY);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // 7-Yard Defensive Rush Line (7 yards / ~12 units above LOS y=82 -> y=70)
+      const rushY = (70 / 120) * h;
+      ctx.save();
+      ctx.strokeStyle = rushColor;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(0, rushY);
+      ctx.lineTo(w, rushY);
+      ctx.stroke();
+      ctx.fillStyle = rushColor;
+      ctx.font = '800 9px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('7-YD RUSH LINE', 6, rushY - 6);
+      ctx.restore();
 
       // Line of Scrimmage (LOS at y = 82)
       const losY = (82 / 120) * h;
@@ -1471,28 +1753,67 @@
         ctx.stroke();
       });
 
-      // Render Player Routes
+      // Render Pre-Snap Motion (Dashed) & Post-Snap Routes (Solid)
       state.players.forEach((player) => {
-        if (!player.route || player.route.length === 0) return;
-        const start = toCanvasPx(player.x, player.y);
-        ctx.strokeStyle = player.color || state.activeColor;
-        ctx.lineWidth = 3.2;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        const pColor = player.color || state.activeColor;
+        let routeStartCoord = { x: player.x, y: player.y };
 
-        ctx.beginPath();
-        ctx.moveTo(start.x, start.y);
-        player.route.forEach((pt) => {
-          const p = toCanvasPx(pt.x, pt.y);
-          ctx.lineTo(p.x, p.y);
-        });
-        ctx.stroke();
+        // 1. Pre-Snap Motion Path (Dashed)
+        if (player.motion && player.motion.length > 0) {
+          const mStart = toCanvasPx(player.x, player.y);
+          ctx.save();
+          ctx.strokeStyle = pColor;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([6, 5]);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(mStart.x, mStart.y);
+          player.motion.forEach((pt) => {
+            const p = toCanvasPx(pt.x, pt.y);
+            ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+          ctx.restore();
 
-        const lastPt = player.route[player.route.length - 1];
-        const prevPt = player.route.length > 1 ? player.route[player.route.length - 2] : { x: player.x, y: player.y };
-        const endPx = toCanvasPx(lastPt.x, lastPt.y);
-        const prevPx = toCanvasPx(prevPt.x, prevPt.y);
-        drawArrowHead(prevPx.x, prevPx.y, endPx.x, endPx.y, player.color || state.activeColor);
+          const lastMotion = player.motion[player.motion.length - 1];
+          const prevMotion = player.motion.length > 1 ? player.motion[player.motion.length - 2] : { x: player.x, y: player.y };
+          const mEndPx = toCanvasPx(lastMotion.x, lastMotion.y);
+          const mPrevPx = toCanvasPx(prevMotion.x, prevMotion.y);
+
+          // Small pre-snap shift node + arrowhead if no post-snap route follows
+          ctx.beginPath();
+          ctx.arc(mEndPx.x, mEndPx.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = pColor;
+          ctx.fill();
+          if (!player.route || player.route.length === 0) {
+            drawArrowHead(mPrevPx.x, mPrevPx.y, mEndPx.x, mEndPx.y, pColor);
+          }
+
+          routeStartCoord = lastMotion;
+        }
+
+        // 2. Post-Snap Route Path (Solid)
+        if (player.route && player.route.length > 0) {
+          const start = toCanvasPx(routeStartCoord.x, routeStartCoord.y);
+          ctx.strokeStyle = pColor;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          ctx.beginPath();
+          ctx.moveTo(start.x, start.y);
+          player.route.forEach((pt) => {
+            const p = toCanvasPx(pt.x, pt.y);
+            ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+
+          const lastPt = player.route[player.route.length - 1];
+          const prevPt = player.route.length > 1 ? player.route[player.route.length - 2] : routeStartCoord;
+          const endPx = toCanvasPx(lastPt.x, lastPt.y);
+          const prevPx = toCanvasPx(prevPt.x, prevPt.y);
+          drawArrowHead(prevPx.x, prevPx.y, endPx.x, endPx.y, pColor);
+        }
       });
 
       // Render Players
@@ -1536,10 +1857,10 @@
     }
 
     /* ==========================================================================
-       5. INTERACTION HANDLING (Explicit Move / Route / Annotate + Focal Pinch)
+       6. INTERACTION HANDLING (Move / Motion / Route / Annotate + Focal Pinch)
        ========================================================================== */
     let activePlayer = null;
-    let dragMode = null; // 'move-player' | 'draw-route' | 'annotate'
+    let dragMode = null; // 'move-player' | 'draw-motion' | 'draw-route' | 'annotate'
     let pointerStartCoord = null;
     let hasMovedSignificant = false;
     let currentStroke = null;
@@ -1593,7 +1914,12 @@
 
       pushUndoSnapshot();
       activePlayer = hit;
-      dragMode = state.mode === 'move' ? 'move-player' : 'draw-route';
+      if (!activePlayer.motion) activePlayer.motion = [];
+      if (!activePlayer.route) activePlayer.route = [];
+
+      if (state.mode === 'move') dragMode = 'move-player';
+      else if (state.mode === 'motion') dragMode = 'draw-motion';
+      else dragMode = 'draw-route';
     }
 
     function handleSinglePointerMove(clientX, clientY) {
@@ -1614,6 +1940,12 @@
       const distFromStart = Math.hypot(coord.x - pointerStartCoord.x, coord.y - pointerStartCoord.y);
       if (!hasMovedSignificant && distFromStart > 1.5) {
         hasMovedSignificant = true;
+        if (dragMode === 'draw-motion') {
+          activePlayer.color = state.activeColor;
+          activePlayer.motion = [coord];
+          renderField();
+          return;
+        }
         if (dragMode === 'draw-route') {
           activePlayer.color = state.activeColor;
           activePlayer.route = [coord];
@@ -1626,6 +1958,12 @@
         activePlayer.x = coord.x;
         activePlayer.y = coord.y;
         renderField();
+      } else if (dragMode === 'draw-motion' && hasMovedSignificant) {
+        const last = activePlayer.motion[activePlayer.motion.length - 1];
+        if (!last || Math.hypot(coord.x - last.x, coord.y - last.y) > 1.0) {
+          activePlayer.motion.push(coord);
+          renderField();
+        }
       } else if (dragMode === 'draw-route' && hasMovedSignificant) {
         const last = activePlayer.route[activePlayer.route.length - 1];
         if (!last || Math.hypot(coord.x - last.x, coord.y - last.y) > 1.0) {
@@ -1636,8 +1974,11 @@
     }
 
     function handleSinglePointerEnd() {
-      if (activePlayer && !hasMovedSignificant && dragMode === 'draw-route') {
-        if (activePlayer.route.length > 0) {
+      if (activePlayer && !hasMovedSignificant) {
+        if (dragMode === 'draw-motion' && activePlayer.motion && activePlayer.motion.length > 0) {
+          activePlayer.motion = [];
+          renderField();
+        } else if (dragMode === 'draw-route' && activePlayer.route && activePlayer.route.length > 0) {
           activePlayer.route = [];
           renderField();
         }
@@ -1703,7 +2044,6 @@
           Math.max(zoomState.minScale, zoomState.initialScale * scaleFactor)
         );
 
-        // Pin the exact midpoint between fingers relative to viewport center
         const rect = viewport.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
@@ -1734,14 +2074,17 @@
     });
 
     /* ==========================================================================
-       6. ANIMATION ENGINE
+       7. ANIMATION ENGINE (Supports Pre-Snap Motion + Post-Snap Routes)
        ========================================================================== */
     function getAnimatedPlayerPos(player, progress) {
-      if (!player.route || player.route.length === 0 || progress <= 0) {
+      const motionPts = player.motion || [];
+      const routePts = player.route || [];
+      const pts = [{ x: player.x, y: player.y }, ...motionPts, ...routePts];
+
+      if (pts.length <= 1 || progress <= 0) {
         return { x: player.x, y: player.y };
       }
 
-      const pts = [{ x: player.x, y: player.y }, ...player.route];
       let totalLen = 0;
       const segLens = [];
 
@@ -1770,8 +2113,8 @@
     }
 
     function startAnimation() {
-      const hasRoutes = state.players.some((p) => p.route && p.route.length > 0);
-      if (!hasRoutes) {
+      const hasPaths = state.players.some((p) => (p.route && p.route.length > 0) || (p.motion && p.motion.length > 0));
+      if (!hasPaths) {
         showToast(I18N[state.lang].toastNoRoutes);
         return;
       }
@@ -1785,7 +2128,7 @@
         if (!state.animating) return;
         const dt = (now - state.lastAnimTime) / 1000;
         state.lastAnimTime = now;
-        state.animProgress += dt / 2.2;
+        state.animProgress += dt / 2.4;
 
         if (state.animProgress >= 1) {
           state.animProgress = 1;
@@ -1812,14 +2155,19 @@
     }
 
     /* ==========================================================================
-       7. PLAYBOOK, FORMATIONS, NEW PLAY CREATOR & ACTIONS
+       8. PLAYBOOK, CALL SHEET, SITUATIONAL TAGS & JSON BACKUP
        ========================================================================== */
     function loadPlayObject(playObj) {
       stopAnimation();
       state.playName = playObj.name;
+      state.playSituation = playObj.situation || 'Base';
       state.format = playObj.format || state.format;
       state.side = playObj.side || state.side;
-      state.players = JSON.parse(JSON.stringify(playObj.players || []));
+      state.players = JSON.parse(JSON.stringify(playObj.players || [])).map((p) => ({
+        ...p,
+        motion: p.motion || [],
+        route: p.route || []
+      }));
       state.annotations = JSON.parse(JSON.stringify(playObj.annotations || []));
       state.undoStack = [];
       updateUI();
@@ -1832,19 +2180,25 @@
       if (!chosen) return;
       pushUndoSnapshot();
       state.playName = chosen.name;
-      state.players = JSON.parse(JSON.stringify(chosen.players));
+      state.playSituation = 'Base';
+      state.players = JSON.parse(JSON.stringify(chosen.players)).map((p) => ({
+        ...p,
+        motion: p.motion || [],
+        route: p.route || []
+      }));
       state.annotations = [];
       closeModal('formations-modal');
       updateUI();
       renderField();
     }
 
-    function createNewCustomPlay(name, format, side) {
+    function createNewCustomPlay(name, format, side, situation) {
       stopAnimation();
       state.format = format;
       state.side = side;
+      state.playSituation = situation || 'Base';
       const baseList = BASE_FORMATIONS[format][side];
-      const basePlayers = JSON.parse(JSON.stringify(baseList[0].players)).map((p) => ({ ...p, route: [] }));
+      const basePlayers = JSON.parse(JSON.stringify(baseList[0].players)).map((p) => ({ ...p, motion: [], route: [] }));
       state.playName = (name || `${format} Custom ${side.toUpperCase()}`).trim();
       state.players = basePlayers;
       state.annotations = [];
@@ -1860,6 +2214,11 @@
       pushUndoSnapshot();
       state.players.forEach((p) => {
         p.x = 100 - p.x;
+        if (p.motion) {
+          p.motion.forEach((pt) => {
+            pt.x = 100 - pt.x;
+          });
+        }
         if (p.route) {
           p.route.forEach((pt) => {
             pt.x = 100 - pt.x;
@@ -1886,6 +2245,7 @@
     function clearRoutesAndDrawings() {
       pushUndoSnapshot();
       state.players.forEach((p) => {
+        p.motion = [];
         p.route = [];
       });
       state.annotations = [];
@@ -1896,7 +2256,7 @@
     function loadPersistentData() {
       let existing = [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('flag_playmaker_pro_v3');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('flag_playmaker_pro_v4');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.savedPlays)) {
@@ -1915,7 +2275,11 @@
       } else {
         const existingIds = new Set(existing.map((p) => p.id));
         const missingStarters = STARTER_PLAYS.filter((sp) => !existingIds.has(sp.id));
-        state.savedPlays = [...existing, ...JSON.parse(JSON.stringify(missingStarters))];
+        state.savedPlays = [...existing, ...JSON.parse(JSON.stringify(missingStarters))].map((p) => ({
+          ...p,
+          situation: p.situation || 'Base',
+          favorite: Boolean(p.favorite)
+        }));
       }
     }
 
@@ -1930,19 +2294,26 @@
       }
     }
 
-    function saveCurrentPlayToPlaybook(customName) {
+    function saveCurrentPlayToPlaybook(customName, situationVal) {
       const name = (customName || state.playName || 'Custom Play').trim();
+      const situation = situationVal || state.playSituation || 'Base';
       state.playName = name;
+      state.playSituation = situation;
+
+      const existingIdx = state.savedPlays.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
+      const preserveFav = existingIdx >= 0 ? Boolean(state.savedPlays[existingIdx].favorite) : false;
+
       const newEntry = {
-        id: 'play-' + Date.now(),
+        id: existingIdx >= 0 ? state.savedPlays[existingIdx].id : ('play-' + Date.now()),
         name,
         format: state.format,
         side: state.side,
+        situation,
+        favorite: preserveFav,
         players: JSON.parse(JSON.stringify(state.players)),
         annotations: JSON.parse(JSON.stringify(state.annotations))
       };
 
-      const existingIdx = state.savedPlays.findIndex((p) => p.name.toLowerCase() === name.toLowerCase());
       if (existingIdx >= 0) {
         state.savedPlays[existingIdx] = newEntry;
       } else {
@@ -1955,8 +2326,59 @@
       showToast(I18N[state.lang].toastSaved);
     }
 
+    function exportPlaybookJSON() {
+      const payload = {
+        app: 'Flag Playmaker Pro',
+        exportedAt: new Date().toISOString(),
+        savedPlays: state.savedPlays
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flag-playbook-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(I18N[state.lang].toastExported);
+    }
+
+    function importPlaybookJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const incoming = Array.isArray(parsed) ? parsed : parsed.savedPlays;
+          if (!Array.isArray(incoming) || incoming.length === 0) {
+            showToast(I18N[state.lang].toastImportErr);
+            return;
+          }
+          const byName = new Map(state.savedPlays.map((p) => [p.name.toLowerCase(), p]));
+          incoming.forEach((item) => {
+            if (item && item.name && Array.isArray(item.players)) {
+              byName.set(item.name.toLowerCase(), {
+                ...item,
+                id: item.id || ('play-' + Date.now() + Math.random()),
+                situation: item.situation || 'Base',
+                favorite: Boolean(item.favorite)
+              });
+            }
+          });
+          state.savedPlays = Array.from(byName.values());
+          persistSavedPlays();
+          renderPlaybookModal();
+          showToast(I18N[state.lang].toastImported);
+        } catch (err) {
+          showToast(I18N[state.lang].toastImportErr);
+        }
+      };
+      reader.readAsText(file);
+    }
+
     /* ==========================================================================
-       8. MODALS & UI UPDATES
+       9. MODALS & UI UPDATES
        ========================================================================== */
     function openModal(id) {
       const el = document.getElementById(id);
@@ -2002,17 +2424,49 @@
       const input = document.getElementById('play-name-input');
       input.placeholder = t.enterPlayName;
       input.value = state.playName;
+      document.getElementById('save-play-situation').value = state.playSituation || 'Base';
       document.getElementById('btn-confirm-save').textContent = t.saveCurrentBtn;
+
+      // Update filter pills
+      document.querySelectorAll('#situation-filters .filter-pill').forEach((pill) => {
+        pill.classList.toggle('active', pill.dataset.filter === state.playbookFilter);
+      });
 
       const listEl = document.getElementById('playbook-list');
       listEl.innerHTML = '';
 
-      state.savedPlays.forEach((play, idx) => {
+      const filteredPlays = state.savedPlays.filter((play) => {
+        if (state.playbookFilter === 'ALL') return true;
+        if (state.playbookFilter === 'FAV') return Boolean(play.favorite);
+        return (play.situation || 'Base') === state.playbookFilter;
+      });
+
+      filteredPlays.forEach((play) => {
+        const realIdx = state.savedPlays.indexOf(play);
         const row = document.createElement('div');
         row.className = 'play-item-row';
 
+        const leftWrap = document.createElement('div');
+        leftWrap.style.display = 'flex';
+        leftWrap.style.alignItems = 'center';
+        leftWrap.style.gap = '8px';
+
+        const starBtn = document.createElement('button');
+        starBtn.type = 'button';
+        starBtn.className = `fav-btn ${play.favorite ? 'starred' : ''}`;
+        starBtn.textContent = play.favorite ? '★' : '☆';
+        starBtn.title = 'Toggle Call Sheet Favorite';
+        starBtn.addEventListener('click', () => {
+          play.favorite = !play.favorite;
+          persistSavedPlays();
+          renderPlaybookModal();
+        });
+
         const info = document.createElement('div');
-        info.innerHTML = `<strong>${play.name}</strong><div style="font-size:12px;color:var(--text-muted);">${play.format} • ${play.side.toUpperCase()}</div>`;
+        info.innerHTML = `<strong>${play.name}</strong><div style="font-size:11px;color:var(--text-muted);">${play.format} • ${play.side.toUpperCase()} • <span style="font-weight:800;color:var(--accent);">${play.situation || 'Base'}</span></div>`;
+
+        leftWrap.appendChild(starBtn);
+        leftWrap.appendChild(info);
 
         const actions = document.createElement('div');
         actions.style.display = 'flex';
@@ -2032,14 +2486,14 @@
         delBtn.className = 'btn btn-danger';
         delBtn.textContent = '✕';
         delBtn.addEventListener('click', () => {
-          state.savedPlays.splice(idx, 1);
+          if (realIdx >= 0) state.savedPlays.splice(realIdx, 1);
           persistSavedPlays();
           renderPlaybookModal();
         });
 
         actions.appendChild(loadBtn);
         actions.appendChild(delBtn);
-        row.appendChild(info);
+        row.appendChild(leftWrap);
         row.appendChild(actions);
         listEl.appendChild(row);
       });
@@ -2050,6 +2504,16 @@
       const shell = document.getElementById('app-container');
       shell.classList.toggle('dock-sides', state.dockSides);
       shell.classList.toggle('bars-hidden', state.barsHidden);
+
+      const btnPrac = document.getElementById('btn-session-practice');
+      const btnGame = document.getElementById('btn-session-game');
+      btnPrac.textContent = t.practice;
+      btnGame.textContent = t.game;
+      btnPrac.classList.toggle('active', state.sessionMode === 'practice');
+      btnGame.classList.toggle('active', state.sessionMode === 'game');
+
+      const clockPill = document.getElementById('game-clock-pill');
+      clockPill.classList.toggle('visible', state.sessionMode === 'game');
 
       document.getElementById('btn-dock-toggle').textContent = state.dockSides ? t.dockTopBot : t.dockSides;
       document.getElementById('btn-hide-bars').textContent = t.hideBars;
@@ -2079,16 +2543,20 @@
         fieldSel.value = state.fieldType;
       }
 
+      document.getElementById('current-play-sit').textContent = state.playSituation || 'BASE';
       document.getElementById('current-play-name').textContent = state.playName;
       document.getElementById('btn-lang').textContent = state.lang.toUpperCase();
 
       const btnMove = document.getElementById('btn-mode-move');
+      const btnMotion = document.getElementById('btn-mode-motion');
       const btnRoute = document.getElementById('btn-mode-route');
       const btnDraw = document.getElementById('btn-mode-draw');
       btnMove.textContent = t.moveMode;
+      btnMotion.textContent = t.motionMode;
       btnRoute.textContent = t.routeMode;
       btnDraw.textContent = t.annotate;
       btnMove.classList.toggle('active', state.mode === 'move');
+      btnMotion.classList.toggle('active', state.mode === 'motion');
       btnRoute.classList.toggle('active', state.mode === 'route');
       btnDraw.classList.toggle('active', state.mode === 'draw');
 
@@ -2111,7 +2579,7 @@
     }
 
     /* ==========================================================================
-       9. INITIAL BOOT & EVENT LISTENER REGISTRATION
+       10. INITIAL BOOT & EVENT LISTENER REGISTRATION
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       if ('serviceWorker' in navigator) {
@@ -2122,14 +2590,38 @@
 
       loadPersistentData();
       loadPlayObject(STARTER_PLAYS[0]);
+      renderClockUI();
       resizeCanvas();
+
+      // Practice vs Game Mode Toggle
+      document.getElementById('btn-session-practice').addEventListener('click', () => {
+        if (state.sessionMode === 'practice') return;
+        state.sessionMode = 'practice';
+        stopClock();
+        updateUI();
+        resizeCanvas();
+        showToast(I18N[state.lang].toastPracticeMode);
+      });
+
+      document.getElementById('btn-session-game').addEventListener('click', () => {
+        if (state.sessionMode === 'game') return;
+        state.sessionMode = 'game';
+        resetClock();
+        updateUI();
+        resizeCanvas();
+        showToast(I18N[state.lang].toastGameMode);
+      });
+
+      // 25-Second Play Clock Controls
+      document.getElementById('clock-display').addEventListener('click', toggleClock);
+      document.getElementById('btn-clock-reset').addEventListener('click', resetClock);
 
       // Top-bar Zoom Controls
       document.getElementById('btn-zoom-out').addEventListener('click', () => adjustZoom(-0.15));
       document.getElementById('btn-zoom-reset').addEventListener('click', () => resetZoom(true));
       document.getElementById('btn-zoom-in').addEventListener('click', () => adjustZoom(0.15));
 
-      // Toolbar Docking (Top/Bottom vs Left/Right Sides) & Hide/Show Bars
+      // Toolbar Docking & Hide/Show Bars
       document.getElementById('btn-dock-toggle').addEventListener('click', () => {
         state.dockSides = !state.dockSides;
         persistSavedPlays();
@@ -2190,8 +2682,11 @@
         if (e.target.id === 'formations-modal') closeModal('formations-modal');
       });
 
-      // Playbook & Create New Play Modal
+      // Playbook, Call Sheet & Create New Play Modal
       document.getElementById('btn-playbook').addEventListener('click', () => {
+        if (state.sessionMode === 'game' && state.playbookFilter === 'ALL') {
+          state.playbookFilter = 'FAV';
+        }
         renderPlaybookModal();
         openModal('playbook-modal');
       });
@@ -2203,11 +2698,31 @@
         const nameVal = document.getElementById('new-play-name').value;
         const fmtVal = document.getElementById('new-play-format').value;
         const sideVal = document.getElementById('new-play-side').value;
-        createNewCustomPlay(nameVal, fmtVal, sideVal);
+        const sitVal = document.getElementById('new-play-situation').value;
+        createNewCustomPlay(nameVal, fmtVal, sideVal, sitVal);
       });
       document.getElementById('btn-confirm-save').addEventListener('click', () => {
         const val = document.getElementById('play-name-input').value;
-        saveCurrentPlayToPlaybook(val);
+        const sitVal = document.getElementById('save-play-situation').value;
+        saveCurrentPlayToPlaybook(val, sitVal);
+      });
+
+      // Situation & Call Sheet Filter Pills
+      document.querySelectorAll('#situation-filters .filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.playbookFilter = pill.dataset.filter;
+          renderPlaybookModal();
+        });
+      });
+
+      // JSON Export & Import
+      document.getElementById('btn-export-json').addEventListener('click', exportPlaybookJSON);
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        document.getElementById('import-json-input').click();
+      });
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        importPlaybookJSON(e.target.files[0]);
+        e.target.value = '';
       });
 
       // Theme & Language Toggles
@@ -2226,6 +2741,11 @@
       // Explicit Mode & Color Swatches
       document.getElementById('btn-mode-move').addEventListener('click', () => {
         state.mode = 'move';
+        updateUI();
+      });
+
+      document.getElementById('btn-mode-motion').addEventListener('click', () => {
+        state.mode = 'motion';
         updateUI();
       });
 
